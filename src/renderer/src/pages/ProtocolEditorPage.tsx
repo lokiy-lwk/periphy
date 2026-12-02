@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProtocolIssue, ProtocolPreviewResult, ProtocolValidateResult } from '../../../shared/protocol-editor';
 import { PROTOCOL_JSON_MAX_BYTES, utf8ByteLength } from '../../../shared/protocol-editor';
 import { api } from '../api';
 import { Icon } from '../components/icons';
-import { Badge, Callout, Section, Select } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, Select } from '../components/ui';
 import { formatBytes } from '../lib/diagnostics-format';
+import { setNavGuard } from '../lib/nav-guard';
 import { t } from '../i18n';
 
 type Busy = 'validate' | 'preview' | 'example' | null;
@@ -49,6 +50,8 @@ export function ProtocolEditorPage() {
   const [error, setError] = useState<string | null>(null);
   const [exampleName, setExampleName] = useState<string | null>(null);
   const requestId = useRef(0);
+  const draftOpen = text.trim().length > 0;
+  useEffect(() => { setNavGuard(() => draftOpen); return () => setNavGuard(null); }, [draftOpen]);
 
   const size = utf8ByteLength(text);
   const settings = validation?.settings ?? [];
@@ -139,12 +142,9 @@ export function ProtocolEditorPage() {
   };
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('protocolEditor.title')}</h1>
-          <p className="lead">{t('protocolEditor.lead')}</p>
-        </header>
+        <PageHeader icon="sliders" title={t('protocolEditor.title')} lead={t('protocolEditor.lead')} />
 
         <Callout tone="info" icon="lock">{t('protocolEditor.safety')}</Callout>
         {error && <Callout tone="danger">{error}</Callout>}

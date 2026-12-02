@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "60he-plus",
+  "name": "Wooting 60HE+",
+  "vendor": "Wooting",
+  "category": "keyboard",
+  "imageKey": "keyboard-tkl",
+  "usb": [
+    {
+      "vendorId": "0x31e3",
+      "productId": "0x1322",
+      "role": "device",
+      "interface": 2,
+      "usagePage": "0xff55"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:wooting-rgb"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "WootingKb/wooting-rgb-sdk",
+      "url": "https://github.com/WootingKb/wooting-rgb-sdk",
+      "license": "MPL-2.0 (facts reused with notice)",
+      "note": "src/wooting-usb.c and src/wooting-rgb-sdk.c: the ARM command collection on usage page 0xFF55, the 8-byte feature frame [report 1, D1 DA, command, p3..p0], color-init 33 / reset-all 32 / raw-colors 11, the 2047-byte output report id 5, the 6 x 21 matrix of little-endian RGB565 values, the encodeColor() bit layout, and the 60HE+ 6-row / 14-column matrix. Re-expressed as original TypeScript; no code copied."
+    },
+    {
+      "title": "WootingKb/wooting-analog-sdk",
+      "url": "https://github.com/WootingKb/wooting-analog-sdk",
+      "license": "MPL-2.0",
+      "note": "Device family and interface layout: the analog key stream is the input-only 0xFF53 collection, while commands live on the vendor config collection. Periphy never opens the analog or the generic-desktop / consumer-control collections; key presses stay with the OS."
+    },
+    {
+      "title": "Periphy HID capture for 31e3:1322",
+      "url": "local:.scratchpad/issues/wooting.json",
+      "note": "Read-only Windows HID report for the connected 60HE+: seven collections, config collection interface 2 on usage page 0xFF55 / usage 0x0001 with report ids 1-6, 2047-byte output, 8-byte feature report id 1; analog input on 0xFF53; keyboard 0x01 and consumer 0x0C collections are input-only and never written."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#ff5a00",
+        "brightness": true
+      }
+    }
+  ],
+  "notes": "Lighting only. The static/off colour is pushed as one 2047-byte output report (report id 5) holding the full 6 x 14 RGB565 matrix; brightness scales the colour. Color-init (command 33) is sent once per session and reset-all (command 32) on disconnect so the board returns to its stored profile. Actuation, Rapid Trigger, dead zones, profile switching and polling rate are not exposed: they use feature commands whose write layouts are not documented by the Wooting SDKs. Every write needs Experimental mode; nothing is written on connect or when a profile loads. Not verified on hardware."
+}

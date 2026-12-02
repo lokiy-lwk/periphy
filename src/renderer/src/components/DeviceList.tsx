@@ -70,7 +70,7 @@ export function DeviceList({ devices, selectedId, onSelect }: { devices: DeviceS
   );
 
   return (
-    <aside className="devlist" aria-label={t('nav.devices')}>
+    <div className="devlist">
       <div className="devlist-head">
         <h2>{t('nav.devices')} <span className="num devlist-count">{devices.length}</span></h2>
         <button type="button" className="devlist-icon-btn" onClick={addFolder} title={t('list.newFolder')} aria-label={t('list.newFolder')} data-action="new-folder">
@@ -81,9 +81,10 @@ export function DeviceList({ devices, selectedId, onSelect }: { devices: DeviceS
         {state.folders.map((f) => {
           const inside = sorted.filter((d) => folderOf(d) === f.id);
           return (
-            <section key={f.id} className={`devfolder ${dropTarget === f.id ? 'drop' : ''}`} {...dropProps(f.id)}>
+            <section key={f.id} className={`devfolder ${dropTarget === f.id ? 'drop' : ''}`} aria-labelledby={`folder-${f.id}`} {...dropProps(f.id)}>
               <div className="devfolder-head">
-                <button type="button" className="devfolder-toggle" onClick={() => toggle(f.id)} aria-expanded={!f.collapsed}>
+                <button type="button" className="devfolder-toggle" onClick={() => toggle(f.id)} aria-expanded={!f.collapsed}
+                  aria-label={t(f.collapsed ? 'list.expandFolder' : 'list.collapseFolder', { name: f.name })}>
                   <Icon name="chevronRight" size={14} className={f.collapsed ? '' : 'open'} />
                   <Icon name="folder" size={15} />
                 </button>
@@ -91,7 +92,7 @@ export function DeviceList({ devices, selectedId, onSelect }: { devices: DeviceS
                   ? <input className="devfolder-input" autoFocus defaultValue={f.name} aria-label={t('list.folderName')} maxLength={40}
                       onBlur={(e) => rename(f.id, e.currentTarget.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') rename(f.id, e.currentTarget.value); if (e.key === 'Escape') setEditing(null); }} />
-                  : <span className="devfolder-name" onDoubleClick={() => setEditing(f.id)} title={t('list.renameHint')}>{f.name}</span>}
+                  : <span className="devfolder-name" id={`folder-${f.id}`} onDoubleClick={() => setEditing(f.id)} title={t('list.renameHint')}>{f.name}</span>}
                 <span className="num devfolder-count">{inside.length}</span>
                 <button type="button" className="devlist-icon-btn small" onClick={() => setEditing(f.id)} aria-label={t('list.rename')} title={t('list.rename')}><Icon name="pencil" size={13} /></button>
                 <button type="button" className="devlist-icon-btn small" onClick={() => removeFolder(f.id)} aria-label={t('list.deleteFolder')} title={t('list.deleteFolder')}><Icon name="trash" size={13} /></button>
@@ -105,7 +106,7 @@ export function DeviceList({ devices, selectedId, onSelect }: { devices: DeviceS
           {!devices.length && <p className="devfolder-empty">{t('list.empty')}</p>}
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
 
@@ -114,13 +115,27 @@ function DeviceRow({ device: d, on, onSelect, folders, folderId, onMove }: {
 }) {
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!menu) return;
+    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitemradio"]')?.focus();
     const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setMenu(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
-    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+    document.addEventListener('mousedown', away);
+    return () => { document.removeEventListener('mousedown', away); };
   }, [menu]);
+  const closeMenu = () => { setMenu(false); moreRef.current?.focus(); };
+  const onMenuKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+    if (e.key === 'Tab') { setMenu(false); moreRef.current?.focus(); return; }
+    const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0]?.focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1]?.focus(); }
+  };
+  const choose = (folder: string | null) => { onMove(folder); closeMenu(); };
   const s = d.status;
   return (
     <div className={`devrow ${on ? 'on' : ''}`} ref={box} draggable
@@ -136,18 +151,18 @@ function DeviceRow({ device: d, on, onSelect, folders, folderId, onMove }: {
           </span>
         </span>
       </button>
-      <button type="button" className="devlist-icon-btn small devrow-more" aria-haspopup="menu" aria-expanded={menu} aria-label={t('list.options')} onClick={() => setMenu(!menu)}>
+      <button ref={moreRef} type="button" className="devlist-icon-btn small devrow-more" aria-haspopup="menu" aria-expanded={menu} aria-label={t('list.options')} onClick={() => setMenu(!menu)}>
         <Icon name="dots" size={15} />
       </button>
       {menu && (
-        <div className="devrow-menu" role="menu">
-          <div className="devrow-menu-title">{t('list.moveTo')}</div>
+        <div className="devrow-menu" role="menu" ref={menuRef} aria-label={t('list.moveTo')} onKeyDown={onMenuKey}>
+          <div className="devrow-menu-title" aria-hidden="true">{t('list.moveTo')}</div>
           {folders.map((f) => (
-            <button key={f.id} type="button" role="menuitemradio" aria-checked={folderId === f.id} className={folderId === f.id ? 'on' : ''}
-              onClick={() => { onMove(f.id); setMenu(false); }}><Icon name="folder" size={14} /> {f.name}</button>
+            <button key={f.id} type="button" role="menuitemradio" tabIndex={-1} aria-checked={folderId === f.id} className={folderId === f.id ? 'on' : ''}
+              onClick={() => choose(f.id)}><Icon name="folder" size={14} /> {f.name}</button>
           ))}
-          <button type="button" role="menuitemradio" aria-checked={folderId === null} className={folderId === null ? 'on' : ''}
-            onClick={() => { onMove(null); setMenu(false); }}>{t('list.noFolder')}</button>
+          <button type="button" role="menuitemradio" tabIndex={-1} aria-checked={folderId === null} className={folderId === null ? 'on' : ''}
+            onClick={() => choose(null)}>{t('list.noFolder')}</button>
           {!folders.length && <p className="devrow-menu-hint">{t('list.noFoldersHint')}</p>}
         </div>
       )}

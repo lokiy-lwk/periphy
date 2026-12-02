@@ -7,10 +7,12 @@ import { SINOWEALTH_MODELS, sinowealthFactories } from '../drivers/sinowealth-mo
 import { parseRazerHidOptions, razerHidFactories } from '../drivers/razer-hid-driver';
 import { logitechHidppFactories, parseLogitechHidppOptions } from '../drivers/logitech-hidpp-driver';
 import { logitechHidpp10Factories, parseLogitechHidpp10Options } from '../drivers/logitech-hidpp10-driver';
+import { wootingRgbFactories } from '../drivers/wooting-rgb-driver';
 import type { BuiltinDriverId, PackManifest } from './load';
 
 const RAZER = 0x1532;
 const LOGITECH = 0x046d;
+const WOOTING = 0x31e3;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Build the driver factories for a builtin pack. Throws a friendly Error when the pack does not fit the driver. */
@@ -46,6 +48,13 @@ export function builtinFactories(m: PackManifest): DriverFactory[] {
     const known = ids.filter((u) => SINOWEALTH_MODELS.some((x) => x.vendorId === u.vendorId && x.productId === u.productId));
     if (!known.length) throw new Error(`builtin:sinowealth-mouse supports ${SINOWEALTH_MODELS.map((x) => `0x${x.vendorId.toString(16)}:0x${x.productId.toString(16).padStart(4, '0')}`).join(', ')}; add the new id to SINOWEALTH_MODELS after checking its config size`);
     return sinowealthFactories({ id: m.id, name: m.name, model: `sinowealth_${m.id.replace(/-/g, '_')}` }, known);
+  }
+  if (id === 'builtin:wooting-rgb') {
+    if (ids.some((u) => u.vendorId !== WOOTING)) throw new Error('builtin:wooting-rgb only drives Wooting (0x31e3) devices');
+    if (m.category !== 'keyboard') throw new Error('builtin:wooting-rgb supports keyboards only');
+    const onConfigPage = ids.find((u) => u.usagePage === 0xff55);
+    if (!onConfigPage) throw new Error('builtin:wooting-rgb needs the ARM command collection: set the usb entry "usagePage": "0xff55" (and interface 2 when known)');
+    return wootingRgbFactories({ id: m.id, name: m.name, model: `wooting_${m.id.replace(/-/g, '_')}`, category: 'keyboard', features: m.features ?? [] }, [{ vendorId: onConfigPage.vendorId, productId: onConfigPage.productId }]);
   }
   // builtin:usb-audio: vendor-command-free, never opens HID interfaces.
   return ids.map((u): DriverFactory => {

@@ -25,6 +25,7 @@
     "smoke": "electron-vite build && electron . --smoke-test",
     "shots": "node scripts/screenshots.mjs",
     "probe": "node scripts/hid-probe.mjs",
+    "emulate": "node scripts/emulate.mjs",
     "gallery": "node scripts/gallery.mjs",
     "dist:linux": "electron-vite build && electron-builder --linux --publish never",
     "udev-rules": "node scripts/udev-rules.mjs"

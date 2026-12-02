@@ -3,7 +3,7 @@ import {
   Activity, AlertTriangle, AudioLines, BatteryCharging, Bluetooth, Check, ChevronDown, ChevronRight, Copy, FlaskConical, Filter,
   Gauge, Hand, Headphones, Info, Keyboard, Layers, Lightbulb, Link, Lock, Mic, MicOff, MousePointer2, Mouse, MoreHorizontal, Pencil,
   Plus, Power, Radio, RefreshCw, RotateCcw, Search, Settings, SlidersHorizontal, SlidersVertical, Signal, Trash2, Unlink, Usb, Volume2, X,
-  Zap, Palette, Sun, Timer, Vibrate, Waves, Ear, Crosshair, Move, Sparkles, Gamepad2, Wrench, Battery, Plug, Download, Upload, Play, Square, CircleDot, Monitor, Folder, FolderPlus, type LucideIcon
+  Zap, Palette, Sun, Timer, Vibrate, Waves, Ear, Crosshair, Move, Sparkles, Gamepad2, Wrench, Battery, Plug, Download, Upload, Play, Square, CircleDot, Monitor, Folder, FolderPlus, Menu, type LucideIcon
 } from 'lucide-react';
 
 const P = {
@@ -15,7 +15,7 @@ const P = {
   gauge: Gauge, filter: Filter, cursor: MousePointer2, palette: Palette, sun: Sun, timer: Timer, waves: Waves, ear: Ear,
   crosshair: Crosshair, move: Move, sparkles: Sparkles, hand: Hand, gamepad: Gamepad2, charging: BatteryCharging,
   eqv: SlidersVertical, tools: Wrench, battery: Battery, plug: Plug, download: Download, upload: Upload, play: Play, stop: Square,
-  rec: CircleDot, monitor: Monitor, folder: Folder, folderPlus: FolderPlus
+  rec: CircleDot, monitor: Monitor, folder: Folder, folderPlus: FolderPlus, menu: Menu
 } satisfies Record<string, LucideIcon>;
 
 type Name = keyof typeof P;

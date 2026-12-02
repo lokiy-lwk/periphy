@@ -1,4 +1,4 @@
-// Vendor-command-free driver for USB headsets whose HID protocol is unknown.
+// Vendor-command-free driver for USB audio devices whose HID protocol is unknown.
 //
 // It only (a) detects the device through HID enumeration, (b) exposes the
 // Windows audio endpoint volume/mute of the device's own endpoints and (c)
@@ -101,9 +101,11 @@ export class UsbAudioDriver implements DeviceDriver {
       d.push({ key: 'mic.volume', scope: 'device', label: 'Microphone level (Windows)', group: 'Microphone', kind: 'slider', min: 0, max: 100, step: 1, unit: '%', default: 100, order: 1 });
       d.push({ key: 'mic.mute', scope: 'device', label: 'Mute microphone', group: 'Microphone', kind: 'toggle', default: false, order: 2 });
     }
-    for (const [key, label, group] of [['sidetone', 'Sidetone', 'Microphone'], ['autoOff', 'Auto power-off', 'Power']] as const) {
-      d.push({ key: `unavailable.${key}`, label, group, kind: 'readonly', default: '', stubbed: true, experimental: true,
-        description: 'Needs the vendor HID protocol (pending razer-analysis/kraken-v3-pro-protocol.json).', order: 50 });
+    if (this.category === 'headset') {
+      for (const [key, label, group] of [['sidetone', 'Sidetone', 'Microphone'], ['autoOff', 'Auto power-off', 'Power']] as const) {
+        d.push({ key: `unavailable.${key}`, label, group, kind: 'readonly', default: '', stubbed: true, experimental: true,
+          description: 'Needs the vendor HID protocol (pending razer-analysis/kraken-v3-pro-protocol.json).', order: 50 });
+      }
     }
     d.push({
       key: 'softwareEq', label: 'Software EQ', group: 'Equalizer', kind: 'eq', default: this.settings.softwareEq, stubbed: true,
@@ -139,5 +141,8 @@ export function usbAudioFactory(m: UsbAudioModel): DriverFactory {
 
 /** Built-in models that have no vendor protocol yet. */
 export const USB_AUDIO_MODELS: UsbAudioModel[] = [
-  { driverId: 'usbaudio:razer_kraken_v3_pro', name: 'Kraken V3 Pro', model: 'razer_kraken_v3_pro', vendorId: 0x1532, productId: 0x052c, category: 'headset', imageKey: 'headset-over-ear', endpointName: /kraken v3 pro/i }
+  { driverId: 'usbaudio:razer_kraken_v3_pro', name: 'Kraken V3 Pro', model: 'razer_kraken_v3_pro', vendorId: 0x1532, productId: 0x052c, category: 'headset', imageKey: 'headset-over-ear', endpointName: /kraken v3 pro/i },
+  // 0x1532:0x0531 Razer Seiren Mini: USB Audio Class 01-01-00, input-only (no headphone jack). Mute/volume are
+  // the Windows capture endpoint's UAC controls; no vendor HID command is known or sent.
+  { driverId: 'usbaudio:razer_seiren_mini', name: 'Seiren Mini', model: 'razer_seiren_mini', vendorId: 0x1532, productId: 0x0531, category: 'microphone', imageKey: 'mic-usb', endpointName: /seiren mini/i }
 ];

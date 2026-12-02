@@ -65,6 +65,7 @@ npm run validate:devices  # check every device pack
 - UI strings need both French and English (`src/renderer/src/i18n/`).
 - Read [AGENTS.md](AGENTS.md) → *Hard safety rules*. PRs that add firmware flashing or writes to
   standard input channels (HID usage pages 0x01/0x0C) will not be merged.
+- Long-form notes on the app, protocols, integrations and licensing start at [docs/README.md](docs/README.md).
 
 ## Licensing of contributions
 

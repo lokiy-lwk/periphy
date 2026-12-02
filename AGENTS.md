@@ -77,6 +77,23 @@ for examples. Keep device-specific code out of everything else.
   writes*), and read-only diagnostics.
 - Exported reports must stay free of serial numbers and personal paths.
 
+## Reliability guardrails
+
+These exist because permissive tests and silent renderer failures have shipped real bugs.
+
+- **HID report tests must assert the exact report kind (output vs feature), report id, length and
+  collection.** Use the device emulator in `src/main/devices/emulator/`; a fake that accepts any
+  buffer is not a test. The ASUS Aura `0x5D` bug (feature write where the device expects an output
+  report) is the canonical regression: `test/asus-aura.test.ts` must keep failing if the transport
+  kind changes.
+- **Renderer clipboard writes go through the main process.** `navigator.clipboard` fails silently in
+  the packaged renderer; use the `app:copyText` IPC (and report failure to the user). Never show a
+  success toast when the copy returned false.
+- **Bug fixes need a regression test that fails before and passes after**, plus the CI suite
+  (`validate:devices`, `typecheck`, `test`, `build`).
+- **Issue-form prefill URLs stay on this repository**, encoded, and under the length cap; validate
+  external URLs with `src/shared/urls.ts`, never a string prefix.
+
 ## Code map
 
 | Path | What |
@@ -88,7 +105,14 @@ for examples. Keep device-specific code out of everything else.
 | `src/shared/` | Types and IPC contract shared by main and renderer. `CATEGORIES.md` documents control kinds. |
 | `src/renderer/` | React UI. Strings live in `src/renderer/src/i18n/` (French and English; add both). |
 | `test/` | `node:test` suites, run with `npm test`. |
-| `docs/` | Sources/licensing, capture guide, architecture notes. |
+| `docs/` | Long-form notes: app features, pack templates, plugin API, capture guide, integrations, licensing. Index: `docs/README.md`. |
+| `scripts/` | Dev scripts behind the npm commands: pack validation and catalog, scaffolding, HID probe, screenshots. |
+| `protocols/` | Imported protocol specs loaded at runtime (Nova 3X, Kraken serial, EQ presets). |
+| `sdk/` | Type definitions and template for `driver.js` script packs. |
+| `tools/capture/` | USB-capture analyzer and synthetic fixtures (see `docs/CAPTURE.md`). |
+| `resources/` | Runtime resources shipped with the app (Linux udev rules, Windows audio helper). |
+| `art-src/` | Blender sources for the bundled 3D device models. |
+| `build/` | App icons and Linux packaging hooks. |
 
 ## Conventions
 

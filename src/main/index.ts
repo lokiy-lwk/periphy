@@ -1,10 +1,11 @@
-import { app, BrowserWindow, desktopCapturer, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron';
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { app, BrowserWindow, clipboard, desktopCapturer, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { InvokeChannel, InvokeMap, EventChannel, EventMap } from '../shared/ipc';
-import type { AppInfo, DeviceSummary, ForegroundInfo, SettingValue } from '../shared/types';
+import type { AppInfo, DeviceSummary, ForegroundInfo, LocalPacksInfo, SettingValue } from '../shared/types';
 import type { ProtocolExample } from '../shared/protocol-editor';
+import { isPeriphyUrl } from '../shared/urls';
 import { DeviceManager } from './devices/manager';
 import { previewProtocolText, validateProtocolText } from './devices/protocol/editor';
 import { CatalogService } from './devices/catalog';
@@ -274,19 +275,57 @@ async function main(): Promise<void> {
   handle('audio:endpoints', () => audioEndpoints.list(0));
   handle('diag:hid', (vid, pid) => hidDiagnostics(Number(vid), Number(pid)));
   handle('diag:usbDevices', () => listUsbDevices(manager.list()));
+  // Only folders this session exported can be opened from the renderer.
+  const exportedReports = new Set<string>();
   handle('diag:exportReport', async (vid, pid) => {
     const r = await exportDeviceReport(Number(vid), Number(pid), manager.list());
+    exportedReports.add(r.dir);
     openReportFolder(r.dir);
     return r;
   });
+  handle('diag:openReport', (dir) => { if (exportedReports.has(String(dir))) openReportFolder(String(dir)); });
+  const localPacks = (): LocalPacksInfo => {
+    const root = userDevicesDir();
+    const scriptsAllowed = settingsStore.get().allowUserScripts;
+    const packs: LocalPacksInfo['packs'] = manager.packs.filter((p) => p.origin === 'user').map((p) => ({
+      id: p.id, name: p.manifest.name, dir: p.dir, script: p.manifest.driver.type === 'script',
+      usb: p.manifest.usb.map((u) => `${u.vendorId.toString(16).padStart(4, '0')}:${u.productId.toString(16).padStart(4, '0')}`),
+      status: 'loaded', warnings: p.problems.slice(0, 10)
+    }));
+    for (const r of manager.rejectedPacks.filter((x) => x.origin === 'user')) {
+      const off = /scripts from user packs are off/.test(r.reason);
+      let id = '', name = '';
+      try { const m = JSON.parse(readFileSync(join(r.dir, 'device.json'), 'utf8').trimStart()) as { id?: string; name?: string }; id = String(m.id ?? ''); name = String(m.name ?? ''); } catch { /* unreadable manifest */ }
+      packs.push({ id, name: name || basename(r.dir), dir: r.dir, usb: [], script: off, status: off ? 'scripts-off' : 'rejected', reason: off ? undefined : r.reason, warnings: [] });
+    }
+    // The loader only walks <root>/<vendor>/<model>/device.json. A folder dropped one level too high
+    // (e.g. packs/rog-laptop-keyboard/device.json) is otherwise invisible, so explain the layout.
+    try {
+      for (const e of readdirSync(root, { withFileTypes: true })) {
+        if (!e.isDirectory()) continue;
+        const dir = join(root, e.name);
+        if (existsSync(join(dir, 'device.json'))) {
+          packs.push({ id: '', name: e.name, dir, usb: [], script: false, status: 'rejected', reason: 'Expected <vendor>/<model>/device.json. Move this folder inside a vendor folder.', warnings: [] });
+        }
+      }
+    } catch { /* packs folder does not exist yet */ }
+    return { dir: root, scriptsAllowed, packs };
+  };
+  handle('packs:local', () => localPacks());
+  handle('packs:openFolder', async () => { mkdirSync(userDevicesDir(), { recursive: true }); await shell.openPath(userDevicesDir()); });
+  handle('packs:reload', () => { manager.reloadPacks(); return localPacks(); });
   handle('protocol:validate', (json) => validateProtocolText(json));
   handle('protocol:preview', (request) => previewProtocolText(request));
   handle('protocol:example', () => readProtocolExample());
   handle('app:openExternal', (url) => {
     const u = String(url);
-    if (!/^https:\/\/github\.com\/lokiy-lwk\/periphy/.test(u)) return false;
+    if (!isPeriphyUrl(u)) return false;
     void shell.openExternal(u);
     return true;
+  });
+  handle('app:copyText', (text) => {
+    if (typeof text !== 'string' || text.length > 2_000_000) return false;
+    try { clipboard.writeText(text); return true; } catch { return false; }
   });
   handle('catalog:list', () => catalog.view());
   handle('catalog:refresh', (url) => catalog.refresh(url));

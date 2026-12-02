@@ -2,26 +2,41 @@ import { useCallback, useEffect, useState } from 'react';
 import type { IntegrationsStatus } from '../../../shared/app-features';
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
-import { Badge, Callout, Section, Switch } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, StatePanel, Switch } from '../components/ui';
+import { copyText } from '../lib/clipboard';
 import { useFeatures } from '../features/useFeatures';
 import { IntegrationSections } from '../features/integrations/IntegrationSections';
 import { fmtTime, t } from '../i18n';
 
 export function IntegrationsPage() {
   const dialogs = useDialogs();
-  const { config, set } = useFeatures();
+  const { config, set, error: configError, reload } = useFeatures();
   const [st, setSt] = useState<IntegrationsStatus | null>(null);
   const [reveal, setReveal] = useState(false);
   const refresh = useCallback(() => api.invoke('integrations:status').then(setSt), []);
   useEffect(() => { void refresh(); const h = setInterval(() => void refresh(), 3000); return () => clearInterval(h); }, [refresh]);
 
-  if (!config) return null;
+  if (!config) {
+    return (
+      <div className="page-scroll pg">
+        <div className="page-inner">
+          <PageHeader icon="plug" title={t('int.title')} lead={t('int.lead')} />
+          <StatePanel tone={configError ? 'danger' : 'loading'} icon={configError ? 'warn' : 'refresh'}
+            title={configError ? t('state.error') : t('common.loading')} body={configError ?? undefined}
+            actions={configError ? <button type="button" className="btn" onClick={reload}>{t('state.retry')}</button> : undefined} />
+        </div>
+      </div>
+    );
+  }
   const toggle = async (httpEnabled: boolean) => {
     if (httpEnabled && !(await dialogs.confirm({ title: t('int.enableTitle'), body: t('int.enableBody'), confirmLabel: t('int.enable') }))) return;
     await set({ integrations: { ...config.integrations, httpEnabled } });
     await refresh();
   };
-  const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); dialogs.toast('ok', t('common.copied')); } catch { dialogs.toast('err', t('common.copyFailed')); } };
+  const copy = async (text: string) => {
+    const copied = await copyText(text);
+    dialogs.toast(copied ? 'ok' : 'err', t(copied ? 'common.copied' : 'common.copyFailed'));
+  };
   const regen = async () => {
     if (!(await dialogs.confirm({ title: t('int.regenTitle'), body: t('int.regenBody'), confirmLabel: t('int.regen'), danger: true }))) return;
     setSt(await api.invoke('integrations:regenerateToken'));
@@ -29,12 +44,9 @@ export function IntegrationsPage() {
   const example = st?.port ? `curl -H "Authorization: Bearer <token>" -d '{"type":"osd","title":"Boss fight"}' http://127.0.0.1:${st.port}/v1/events` : '';
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('int.title')}</h1>
-          <p className="lead">{t('int.lead')}</p>
-        </header>
+        <PageHeader icon="plug" title={t('int.title')} lead={t('int.lead')} />
 
         <Section title={t('int.http')} lead={t('int.httpLead')} aside={st?.enabled ? <Badge kind="ok">{t('int.running')}</Badge> : <Badge kind="neutral">{t('common.off')}</Badge>}>
           <div className="row">

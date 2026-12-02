@@ -468,8 +468,8 @@ export class LogitechHidppDriver implements DeviceDriver {
     if (c.index[FEATURES.PER_KEY_LIGHTING_V2] && this.ident.category === 'keyboard') {
       try {
         const bitmap: number[] = [];
-        for (let offset = 0; offset < PER_KEY_BITMAP_CHUNKS; offset++) {
-          bitmap.push(...perKeyBitmapChunk(await this.call(devIndex, FEATURES.PER_KEY_LIGHTING_V2, 0, perKeyBitmapParams(offset))));
+        for (let page = 0; page < PER_KEY_BITMAP_CHUNKS; page++) {
+          bitmap.push(...perKeyBitmapChunk(await this.call(devIndex, FEATURES.PER_KEY_LIGHTING_V2, 0, perKeyBitmapParams(page))));
         }
         c.perKeyZones = perKeyZoneIds(bitmap);
         c.perKey = c.perKeyZones.length > 0;
@@ -835,9 +835,11 @@ export class LogitechHidppDriver implements DeviceDriver {
 
   /**
    * 0x8081: fill every reported key zone with the base colour (the current static colour, or black when the
-   * effect is off), overlay the painted per-key colours, then send the planned frame. Brightness is applied to
-   * the RGB values here because 0x8081 has no brightness function; 0x8040 remains the backlight control.
-   * A failure aborts before FrameEnd, so the keyboard keeps showing its previous frame.
+   * effect is off), overlay the painted per-key colours, then send the planned frame. The paint is only visible
+   * while the keys' zone has a fixed colour, so a 0x8071 device gets the zone's static effect first (perihub's
+   * hardware test, issue #30; Solaar documents the same Static sub-mode). Brightness is applied to the RGB values
+   * here because 0x8081 has no brightness function; 0x8040 remains the backlight control. A failure aborts before
+   * FrameEnd, so the keyboard keeps showing its previous frame.
    */
   private async writePerKey(): Promise<string[]> {
     const c = this.caps!;
@@ -847,16 +849,20 @@ export class LogitechHidppDriver implements DeviceDriver {
     const rawPct = Number(this.settings[BRIGHTNESS_KEY] ?? 100);
     const pct = Number.isFinite(rawPct) ? Math.min(100, Math.max(0, rawPct)) : 100;
     const base: Rgb = effect === 'off' ? [0, 0, 0] : scaleRgb(hexToRgb(String(this.settings['lighting.color'] ?? '#ffffff')), pct);
-    const map = new Map<number, Rgb>(c.perKeyZones.map((zone) => [zone, base]));
-    if (effect === 'perKey') {
-      const value = this.settings['lighting.keys'] as { zones?: Record<string, string> } | undefined;
-      for (const [key, color] of Object.entries(value?.zones ?? {})) {
-        const zone = perKeyZoneForKey(key);
-        if (zone === null || !map.has(zone)) continue;
-        map.set(zone, scaleRgb(hexToRgb(color), pct));
-      }
-    }
     const written: string[] = [];
+    if (c.lighting === 'rgb-effects') {
+      const p = setRgbStaticEffect(0, 0x01, base);
+      written.push(await this.write(c.devIndex, FEATURES.RGB_EFFECTS, 1, [...p.subarray(4)]));
+    }
+    const map = new Map<number, Rgb>(c.perKeyZones.map((zone) => [zone, base]));
+    // Painted keys are applied whenever the frame is written: 0x8081 paint does not depend on the zone effect,
+    // and the UI switches the effect to Per key when the paint changes so the frame stays visible.
+    const value = this.settings['lighting.keys'] as { zones?: Record<string, string> } | undefined;
+    for (const [key, color] of Object.entries(value?.zones ?? {})) {
+      const zone = perKeyZoneForKey(key);
+      if (zone === null || !map.has(zone)) continue;
+      map.set(zone, scaleRgb(hexToRgb(color), pct));
+    }
     for (const cmd of planPerKeyFrame(map)) written.push(await this.write(c.devIndex, FEATURES.PER_KEY_LIGHTING_V2, cmd.fn, cmd.params));
     return written;
   }

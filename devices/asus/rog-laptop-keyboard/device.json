@@ -52,5 +52,5 @@
       }
     }
   ],
-  "notes": "Feature report 0x5D (64 bytes, length unconfirmed) on the vendor collection 0xFF31 (G-Helper does not check the usage page, so 0xFF31 is inferred; verify with npm run probe). Whole-keyboard effects only; no per-key lighting, no hardware brightness (report 0x5A), no power-state messages. Not yet confirmed on hardware."
+  "notes": "OUTPUT report 0x5D (17-byte frames, retried at 65 bytes when the device rejects the short frame) on the vendor collection 0xFF31. G-Helper writes 0x5D with HidStream.Write, not SetFeature; writing it as a feature report caused 'could not send feature report'. Whole-keyboard effects only; no per-key lighting, no hardware brightness (report 0x5A), no power-state messages. Not yet confirmed on hardware."
 }

@@ -53,22 +53,36 @@ export function AudioReactiveSettingsSection({ config, set }: {
     }
   };
 
+  // Capture starts from the click itself (the permission gesture). Main's handler persists
+  // `audio.enabled` and broadcasts it, so no separate config write is needed here. If the IPC
+  // hand-off fails, tear both sides down rather than leave an orphan stream or tap.
+  const beginCapture = async () => {
+    await audioSession.start(audioCaptureOptions(ambient));
+    try {
+      await api.invoke('ambient:audioStart');
+    } catch (e) {
+      audioSession.stop();
+      await api.invoke('ambient:audioStop').catch(() => undefined);
+      throw e;
+    }
+  };
+
+  const report = (e: unknown) => {
+    const code = e instanceof AudioCaptureError ? e.code : 'failed';
+    dialogs.toast('err', errorText(code, e instanceof Error ? e.message : null, audio.source));
+  };
+
   const enable = async (on: boolean) => {
     setBusy(true);
     try {
       if (on) {
-        // Start capture from the click itself, before the config change reaches main.
-        await audioSession.start(audioCaptureOptions(ambient));
-        await api.invoke('ambient:audioStart');
-        await save({ enabled: true });
+        await beginCapture();
       } else {
         audioSession.stop();
         await api.invoke('ambient:audioStop');
-        await save({ enabled: false });
       }
     } catch (e) {
-      const code = e instanceof AudioCaptureError ? e.code : 'failed';
-      dialogs.toast('err', errorText(code, e instanceof Error ? e.message : null, audio.source));
+      report(e);
     } finally {
       setBusy(false);
     }
@@ -77,12 +91,9 @@ export function AudioReactiveSettingsSection({ config, set }: {
   const retry = async () => {
     setBusy(true);
     try {
-      await audioSession.start(audioCaptureOptions(ambient));
-      await api.invoke('ambient:audioStart');
-      await save({ enabled: true });
+      await beginCapture();
     } catch (e) {
-      const code = e instanceof AudioCaptureError ? e.code : 'failed';
-      dialogs.toast('err', errorText(code, e instanceof Error ? e.message : null, audio.source));
+      report(e);
     } finally {
       setBusy(false);
     }

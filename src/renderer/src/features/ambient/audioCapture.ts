@@ -63,11 +63,15 @@ export class AudioReactiveCapture {
   private spectrum: Float32Array | null = null;
   private cleanup: Array<() => void> = [];
   private running = false;
+  private generation = 0;
+  private zones = 2;
+  private minDelta = 1000 / 30;
 
   get active(): boolean { return this.running; }
 
   async start(options: AudioCaptureOptions, sink: AudioCaptureSink): Promise<void> {
     if (this.running) return;
+    const generation = this.generation;
     const media = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
     if (!media || typeof media.getUserMedia !== 'function') {
       throw new AudioCaptureError('unsupported', 'mediaDevices is unavailable');
@@ -81,6 +85,12 @@ export class AudioReactiveCapture {
     } catch (e) {
       throw captureError(e, source);
     }
+    // `stop()` may have run while the permission prompt was open; never start a stream the caller
+    // already abandoned.
+    if (generation !== this.generation) {
+      for (const track of stream.getTracks()) track.stop();
+      return;
+    }
     if (stream.getAudioTracks().length === 0) {
       for (const track of stream.getTracks()) track.stop();
       throw new AudioCaptureError('no-audio', source === 'system' ? 'system loopback audio is unavailable' : 'no microphone audio track');
@@ -90,6 +100,11 @@ export class AudioReactiveCapture {
       const context = new AudioContext();
       this.context = context;
       if (context.state === 'suspended') await context.resume();
+      if (generation !== this.generation) {
+        for (const track of stream.getTracks()) track.stop();
+        if (context.state !== 'closed') void context.close().catch(() => undefined);
+        return;
+      }
       this.stream = stream;
       const input = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser();
@@ -106,16 +121,21 @@ export class AudioReactiveCapture {
       this.input = input;
       this.analyser = analyser;
       this.sinkNode = sinkNode;
-      this.engine = new AudioReactiveEngine({
+      const engine = new AudioReactiveEngine({
         bands: options.bands,
         sensitivity: clamp(options.sensitivity, 10, 300) / 100,
         smoothing: clamp(options.smoothing, 0, 95) / 100,
         gradient: options.gradient,
         sampleRate: context.sampleRate
       });
+      this.engine = engine;
       this.bins = new Uint8Array(analyser.frequencyBinCount);
       this.spectrum = new Float32Array(analyser.frequencyBinCount);
-      for (const track of stream.getAudioTracks()) {
+      this.zones = engine.envelope.length;
+      this.minDelta = 1000 / clamp(options.fps, 1, 60);
+      // Watch every track: stopping a screen share ends the video track first, and the audio track
+      // can outlive it for a moment on some platforms.
+      for (const track of stream.getTracks()) {
         const onEnded = () => {
           if (!this.running) return;
           this.stop();
@@ -126,12 +146,10 @@ export class AudioReactiveCapture {
       }
       this.running = true;
       this.lastFrameAt = 0;
-      const fps = clamp(options.fps, 1, 60);
-      const minDelta = 1000 / fps;
       const loop = (now: number) => {
         if (!this.running) return;
         this.raf = requestAnimationFrame(loop);
-        if (now - this.lastFrameAt < minDelta) return;
+        if (now - this.lastFrameAt < this.minDelta) return;
         this.lastFrameAt = now;
         const analyserNode = this.analyser;
         const bins = this.bins;
@@ -140,7 +158,7 @@ export class AudioReactiveCapture {
         if (!analyserNode || !bins || !spectrum || !engine) return;
         analyserNode.getByteFrequencyData(bins);
         for (let i = 0; i < bins.length; i++) spectrum[i] = bins[i] / 255;
-        sink.frame(engine.compute(spectrum, options.bands));
+        sink.frame(engine.compute(spectrum, this.zones));
       };
       this.raf = requestAnimationFrame(loop);
     } catch (e) {
@@ -150,7 +168,25 @@ export class AudioReactiveCapture {
     }
   }
 
+  /**
+   * Apply mapping settings to the running capture. Only a source change needs a new MediaStream;
+   * bands, sensitivity, smoothing, gradient and frame rate are all live-tunable.
+   */
+  update(options: AudioCaptureOptions): void {
+    this.minDelta = 1000 / clamp(options.fps, 1, 60);
+    const engine = this.engine;
+    if (!engine) return;
+    engine.setOptions({
+      bands: options.bands,
+      sensitivity: clamp(options.sensitivity, 10, 300) / 100,
+      smoothing: clamp(options.smoothing, 0, 95) / 100,
+      gradient: options.gradient
+    });
+    this.zones = engine.envelope.length;
+  }
+
   stop(): void {
+    this.generation++;
     this.running = false;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;

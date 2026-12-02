@@ -1,16 +1,16 @@
 # Capturing headset HID traffic (Windows)
 
-Goal: observe the official app (SteelSeries GG or Razer Synapse) changing ONE setting at a time, so each HID report can be mapped to a setting and the unverified opcodes in `nova3x-protocol.json` confirmed or corrected. Capture only. Never replay or send anything to the device from these captures.
+Goal: observe the official app (SteelSeries GG or Razer Synapse) changing ONE setting at a time, so each HID report can be mapped to a setting and the unverified opcodes in the bundled `tools/capture/nova3x-protocol.reference.json` confirmed or corrected. Capture only. Never replay or send anything to the device from these captures.
 
 Targets:
-- Arctis Nova 3X Wireless: vendor `0x1038`, dongle PID `0x226d`. Protocol under test: `nova3x-protocol.json` (opcodes from HeadsetControl, unverified).
+- Arctis Nova 3X Wireless: vendor `0x1038`, dongle PID `0x226d`. Protocol under test: `tools/capture/nova3x-protocol.reference.json` (opcodes from HeadsetControl, unverified).
 - Razer Kraken V3 Pro: `1532:052C`. Protocol unknown; use the same method and treat every byte as new.
 
 ## 1. Tools
 
 1. Wireshark with USBPcap (the installer offers it; reboot afterwards). Includes `tshark`.
 2. The official app, closed, then reopened right before each session.
-3. Node 18+ for `tools/capture/analyze.mjs`.
+3. Node 20+ (same as the app) for `tools/capture/analyze.mjs`.
 
 ## 2. Find the right root hub
 
@@ -107,10 +107,10 @@ Get-ChildItem *.pcapng | ForEach-Object { tshark -r $_.FullName -Y "usbhid.data 
 ## 6. Analyze
 
 ```
-node tools/capture/analyze.mjs <dir-or-files...> [--protocol nova3x-protocol.json] [--out patch.json]
+node tools/capture/analyze.mjs <dir-or-files...> [--protocol <file>] [--out patch.json]
 ```
 
-What it does: extracts host-to-device reports per file (64-byte zero padding trimmed, report ID 0 stripped), picks the report that carries the setting, diffs the sweep to show which bytes change and how they encode (raw, linear, lookup table, two's complement, u16), checks SAVE follows each set, and compares against `nova3x-protocol.json`, printing MATCH / MISMATCH / NEW per setting. `--out` writes a patch in the protocol file's schema: matches get `verified: true`; mismatches and new commands get `verified: false`, the observed bytes and `previousExternalBytesHex`, for human review before merging.
+What it does: extracts host-to-device reports per file (64-byte zero padding trimmed, report ID 0 stripped), picks the report that carries the setting, diffs the sweep to show which bytes change and how they encode (raw, linear, lookup table, two's complement, u16), checks SAVE follows each set, and compares against the protocol file (by default the bundled `tools/capture/nova3x-protocol.reference.json`), printing MATCH / MISMATCH / NEW per setting. `--out` writes a patch in the protocol file's schema: matches get `verified: true`; mismatches and new commands get `verified: false`, the observed bytes and `previousExternalBytesHex`, for human review before merging.
 
 Try it on synthetic data: `node tools/capture/make-fixtures.mjs` then `node tools/capture/analyze.mjs tools/capture/fixtures/ok`.
 

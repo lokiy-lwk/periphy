@@ -339,6 +339,7 @@ Each device is one folder of data files (`device.json`, `protocol.json`, `README
 | [Razer Pro Click V2 Vertical Edition (Wired)](razer/pro-click-v2-vertical-edition-wired/README.md) | mouse | experimental | 1532:00c7 | builtin:razer-hid |
 | [Razer Pro Click V2 Vertical Edition (Wireless)](razer/pro-click-v2-vertical-edition-wireless/README.md) | mouse | experimental | 1532:00c8 | builtin:razer-hid |
 | [Razer Reclusa X Mini 65%](razer/reclusa-x-mini-65/README.md) | keyboard | experimental | 1532:02e3 | builtin:razer-hid |
+| [Razer Seiren Mini](razer/seiren-mini/README.md) | microphone | basic | 1532:0531 | builtin:usb-audio |
 | [Razer Taipan](razer/taipan/README.md) | mouse | experimental | 1532:0034 | builtin:razer-hid |
 | [Razer Tartarus](razer/tartarus/README.md) | keyboard | experimental | 1532:0201 | builtin:razer-hid |
 | [Razer Tartarus Chroma](razer/tartarus-chroma/README.md) | keyboard | experimental | 1532:0208 | builtin:razer-hid |
@@ -408,3 +409,4 @@ Each device is one folder of data files (`device.json`, `protocol.json`, `README
 | [SteelSeries Sensei [RAW]](steelseries/sensei-raw/README.md) | mouse | experimental | 1038:1369, 1038:1362, 1038:136d, 1038:136f, 1038:1380, 1038:1390 | protocol (data only) |
 | [SteelSeries Sensei 310](steelseries/sensei-310/README.md) | mouse | experimental | 1038:1722 | protocol (data only) |
 | [SteelSeries Sensei TEN](steelseries/sensei-ten/README.md) | mouse | experimental | 1038:1832, 1038:1834 | protocol (data only) |
+| [Wooting Wooting 60HE+](wooting/60he-plus/README.md) | keyboard | experimental | 31e3:1322 | builtin:wooting-rgb |

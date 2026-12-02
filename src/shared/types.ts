@@ -364,7 +364,16 @@ export interface DeviceReportResult {
   /** Folder holding device-report.json, device-report.md and PROMPT-FOR-AI.md. */
   dir: string;
   markdown: string;
+  /** "New device" issue form, pre-filled with the model (and the report when it fits in a URL). */
   issueUrl: string;
+}
+
+/** Packs in the user's own pack folder (<userData>/devices), for testing a pack without building the app. */
+export interface LocalPacksInfo {
+  dir: string;
+  /** User scripts are allowed (Settings > Experimental commands). */
+  scriptsAllowed: boolean;
+  packs: Array<{ id: string; name: string; dir: string; usb: string[]; script: boolean; status: 'loaded' | 'rejected' | 'scripts-off'; reason?: string; warnings: string[] }>;
 }
 
 export interface AudioEndpoint {

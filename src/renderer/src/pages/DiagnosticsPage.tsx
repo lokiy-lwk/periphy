@@ -5,7 +5,7 @@ import type {
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
 import { Icon } from '../components/icons';
-import { Badge, Callout, Section, Select } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, Select, StatePanel } from '../components/ui';
 import { fmtNumber, fmtTime, t } from '../i18n';
 import {
   formatBytes, formatDuration, hexDump, reportIdOptions, topRepeatedFrames, truncateHex
@@ -54,6 +54,14 @@ export function DiagnosticsPage() {
     return () => { alive = false; clearInterval(timer); };
   }, [active]);
 
+  const captureHasData = (result?.snapshot?.reports.length ?? 0) > 0 || (result?.snapshot?.totalBytes ?? 0) > 0;
+  const confirmDiscard = () => dialogs.confirm({
+    title: t('capture.discardTitle'),
+    body: t('capture.discardBody'),
+    confirmLabel: t('capture.discardConfirm'),
+    danger: true
+  });
+
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
     setError(null);
@@ -69,6 +77,7 @@ export function DiagnosticsPage() {
   };
 
   const start = () => void run('start', async () => {
+    if (captureHasData && !(await confirmDiscard())) return;
     const reports = Number(maxReports);
     const bytes = Number(maxBytesKb) * 1024;
     setResult(await api.invoke('capture:start', {
@@ -97,6 +106,7 @@ export function DiagnosticsPage() {
     else if (!r.canceled) throw new Error(r.error ?? t('capture.exportFailed'));
   });
   const importCapture = () => void run('import', async () => {
+    if (captureHasData && !(await confirmDiscard())) return;
     const r = await api.invoke('capture:import');
     if (r.ok && r.result) {
       setResult(r.result);
@@ -108,9 +118,10 @@ export function DiagnosticsPage() {
 
   if (loading) {
     return (
-      <div className="page-scroll">
+      <div className="page-scroll pg">
         <div className="page-inner">
-          <p className="muted">{t('common.loading')}</p>
+          <PageHeader icon="rec" title={t('capture.title')} lead={t('capture.lead')} />
+          <StatePanel tone="loading" icon="refresh" title={t('common.loading')} />
         </div>
       </div>
     );
@@ -122,7 +133,7 @@ export function DiagnosticsPage() {
   const startedAt = snapshot?.startedAt ?? null;
   const stoppedAt = snapshot?.stoppedAt ?? null;
   const duration = startedAt === null ? null : (stoppedAt ?? Date.now()) - startedAt;
-  const hasData = reports.length > 0 || (snapshot?.totalBytes ?? 0) > 0;
+  const hasData = captureHasData;
   const reportIds = reportIdOptions(reports.map((r) => r.reportId));
   const filtered = reports.filter((r) =>
     (direction === 'all' || r.direction === direction) && (reportId === 'all' || String(r.reportId) === reportId)
@@ -134,12 +145,9 @@ export function DiagnosticsPage() {
     : [];
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('capture.title')}</h1>
-          <p className="lead">{t('capture.lead')}</p>
-        </header>
+        <PageHeader icon="rec" title={t('capture.title')} lead={t('capture.lead')} />
 
         <Callout tone="info" icon="lock">{t('capture.privacy')}</Callout>
         {error && <Callout tone="danger">{error}</Callout>}

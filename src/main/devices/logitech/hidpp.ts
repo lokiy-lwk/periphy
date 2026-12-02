@@ -496,18 +496,25 @@ export function setRgbStaticEffect(cluster: number, effectSlot: number, rgb: [nu
 /* ------------------------------------------------------------------------------------- */
 /* Per-key lighting: 0x8081 PER_KEY_LIGHTING_V2 (Solaar PerKeyLighting)                   */
 /* ------------------------------------------------------------------------------------- */
-// Solaar's PerKeyLighting setting (settings_templates.py) and rgb_power.py show the whole protocol used here:
-//   fn 0 (0x00) getInfo: params [0x00, 0x00, offset] -> reply params[2..7] are six bitmap bytes. Offsets 0, 1, 2
-//     cover 18 bytes = 144 key slots; bit (zone % 8) of byte (zone / 8) marks a zone, zones 1..254.
-//   fn 1 (0x10) setRgbZones: up to four (zone id, R, G, B) records in one 16-byte report.
-//   fn 5 (0x50) setRgbZonesRange: [first zone, last zone, R, G, B] for a contiguous span.
+// Solaar's PerKeyLighting setting (settings_templates.py) and rgb_power.py, cross-checked with OpenLogi's
+// 0x8081 reference (static analysis of Options+ 2.8, itself checked against Solaar), show the protocol used here:
+//   fn 0 (0x00) getInfo: params [0x00, page, 0x00] -> reply params[2..15] are a 112-bit presence bitmap
+//     (14 bytes, low bit first). Pages 0, 1 and 2 cover zone ids 0-111, 112-223 and 224-255, so the three
+//     replies concatenate at 14-byte boundaries and bit i of the result marks zone id i. Of the 255 zone ids,
+//     0x00 and 0xff are the setter end-of-list sentinels, so only 1..254 are paintable.
+//   fn 1 (0x10) setRgbZones: up to four (zone id, R, G, B) records in one 16-byte long report; a 0x00 or 0xff
+//     zone id ends the list (unused slots are zero).
+//   fn 5 (0x50) setRgbZonesRange: up to three [first zone, last zone, R, G, B] ranges in one long report.
 //   fn 6 (0x60) setRgbZonesSingleValue: [R, G, B, up to 13 zone ids] for one colour over many zones.
-//   fn 7 (0x70) frameEnd: [0x00] commits/shows the frame. There is no per-key read-back (Solaar documents that
-//     0x8081 has no GetIndividualRgbZones), so this module never claims to read the painted colours.
-// Brightness and effects stay with the confirmed features above: 0x8040 BRIGHTNESS_CONTROL, 0x8070/0x8071.
+//   fn 7 (0x70) frameEnd: a long report of [persistence 0 = RAM, current frame u16, frames till next change u16]
+//     followed by zero padding; it commits/shows the staged frame. Functions 1-7 all travel as long reports.
+// There is no per-key read-back (0x8081 has no GetIndividualRgbZones), so this module never claims to read
+// the painted colours. Brightness and effects stay with the confirmed features above: 0x8040
+// BRIGHTNESS_CONTROL, 0x8070/0x8071.
 export type Rgb = [number, number, number];
 export const PER_KEY_MAX_ZONE = 254;
-export const PER_KEY_BITMAP_BYTES = 6;
+/** One presence page is 112 bits = 14 bytes (OpenLogi fn 0 "zone presence bitmap", Solaar reads reply[2:]). */
+export const PER_KEY_BITMAP_BYTES = 14;
 export const PER_KEY_BITMAP_CHUNKS = 3;
 /** fn 6 takes the three colour bytes plus the remaining 13 parameter bytes as zone ids. */
 export const PER_KEY_SINGLE_VALUE_ZONES = 13;
@@ -526,14 +533,20 @@ export function scaleRgb(rgb: Rgb, percent: number): Rgb {
   return [Math.round(rgb[0] * k), Math.round(rgb[1] * k), Math.round(rgb[2] * k)];
 }
 
-/** fn 0 getInfo parameters: Solaar asks for bitmap page 0, 1, 2 with two leading zero bytes. */
-export function perKeyBitmapParams(offset: number): number[] {
-  assertByte('per-key bitmap offset', offset, PER_KEY_BITMAP_CHUNKS - 1);
-  return [0x00, 0x00, offset];
+/**
+ * fn 0 getInfo parameters: [0x00, page, 0x00]. OpenLogi sends the three-byte payload, Solaar sends the first
+ * two bytes; both put the page in byte 1, so a page in byte 2 would silently read page 0 three times.
+ */
+export function perKeyBitmapParams(page: number): number[] {
+  assertByte('per-key bitmap page', page, PER_KEY_BITMAP_CHUNKS - 1);
+  return [0x00, page, 0x00];
 }
-/** Reply to fn 0: the two echoed prefix bytes are followed by six bitmap bytes. */
-export function perKeyBitmapChunk(f: HidppFrame): Uint8Array { return f.params.slice(2, 2 + PER_KEY_BITMAP_BYTES); }
-/** Zone ids marked in the concatenated bitmap (Solaar checks 1..254). */
+/** Reply to fn 0: the two-byte response prefix is followed by the 14-byte page bitmap. */
+export function perKeyBitmapChunk(f: HidppFrame): Uint8Array {
+  if (f.params.length < 2 + PER_KEY_BITMAP_BYTES) throw new Error(`HID++ per-key bitmap reply is too short (${f.params.length} parameter bytes)`);
+  return f.params.slice(2, 2 + PER_KEY_BITMAP_BYTES);
+}
+/** Zone ids marked in the concatenated 14-byte pages (bit i of the whole bitmap is zone id i). */
 export function perKeyZoneIds(bitmap: ArrayLike<number>): number[] {
   const out: number[] = [];
   for (let zone = 1; zone <= PER_KEY_MAX_ZONE; zone++) {
@@ -562,8 +575,14 @@ export function perKeySingleValue(rgb: Rgb, zones: readonly number[]): Uint8Arra
   for (const z of zones) assertZone(z);
   return frame(1, 0, 6, [...clampRgb(rgb), ...zones]);
 }
-/** fn 7 frameEnd: [0x00] shows the frame that was built. */
-export function perKeyFrameEnd(): Uint8Array { return frame(1, 0, 7, [0x00]); }
+/**
+ * fn 7 frameEnd: a long report of 16 parameter bytes. Byte 0 is persistence 0 (RAM only), bytes 1-2 the current
+ * frame number and 3-4 the frames until the next change; both counters are zero for a one-shot update, and the
+ * remaining bytes are padding. Sending fewer than four bytes would make this a short (0x10) report, which the
+ * feature does not take.
+ */
+const PER_KEY_FRAME_END_PARAMS: readonly number[] = Object.freeze(new Array<number>(PAYLOAD_LONG).fill(0));
+export function perKeyFrameEnd(): Uint8Array { return frame(1, 0, 7, PER_KEY_FRAME_END_PARAMS); }
 
 export interface PerKeyCommand { fn: number; params: number[] }
 
@@ -615,14 +634,17 @@ export function planPerKeyFrame(colors: ReadonlyMap<number, Rgb>): PerKeyCommand
       }
     }
   }
-  commands.push({ fn: 7, params: [0x00] });
+  commands.push({ fn: 7, params: [...PER_KEY_FRAME_END_PARAMS] });
   return commands;
 }
 
 /**
- * Periphy key id -> Logitech per-key zone id. The values are the HID usage ids minus 3 (A = 1 ... Z = 26),
- * with the G-keys and media keys as published by Solaar special_keys.KEYCODES and already used by the G815
- * pack (devices/logitech/g815/driver.js). Unknown ids are not paintable and are skipped by the driver.
+ * Periphy key id -> Logitech per-key zone id. Zone ids are the keyboard usage code minus 3 over 0x04-0x65
+ * (A = 1 ... Z = 26, 1 = 27 ... 0 = 36, F1-F12 = 55-66, Pause = 69, the numpad 80-96), the usage minus 0x78
+ * for the modifiers (left Ctrl 104 ... right Windows 111), and Solaar special_keys.KEYCODES for the rest
+ * (media 153/155-158, G-keys 180-184, logo 210). Solaar's table labels 69 "PASTE"; the usage rule and the
+ * G915 X LS bitmap (zones 1-111 plus the specials) make it the top-row Pause key. Unknown ids are not
+ * paintable and are skipped by the driver. Already used by devices/logitech/g815/driver.js.
  */
 export const LOGITECH_KEY_ZONES: Readonly<Record<string, number>> = Object.freeze({
   a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10, k: 11, l: 12, m: 13,

@@ -56,6 +56,8 @@ export class DeviceManager {
   private pollTimer: NodeJS.Timeout | null = null;
   private notifyTimer: NodeJS.Timeout | null = null;
   protocols: LoadedProtocol[] = [];
+  /** Driver ids registered from packs in the last reload; deleted packs must not keep matching devices. */
+  private packDriverIds = new Set<string>();
   /** Device packs found in the pack directories (bundled first, then user packs). */
   packs: LoadedPack[] = [];
   rejectedPacks: RejectedPack[] = [];
@@ -120,19 +122,22 @@ export class DeviceManager {
     this.packs = [];
     this.rejectedPacks = [];
     clearPackEq();
+    const nextDriverIds = new Set<string>();
     for (const { dir, origin } of this.packDirs) {
       const { packs, rejected } = loadPacks(dir, origin, { runUserScripts: this.settings.get().allowUserScripts });
       for (const r of rejected) { this.rejectedPacks.push(r); this.log(`device pack ${r.dir} rejected: ${r.reason}`); }
       for (const pack of packs) {
         try {
           const m = pack.manifest;
-          if (pack.scriptBlocked) throw new Error('scripts from user packs are off (Settings > Devices > "Allow device scripts from user packs")');
-          if (pack.protocol) this.registerProtocol(pack.protocol, join(pack.dir, (m.driver as { file: string }).file), pack.problems);
-          else if (pack.script) {
+          if (pack.scriptBlocked) throw new Error('scripts from user packs are off (Settings > Experimental commands > "Allow device scripts from user packs")');
+          if (pack.protocol) {
+            this.registerProtocol(pack.protocol, join(pack.dir, (m.driver as { file: string }).file), pack.problems);
+            nextDriverIds.add(`json:${pack.protocol.id}`);
+          } else if (pack.script) {
             // Scripts from user packs are code the user installed: they run only after an explicit opt-in.
-            if (origin === 'user' && !this.settings.get().allowUserScripts) throw new Error('scripts from user packs are off (Settings > Devices > "Allow device scripts from user packs")');
-            for (const f of scriptFactories({ manifest: m, ...pack.script }, this.vendorPolicy)) { this.registry.unregister(f.driverId); this.registry.register(f); }
-          } else for (const f of builtinFactories(m)) { this.registry.unregister(f.driverId); this.registry.register(f); }
+            if (origin === 'user' && !this.settings.get().allowUserScripts) throw new Error('scripts from user packs are off (Settings > Experimental commands > "Allow device scripts from user packs")');
+            for (const f of scriptFactories({ manifest: m, ...pack.script }, this.vendorPolicy)) { nextDriverIds.add(f.driverId); this.registry.unregister(f.driverId); this.registry.register(f); }
+          } else for (const f of builtinFactories(m)) { nextDriverIds.add(f.driverId); this.registry.unregister(f.driverId); this.registry.register(f); }
           if (pack.eqFile) {
             let model = pack.protocol?.model;
             if (!model) { try { model = JSON.parse(readFileSync(pack.eqFile, 'utf8')).model; } catch { /* ignore */ } }
@@ -147,6 +152,8 @@ export class DeviceManager {
         }
       }
     }
+    for (const id of this.packDriverIds) if (!nextDriverIds.has(id)) this.registry.unregister(id);
+    this.packDriverIds = nextDriverIds;
   }
 
   start(): void {
@@ -176,6 +183,9 @@ export class DeviceManager {
   /** Re-scan the pack folders and re-register their drivers (device library install/uninstall). */
   reloadPacks(): void {
     this.loadDevicePacks();
+    // Re-announce present devices so a running device picks up the new driver immediately.
+    // Without reset(), scan() skips it because its interface-path signature is unchanged.
+    this.hotplug.reset();
     this.notify();
     void this.hotplug.scan();
   }

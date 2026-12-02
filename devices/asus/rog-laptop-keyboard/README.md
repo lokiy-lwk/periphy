@@ -10,12 +10,16 @@ Protocol and code from [G-Helper](https://github.com/seerge/g-helper) (GPL-3.0).
 
 ## Evidence
 
-| Setting | Bytes (FEATURE report 0x5D, zero padded to 64) | Source | Confirmed |
+| Setting | Bytes (OUTPUT report 0x5D, 17 bytes) | Source | Confirmed |
 |---|---|---|---|
-| Init (once) | `5D B9`; `5D "ASUS Tech.Inc."`; `5D 05 20 31 00 08` | G-Helper AsusHid.cs | no |
+| Init (once) | `5D B9`; `5D "ASUS Tech.Inc."`; `5D 05 20 31 00 20` | G-Helper AuraProbe | no |
 | Effect | `5D B3 00 <mode> r g b <speed> 00 <flag> r2 g2 b2` (mode 0/1/2, speed E1/EB/F5, flag FF if black, 01 if breathing) | G-Helper Aura.cs | no |
 | Apply | `5D B4` | G-Helper | no |
 | Set | `5D B5 00 00 00` | G-Helper | no |
+
+G-Helper uses `HidStream.Write` (output report), not `SetFeature`, for report `0x5D`. Writing it as a feature
+report is what produced "could not send feature report". The driver pads frames to 17 bytes and retries at
+65 bytes if the device rejects the short frame.
 
 ## Unknown
 

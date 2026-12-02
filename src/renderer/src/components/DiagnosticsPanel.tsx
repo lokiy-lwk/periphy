@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { DeviceEvent, DeviceSummary, HidDiagnostics } from '../../../shared/types';
 import { api } from '../api';
+import { useDialogs } from './Dialogs';
 import { Icon } from './icons';
+import { copyText } from '../lib/clipboard';
 import { t, useLang } from '../i18n';
 
 export function DiagnosticsPanel({ device }: { device: DeviceSummary }) {
   useLang();
+  const dialogs = useDialogs();
   const [open, setOpen] = useState(false);
   const [log, setLog] = useState<string[]>([]);
   const [diag, setDiag] = useState<HidDiagnostics | null>(null);
@@ -37,7 +40,10 @@ export function DiagnosticsPanel({ device }: { device: DeviceSummary }) {
               setDiag(await api.invoke('diag:hid', device.vendorId, device.productId));
               setLoading(false);
             }}>{loading ? t('diag.reading') : t('diag.read')}</button>
-            {diag && <button className="btn ghost" onClick={() => void navigator.clipboard.writeText(JSON.stringify(diag, null, 2))}>{t('diag.copyJson')}</button>}
+            {diag && <button className="btn ghost" onClick={async () => {
+              const copied = await copyText(JSON.stringify(diag, null, 2));
+              dialogs.toast(copied ? 'ok' : 'err', t(copied ? 'common.copied' : 'common.copyFailed'));
+            }}>{t('diag.copyJson')}</button>}
           </div>
           <p className="muted small">{t('diag.explain')}</p>
           {diag && (
@@ -65,7 +71,7 @@ export function DiagnosticsPanel({ device }: { device: DeviceSummary }) {
             </div>
           )}
           <h3>{t('diag.eventLog')}</h3>
-          <pre className="log">{log.length ? log.join('\n') : t('diag.noEvents')}</pre>
+          <pre className="log" tabIndex={0} role="log" aria-label={t('diag.eventLog')}>{log.length ? log.join('\n') : t('diag.noEvents')}</pre>
         </div>
       )}
     </section>

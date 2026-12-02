@@ -6,20 +6,22 @@
 
 .lib-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .lib-search {
-  display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 180px; height: 32px; padding: 0 10px;
-  border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); color: var(--text-3);
+  display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 180px; height: 36px; padding: 0 12px;
+  border: 1px solid rgba(148, 163, 184, 0.34); border-radius: var(--r-2); background: var(--bg-2); color: var(--text-3);
 }
 .lib-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 .lib-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; color: var(--text-1); }
 .lib-search input::placeholder { color: var(--text-3); }
-.lib-select { width: auto; min-width: 140px; height: 32px; flex: none; }
+.lib-select { width: auto; min-width: 140px; height: 36px; flex: none; }
 
-.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .lib-pack {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px 10px; border-bottom: 1px solid var(--line-1);
+  padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--bg-2);
+  transition: border-color var(--t-fast), background var(--t-fast);
 }
-.lib-pack:last-child { border-bottom: 0; }
+.lib-pack:hover { border-color: var(--line-3); background: var(--bg-3); }
+.lib-pack:last-child { border-bottom: 1px solid var(--line-2); }
 .lib-pack-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .lib-pack-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
 .lib-path { color: var(--text-3); font-size: 11px; }
@@ -28,9 +30,9 @@
 .lib-pack-actions { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 
 .lib-pr {
-  margin: 0; max-height: 420px; overflow: auto; padding: 12px; border-radius: var(--r-2);
-  border: 1px solid var(--line-1); background: var(--bg-0); color: var(--text-2);
-  font-family: var(--mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+  margin: 0; max-height: 420px; overflow: auto; padding: 14px; border-radius: var(--r-3);
+  border: 1px solid var(--line-2); background: #070a10; color: var(--text-2);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .lib-pr-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 

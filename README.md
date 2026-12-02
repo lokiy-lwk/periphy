@@ -49,13 +49,13 @@ then a pull request.
 
 ## Supported devices
 
-400+ device packs across 15 brands, from open, licence-compatible sources (Solaar, libratbag, rivalcfg,
+400+ device packs across 17 brands, from open, licence-compatible sources (Solaar, libratbag, rivalcfg,
 HeadsetControl, OpenRazer facts...). Highlights:
 
 | Brand | Packs | What works |
 |---|---|---|
-| Razer | 262 | Mice and keyboards: DPI, polling rate, lighting, per-key on full/TKL boards. Kraken V3 Pro headset. |
-| Logitech | 63 | HID++ 1.0 / 2.0 mice and keyboards: DPI, polling rate, lighting, battery. G815 per-key lighting. |
+| Razer | 263 | Mice and keyboards: DPI, polling rate, lighting, per-key on full/TKL boards. Kraken V3 Pro headset. |
+| Logitech | 61 | HID++ 1.0 / 2.0 mice and keyboards: DPI, polling rate, lighting, battery. Per-key lighting (0x8081) on the G815 and G915 family. |
 | SteelSeries | 47 | Rival / Sensei / Prime mice, Arctis headsets (Nova 3X with full EQ). |
 | HyperX, Corsair, Glorious, Jabra, Sony, Poly, EPOS, Audeze, Astro... | 30+ | Headsets (battery, sidetone, auto-off) and more. |
 
@@ -134,6 +134,7 @@ npm run dev
 | `npm test` | Unit and safety tests (`node:test`) |
 | `npm run typecheck` | TypeScript, main and renderer |
 | `npm run validate:devices` | Validate every device pack (schemas, safety rules, sources) |
+| `npm run catalog:packs` | Regenerate the bundled pack catalog (`-- --check` in CI) |
 | `npm run new-device` | Scaffold a device pack |
 | `npm run probe` | List a device's HID collections and send one test report |
 | `npm run gallery` | Render the 3D models (dev aid) |
@@ -141,7 +142,7 @@ npm run dev
 | `npm run dist` / `dist:linux` | Build the Windows installer + portable exe / the Linux AppImage + .deb |
 | `npm version <x.y.z>` then `git push --follow-tags` | Release: CI builds both platforms and publishes the GitHub release |
 
-Code map: [`AGENTS.md`](AGENTS.md#code-map). Architecture and feature notes are in [`docs/`](docs).
+Code map: [`AGENTS.md`](AGENTS.md#code-map). Architecture and feature notes start at [`docs/README.md`](docs/README.md).
 
 ## Contributing
 

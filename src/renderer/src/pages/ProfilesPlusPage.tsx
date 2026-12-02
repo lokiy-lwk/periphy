@@ -4,7 +4,7 @@ import type { AppRule, DeviceSummary, ProfileStoreData } from '../../../shared/t
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
 import { Icon } from '../components/icons';
-import { Badge, Callout, Section, Select, Switch } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, Select, Switch } from '../components/ui';
 import { deviceDisplayName } from '../lib/device-state';
 import { useFeatures } from '../features/useFeatures';
 import { t } from '../i18n';
@@ -50,12 +50,9 @@ export function ProfilesPlusPage({ profiles, devices }: { profiles: ProfileStore
   const none = { value: '', label: t('pp.none') };
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('pp.title')}</h1>
-          <p className="lead">{t('pp.lead')}</p>
-        </header>
+        <PageHeader icon="gamepad" title={t('pp.title')} lead={t('pp.lead')} />
 
         <Section title={t('pp.share')} lead={t('pp.shareLead')}>
           <div className="af-actions">

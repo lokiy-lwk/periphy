@@ -40,6 +40,9 @@ WATCHDOG.yml
 .scratchpad/
 scratch/
 tmp/
+# One-off local bundles and probes (e.g. .tmp-audio-test.*)
+.tmp/
+.tmp-*
 
 # --- Exported device reports (can contain hardware details of one machine) ---
 device-report*/

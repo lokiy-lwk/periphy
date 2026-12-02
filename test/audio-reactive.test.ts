@@ -36,6 +36,31 @@ test('log band grouping is monotonic, contiguous and covers the FFT', () => {
   assert.ok(wideLast.hi - wideLast.lo > narrowLast.hi - narrowLast.lo, 'fewer bands mean wider high-frequency groups');
 });
 
+test('log bands stay non-empty and contiguous when the band count approaches the FFT size', () => {
+  for (const [bins, bands] of [[1, 2], [2, 2], [3, 4], [4, 4], [8, 8], [16, 16], [64, 64], [64, 32], [1024, 64]]) {
+    const ranges = logBandRanges(bins, bands, 48000, 40, 16000);
+    assert.equal(ranges.length, Math.min(bands, bins), `${bins}/${bands}: band count`);
+    ranges.forEach((range, i) => {
+      assert.ok(range.hi >= range.lo, `${bins}/${bands}: band ${i} is empty`);
+      if (i > 0) assert.equal(range.lo, ranges[i - 1].hi + 1, `${bins}/${bands}: gap before band ${i}`);
+    });
+    assert.equal(ranges.at(-1)?.hi, bins - 1, `${bins}/${bands}: last bin covered`);
+  }
+});
+
+test('engine options can be retuned without recreating the engine', () => {
+  const engine = new AudioReactiveEngine({ bands: 4, smoothing: 0, sensitivity: 1, silenceFloor: 0, gradient: 'mono' });
+  const ranges = logBandRanges(BINS, 4, 48000, 40, 16000);
+  engine.compute(spectrumWith(ranges, [0.2, 0.4, 0.6, 0.8]), 4);
+  assert.equal(engine.envelope.length, 4);
+  engine.setOptions({ bands: 2, smoothing: 0, sensitivity: 0.5, silenceFloor: 0 });
+  assert.equal(engine.envelope.length, 2, 'bands resize the envelope in place');
+  const out = engine.compute(spectrumWith(ranges, [1, 1, 0, 0]), 2);
+  assert.equal(out.length, 2);
+  assert.deepEqual(out[0], { r: 128, g: 128, b: 128 }, 'new sensitivity applies to the next frame');
+  assert.deepEqual(out[1], { r: 0, g: 0, b: 0 });
+});
+
 test('FFT bins map into the expected log bands', () => {
   const ranges = logBandRanges(BINS, 4, 48000, 40, 16000);
   const engine = new AudioReactiveEngine({
@@ -173,11 +198,15 @@ function audioConfig(patch: Partial<AmbientConfig['audio']> = {}): AmbientConfig
   };
 }
 
-function audioService(manager: ManagerFake, config: AmbientConfig): AmbientService {
+function audioService(
+  manager: ManagerFake,
+  config: AmbientConfig,
+  frameSource: { capture(): Promise<{ data: Uint8ClampedArray; width: number; height: number } | null> } | null = null
+): AmbientService {
   return new AmbientService({
     manager,
     getConfig: () => config,
-    frameSource: null,
+    frameSource,
     now: () => 0,
     scheduler: { schedule: () => 0, cancel: () => undefined },
     log: () => undefined
@@ -235,4 +264,47 @@ test('audio frames are rejected when audio mode is off or malformed', async () =
   assert.equal(bad.setAudioFrame([{ r: Number.NaN, g: 0, b: 0 }]), false);
   assert.equal(bad.state().error, 'invalid audio frame');
   bad.dispose();
+});
+
+test('audio frames are bounded, clamped and refused after stop', async () => {
+  const manager = managerFake([colorDevice('pad')]);
+  const service = audioService(manager, audioConfig());
+  service.start();
+  const colors = Array.from({ length: 70 }, () => ({ r: 300, g: -5, b: 12.6 }));
+  assert.equal(service.setAudioFrame(colors), true);
+  await service.tick();
+  assert.deepEqual(manager.calls[0].value, '#ff000d', 'only the first 64 entries survive and channels clamp');
+  service.dispose();
+  assert.equal(service.setAudioFrame([{ r: 1, g: 2, b: 3 }]), false, 'a stopped service refuses frames');
+});
+
+test('audio mode does not start without a lighting device', () => {
+  const service = audioService(managerFake([]), audioConfig());
+  service.sync();
+  assert.equal(service.state().running, false);
+  assert.equal(service.state().mode, 'off');
+  service.dispose();
+});
+
+test('audio mode takes priority over screen mode and falls back when disabled', async () => {
+  const manager = managerFake([colorDevice('pad')]);
+  const config = audioConfig();
+  config.enabled = true;
+  const source = {
+    capture: async () => ({ data: new Uint8ClampedArray([0, 0, 255, 255]), width: 1, height: 1 })
+  };
+  const service = audioService(manager, config, source);
+  service.sync();
+  assert.equal(service.state().mode, 'audio');
+
+  service.setAudioFrame([{ r: 255, g: 0, b: 0 }]);
+  await service.tick();
+  assert.equal(manager.calls.at(-1)?.value, '#ff0000');
+
+  config.audio.enabled = false;
+  service.sync();
+  assert.equal(service.state().mode, 'screen', 'screen ambient resumes when audio mode is turned off');
+  await service.tick();
+  assert.equal(manager.calls.at(-1)?.value, '#0000ff');
+  service.dispose();
 });

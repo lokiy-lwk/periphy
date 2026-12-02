@@ -1,7 +1,8 @@
 # Per-device features and Periphy templates
 
 Every user-facing per-device feature the big vendor apps offer, which app has it, and the Periphy
-**feature template** that models it. A device pack opts in to templates from `device.json`; the template
+**feature template** that models it. App-level features (profiles, lighting sync, OSD, integrations, updates…)
+are documented in `docs/APP-FEATURES.md`. A device pack opts in to templates from `device.json`; the template
 expands to standard settings (standard keys, labels, groups, kinds, defaults, limits), so the UI is complete
 before the bytes are known.
 

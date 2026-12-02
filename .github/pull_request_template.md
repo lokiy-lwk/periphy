@@ -32,4 +32,7 @@
 - [ ] `support: "verified"` includes a real `tested` entry (OS, tester, date)
 - [ ] No writes to HID usage pages 0x01 / 0x0C, no firmware/bootloader commands
 - [ ] New UI strings exist in both `fr.ts` and `en.ts`
+- [ ] Bug fix: a regression test fails before the fix and passes after
+- [ ] HID writes: tests assert report kind (output vs feature), id, length and collection (device emulator)
+- [ ] Clipboard/UI actions: failures are surfaced; renderer copy uses the `app:copyText` IPC
 - [ ] Written with an AI assistant: <!-- yes (which?) / no --> (that is welcome, just say so)

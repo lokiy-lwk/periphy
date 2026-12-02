@@ -1,6 +1,7 @@
 // Pure helpers that turn a DeviceSummary into what the UI shows:
 // battery glyph step, status text, mic state and whether writes are held back.
 import type { AppSettings, DeviceStatus, DeviceSummary, SettingDescriptor } from '../../../shared/types';
+import { t } from '../i18n';
 
 export type BatteryTone = 'ok' | 'mid' | 'low' | 'charging' | 'charged' | 'alert' | 'unknown';
 
@@ -31,24 +32,24 @@ function isCharged(s: DeviceStatus): boolean {
 
 export function batteryView(s: DeviceStatus): BatteryView {
   if (!s.connected) {
-    return { step: null, tone: s.connection === 'offline' ? 'alert' : 'unknown', text: s.connection === 'offline' ? 'Reconnect headset' : 'Headset status unknown', charging: false };
+    return { step: null, tone: s.connection === 'offline' ? 'alert' : 'unknown', text: s.connection === 'offline' ? t('dev.reconnect') : t('dev.statusUnknown'), charging: false };
   }
-  if (s.battery === null) return { step: null, tone: 'unknown', text: 'Battery unknown', charging: false };
+  if (s.battery === null) return { step: null, tone: 'unknown', text: t('dev.batteryUnknown'), charging: false };
   const level = Math.round(s.battery);
   const pct = level <= 100 ? `${level}% ` : '';
-  if (isCharged(s)) return { step: 10, tone: 'charged', text: `${pct}Charged`, charging: true };
-  if (s.charging) return { step: chargeStep(level), tone: 'charging', text: `${pct}Charging`, charging: true };
+  if (isCharged(s)) return { step: 10, tone: 'charged', text: `${pct}${t('dev.charged')}`, charging: true };
+  if (s.charging) return { step: chargeStep(level), tone: 'charging', text: `${pct}${t('dev.charging')}`, charging: true };
   const step = dischargeStep(level);
-  return { step, tone: level <= 15 ? 'low' : level <= 35 ? 'mid' : 'ok', text: `${pct}Remaining`, charging: false };
+  return { step, tone: level <= 15 ? 'low' : level <= 35 ? 'mid' : 'ok', text: `${pct}${t('dev.remaining')}`, charging: false };
 }
 
 export function connectionLabel(d: DeviceSummary): string {
-  if (!d.status.connected) return d.status.connection === 'offline' ? 'Reconnect headset' : 'Receiver connected';
+  if (!d.status.connected) return d.status.connection === 'offline' ? t('dev.reconnect') : t('dev.conn.receiver');
   switch (d.status.connection) {
     case 'usb': return 'USB';
-    case 'wireless': return '2.4 GHz wireless';
-    case 'bluetooth': return 'Bluetooth';
-    default: return 'Connected';
+    case 'wireless': return t('dev.conn.wireless');
+    case 'bluetooth': return t('dev.conn.bluetooth');
+    default: return t('dev.conn.connected');
   }
 }
 

@@ -141,7 +141,7 @@ export async function exportDeviceReport(vid: number, pid: number, known: Device
   writeFileSync(join(dir, 'device-report.json'), JSON.stringify(report, null, 2));
   writeFileSync(join(dir, 'device-report.md'), md);
   writeFileSync(join(dir, 'PROMPT-FOR-AI.md'), aiPrompt(report));
-  return { dir, markdown: md, issueUrl: REPO_ISSUE_URL };
+  return { dir, markdown: md, issueUrl: issueUrl(report.device, md) };
 }
 
 interface Report {
@@ -153,6 +153,19 @@ interface Report {
   serialPorts: Array<Record<string, string>>;
   alreadySupported: Record<string, unknown> | null;
   advice: ReportAdvice;
+}
+
+/**
+ * GitHub issue forms take field values from the query string (by field id). The report goes in too when the URL stays
+ * well under GitHub's limit; otherwise the user pastes it (it is in the clipboard).
+ */
+export function issueUrl(d: Report['device'], markdown: string): string {
+  const model = `${d.manufacturer} ${d.product}`.replace(/\s+/g, ' ').trim() || `${d.vendorId}:${d.productId}`;
+  const q = new URLSearchParams({ template: 'device-request.yml', title: `[Device] ${model} (${d.vendorId.slice(2)}:${d.productId.slice(2)})`, model });
+  const withReport = new URLSearchParams(q);
+  withReport.set('report', markdown);
+  const full = `${REPO_ISSUE_URL.split('?')[0]}?${withReport.toString()}`;
+  return full.length <= 7000 ? full : `${REPO_ISSUE_URL.split('?')[0]}?${q.toString()}`;
 }
 
 function renderMarkdown(r: Report): string {
@@ -207,7 +220,8 @@ function aiPrompt(r: Report): string {
   return [
     `# Add ${d.manufacturer} ${d.product} (${id}) to Periphy`.replace(/\s+/g, ' '),
     '',
-    'You are adding support for this device to Periphy (open source, GPL-3.0). Work in the Periphy repository.',
+    'You are adding support for this device to Periphy (open source, GPL-3.0). Work in a clone of',
+    'https://github.com/lokiy-lwk/periphy (`git clone https://github.com/lokiy-lwk/periphy && cd periphy && npm install`).',
     '`device-report.json` next to this file is the ground truth (USB ids, every HID collection and its report lengths).',
     '',
     '## 1. Read first',
@@ -237,7 +251,10 @@ function aiPrompt(r: Report): string {
     '  to send ONE report to a vendor collection and print the replies. Start with read-only requests (version, battery, feature lookup).',
     '- If the device needs "software mode" before it accepts settings (common for lighting), always switch it back on failure and',
     '  on disconnect, or the user is left with dark LEDs or a dead setting. Ask the user to watch the device and say what changed.',
-    '- In the app: Settings > Experimental commands on, then the device page; the Diagnostics panel shows every report sent and every error.',
+    '- In the app: Settings > Experimental hardware commands on, then the device page; Settings > Diagnostics shows every report sent and every error.',
+    '- No dev setup on the user side? Copy the pack folder (`<vendor>/<model>/`) into the folder that *Add a device > Test your pack >',
+    '  Open my packs folder* opens, then click *Reload*: the page says whether it loaded or why it was rejected.',
+    '  Script packs also need Settings > Experimental commands > "Allow device scripts from user packs".',
     '',
     '## 5. Finish',
     '- `npm run validate:devices`, `npm test`, `npm run typecheck` must pass.',

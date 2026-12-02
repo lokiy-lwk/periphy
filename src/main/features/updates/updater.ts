@@ -35,7 +35,7 @@ export function createUpdater(opts: { auto: boolean; log: (m: string) => void; o
     if (updater) return updater;
     const { autoUpdater } = await import('electron-updater');
     autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.autoInstallOnAppQuit = auto;
     autoUpdater.allowPrerelease = false;
     autoUpdater.logger = { info: (m: unknown) => opts.log(`update: ${String(m)}`), warn: (m: unknown) => opts.log(`update: ${String(m)}`), error: (m: unknown) => opts.log(`update error: ${String(m)}`), debug: () => undefined };
     autoUpdater.on('checking-for-update', () => set({ phase: 'checking', message: undefined }));
@@ -73,7 +73,14 @@ export function createUpdater(opts: { auto: boolean; log: (m: string) => void; o
     state: () => st,
     check,
     install: () => { if (st.phase === 'ready' && updater) updater.quitAndInstall(false, true); },
-    setAuto: (on) => { if (on !== auto) { auto = on; schedule(); } },
+    setAuto: (on) => {
+      if (on === auto) return;
+      auto = on;
+      // Unchecking "Update automatically" must also stop a downloaded update from installing on quit.
+      // The explicit "Restart" button (quitAndInstall) still works.
+      if (updater) updater.autoInstallOnAppQuit = auto;
+      schedule();
+    },
     stop: () => { clearTimeout(first); clearInterval(timer); }
   };
 }

@@ -2,7 +2,7 @@
 // the preload script refuses anything else.
 import type {
   AppInfo, AppRule, AppSettings, AudioEndpoint, AudioFeatureStatus, DeviceEvent, DeviceSummary, EqPreset,
-  ForegroundInfo, HidDiagnostics, Profile, ProfileStoreData, SetResult, SettingValue, UsbDeviceBrief, DeviceReportResult
+  ForegroundInfo, HidDiagnostics, Profile, ProfileStoreData, SetResult, SettingValue, UsbDeviceBrief, DeviceReportResult, LocalPacksInfo
 } from './types';
 import type {
   AmbientStatus, AppFeaturesConfig, BatteryOverview, BatterySnoozeResult, ExportResult, GameScanResult, HidCaptureAnalysis,
@@ -53,8 +53,14 @@ export interface InvokeMap {
   'diag:usbDevices': { args: []; result: UsbDeviceBrief[] };
   /** Write a read-only device report (JSON + Markdown + AI prompt) to Documents/Periphy reports and open it. */
   'diag:exportReport': { args: [vendorId: number, productId: number]; result: DeviceReportResult };
-  /** Open a URL in the default browser (only https://github.com/periphy/* is allowed). */
+  /** Open a URL in the default browser (only https://github.com/lokiy-lwk/periphy/* is allowed). */
   'app:openExternal': { args: [url: string]; result: boolean };
+  /** Copy text through the main process; the renderer clipboard API is unavailable on some file:// windows. */
+  'app:copyText': { args: [text: string]; result: boolean };
+  'diag:openReport': { args: [dir: string]; result: void };
+  'packs:local': { args: []; result: LocalPacksInfo };
+  'packs:openFolder': { args: []; result: void };
+  'packs:reload': { args: []; result: LocalPacksInfo };
 
   // ---- app-level feature modules (src/main/features/*) ----
   'features:get': { args: []; result: AppFeaturesConfig };
@@ -159,7 +165,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'profiles:get', 'profiles:create', 'profiles:save', 'profiles:apply', 'profiles:update', 'profiles:delete', 'profiles:activate', 'profiles:setRules',
   'settings:get', 'settings:set',
   'eq:presets', 'eq:searchGame', 'eq:savePreset', 'eq:deletePreset',
-  'foreground:current', 'audio:features', 'audio:endpoints', 'diag:hid', 'diag:usbDevices', 'diag:exportReport', 'app:openExternal',
+  'foreground:current', 'audio:features', 'audio:endpoints', 'diag:hid', 'diag:usbDevices', 'diag:exportReport', 'diag:openReport', 'packs:local', 'packs:openFolder', 'packs:reload', 'app:openExternal', 'app:copyText',
   'features:get', 'features:set', 'hotkeys:status', 'actionHotkeys:status', 'profilesPlus:export', 'profilesPlus:import', 'games:scan',
   'macros:list', 'macros:save', 'macros:delete', 'macros:dryRun', 'macros:play', 'macros:actions',
   'lighting:plan', 'lighting:sync', 'lighting:openrgb', 'battery:get', 'battery:snooze', 'ambient:state', 'ambient:start', 'ambient:stop',

@@ -6,8 +6,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks! In Periphy open **Add a device → Export for AI** and paste the report below
-        (it is already in your clipboard). The export is read-only and contains no serial numbers.
+        Thanks! In Periphy open **Add a device → Export for AI**, then **Open an issue**: the model and,
+        for most devices, the report are filled in for you. Otherwise paste the report below (it is in
+        your clipboard). The export is read-only and contains no serial numbers.
+
+        Don't have Periphy yet? [Download it](https://github.com/lokiy-lwk/periphy/releases/latest).
   - type: input
     id: model
     attributes:
@@ -19,7 +22,7 @@ body:
     id: category
     attributes:
       label: "Category"
-      options: ["Headset", "Mouse", "Keyboard", "Microphone", "Other"]
+      options: ["Headset", "Mouse", "Keyboard", "Microphone", "Controller (gamepad)", "Lighting (RGB controller, motherboard, strip)", "Other"]
     validations:
       required: true
   - type: dropdown

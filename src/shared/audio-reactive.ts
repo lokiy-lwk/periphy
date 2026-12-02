@@ -117,7 +117,9 @@ export function logBandRanges(
   for (let i = 1; i < count; i++) {
     const hz = low * Math.pow(ratio, i / count);
     const remaining = count - i;
-    edges[i] = clamp(Math.floor(hz / hzPerBin), edges[i - 1], bins - remaining);
+    // Strictly increasing edges keep every band non-empty even when `bands` approaches `bins`
+    // (the raw Hz-to-bin floor can otherwise repeat, making adjacent bands share a bin).
+    edges[i] = clamp(Math.floor(hz / hzPerBin), edges[i - 1] + 1, bins - remaining);
   }
   edges[count] = bins;
   return Array.from({ length: count }, (_, i) => ({ lo: edges[i], hi: Math.max(edges[i], edges[i + 1] - 1) }));

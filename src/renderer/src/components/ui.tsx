@@ -84,22 +84,58 @@ export function Select<T extends string | number>({ value, options, onChange, la
 }
 
 /** A titled group of controls. No box: groups are separated by space and hairlines. */
-export function Section({ title, aside, children, className, lead, icon }: {
-  title: string; aside?: ReactNode; children: ReactNode; className?: string; lead?: ReactNode; icon?: IconName;
+export function Section({ title, aside, children, className, lead, icon, id: anchorId }: {
+  title: string; aside?: ReactNode; children: ReactNode; className?: string; lead?: ReactNode; icon?: IconName; id?: string;
 }) {
-  const id = useId();
+  const autoId = useId();
+  const id = anchorId ?? autoId;
   return (
-    <section className={`group ${className ?? ''}`} aria-labelledby={id}>
+    <section className={`group ${className ?? ''}`} id={id} aria-labelledby={`${id}-title`}>
       <header className="group-head">
         <div className="group-title">
-          {icon && <span className="group-icon"><Icon name={icon} size={16} /></span>}
-          <h2 id={id}>{title}</h2>
+          <span className={`group-icon ${icon ? '' : 'is-empty'}`} aria-hidden="true">{icon && <Icon name={icon} size={16} />}</span>
+          <h2 id={`${id}-title`}>{title}</h2>
           {aside && <div className="group-aside">{aside}</div>}
         </div>
         {lead && <p className="group-lead">{lead}</p>}
       </header>
       <div className="group-body">{children}</div>
     </section>
+  );
+}
+
+/** Page title block: icon tile, title, lead and optional header actions. */
+export function PageHeader({ icon, title, lead, aside, eyebrow }: {
+  icon?: IconName; title: string; lead?: ReactNode; aside?: ReactNode; eyebrow?: string;
+}) {
+  return (
+    <header className="page-head">
+      <div className="page-head-text">
+        {eyebrow && <p className="page-kicker">{eyebrow}</p>}
+        <div className="page-head-row">
+          {icon && <span className="page-head-icon"><Icon name={icon} size={22} /></span>}
+          <div className="page-head-copy">
+            <h1>{title}</h1>
+            {lead && <p className="lead">{lead}</p>}
+          </div>
+        </div>
+      </div>
+      {aside && <div className="page-head-aside">{aside}</div>}
+    </header>
+  );
+}
+
+/** Full-width empty / loading / error panel used when a page has no content to show yet. */
+export function StatePanel({ tone = 'neutral', icon = 'info', title, body, actions, live = true }: {
+  tone?: 'neutral' | 'loading' | 'danger' | 'warn'; icon?: IconName; title: string; body?: ReactNode; actions?: ReactNode; live?: boolean;
+}) {
+  return (
+    <div className={`state state-${tone}`} role={tone === 'danger' ? 'alert' : undefined} aria-live={live && tone === 'loading' ? 'polite' : undefined}>
+      <span className={`state-icon ${tone === 'loading' ? 'spin' : ''}`}><Icon name={icon} size={22} /></span>
+      <h2>{title}</h2>
+      {body && <p>{body}</p>}
+      {actions && <div className="state-actions">{actions}</div>}
+    </div>
   );
 }
 

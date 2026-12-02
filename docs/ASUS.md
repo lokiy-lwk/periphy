@@ -5,7 +5,7 @@
 | Pack | USB ids | Collection | Protocol | Source |
 |---|---|---|---|---|
 | `devices/asus/aura-led-controller` | `0b05:19af` | vendor page `0xFF72`, usage `0xA1`, 65-byte output report `0xEC` | effect `35`, colour `36` | OpenRGB (facts only, GPL-2.0) |
-| `devices/asus/rog-laptop-keyboard` | `0b05:1866`, `0b05:1869`, `0b05:19b6` | vendor page `0xFF31` (inferred), FEATURE report `0x5D`, 64 bytes (inferred) | `B3` effect, `B4` apply, `B5` set | G-Helper (GPL-3.0, code reused) |
+| `devices/asus/rog-laptop-keyboard` | `0b05:1866`, `0b05:1869`, `0b05:19b6` | vendor page `0xFF31` (inferred), OUTPUT report `0x5D`, 17-byte frames (65-byte fallback) | `B3` effect, `B4` apply, `B5` set | G-Helper (GPL-3.0, code reused) |
 
 Only lighting (off, static, breathing, colour cycle, speed on laptops, brightness by colour scaling). The motherboard
 controller has its own `lighting` category (generic art); laptop keyboards use `keyboard`. No save/commit frame, no

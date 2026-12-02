@@ -47,6 +47,7 @@ class AudioSession {
   private failedKey = '';
   private generation = 0;
   private pendingFrame = false;
+  private queuedFrame: Rgb[] | null = null;
   private frameCount = 0;
   private lastFrameAt = 0;
   private lastNotify = 0;
@@ -64,6 +65,7 @@ class AudioSession {
     if (this.state.active || this.state.starting) return;
     this.key = key;
     this.failedKey = '';
+    this.queuedFrame = null;
     this.frameCount = 0;
     this.lastFrameAt = 0;
     this.lastNotify = 0;
@@ -96,7 +98,9 @@ class AudioSession {
     this.generation++;
     this.capture?.stop();
     this.capture = null;
-    this.pendingFrame = false;
+    // Keep `pendingFrame` until the in-flight invoke settles: a restarted session must queue its
+    // newest frame behind it rather than open a second concurrent channel.
+    this.queuedFrame = null;
     this.key = '';
     this.set({ ...EMPTY, source: this.state.source });
   }
@@ -114,6 +118,13 @@ class AudioSession {
     if (this.state.starting) return;
     if (this.state.active) {
       if (this.key === key) return;
+      // Only the source needs a new MediaStream; mapping/rate tweaks apply to the live engine.
+      const capture = this.capture;
+      if (capture && this.state.source === options.source) {
+        capture.update(options);
+        this.key = key;
+        return;
+      }
       this.stop();
     } else if (this.state.error && this.failedKey === key) {
       return;
@@ -128,18 +139,30 @@ class AudioSession {
       this.lastNotify = this.lastFrameAt;
       this.set({ frames: this.frameCount, lastAt: this.lastFrameAt });
     }
-    // Latest-only bounded IPC: never queue frames when a previous invoke is still in flight.
+    // Latest-only bounded IPC: one invoke in flight, at most one newer frame waiting behind it.
+    this.queuedFrame = colors;
+    this.drain();
+  }
+
+  private drain(): void {
     if (this.pendingFrame) return;
+    const colors = this.queuedFrame;
+    if (!colors) return;
+    this.queuedFrame = null;
     this.pendingFrame = true;
     void api.invoke('ambient:audio-frame', colors)
       .catch(() => undefined)
-      .finally(() => { this.pendingFrame = false; });
+      .finally(() => {
+        this.pendingFrame = false;
+        this.drain();
+      });
   }
 
   private fail(code: AudioCaptureErrorCode, message: string): void {
     this.capture?.stop();
     this.capture = null;
     this.generation++;
+    this.queuedFrame = null;
     this.failedKey = this.key;
     this.set({ active: false, starting: false, error: code, message });
   }

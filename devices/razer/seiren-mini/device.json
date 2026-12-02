@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "seiren-mini",
+  "name": "Seiren Mini",
+  "vendor": "Razer",
+  "category": "microphone",
+  "imageKey": "mic-usb",
+  "usb": [
+    { "vendorId": "0x1532", "productId": "0x0531", "role": "device" }
+  ],
+  "support": "basic",
+  "driver": { "type": "builtin", "id": "builtin:usb-audio" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "linux-hardware.org probe database: usb 1532:0531",
+      "url": "https://linux-hardware.org/?id=usb:1532-0531",
+      "note": "USB id 1532:0531 is named 'Razer Seiren Mini' and enumerated with class 01-01-00 (USB Audio, control interface), from 237 community probes."
+    },
+    {
+      "title": "DriverIdentifier: Razer Seiren Mini hardware id",
+      "url": "https://www.driveridentifier.com/scan/razer-seiren-mini-driver/download/864003232/E4F5AD63917944B887972A7A5CAFD9A7/USB/CLASS_01",
+      "note": "Windows hardware id USB\\VID_1532&PID_0531&MI_00 and compatible class 01/01/00, confirming the microphone is a USB Audio Class device with no vendor HID requirement for detection."
+    },
+    {
+      "title": "yterry/razer-seiren-macos protocol notes",
+      "url": "https://github.com/yterry/razer-seiren-macos/blob/main/docs/PROTOCOL.md",
+      "license": "MIT",
+      "note": "Facts only: on Seiren microphones, gain/mute are UAC Feature-Unit controls driven through the OS audio stack; the vendor HID channel is used for DSP/lighting on the V3 models and no audio command is needed. The original Seiren Mini has no headphone jack and no documented vendor HID command, so nothing is sent."
+    }
+  ],
+  "tested": [],
+  "features": [],
+  "notes": "Detection and Windows audio endpoints only: microphone level and mute go through the capture endpoint's UAC Feature Unit on the control interface (MI_00), exactly like the Windows sound panel. Support is 'basic' because no vendor command exists in the pack. Noise reduction would require a DSP/APO and is not implemented. Whether the hardware mute button changes the same UAC mute state is expected but not yet tested on hardware."
+}

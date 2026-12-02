@@ -3,7 +3,7 @@
 //
 // IMPORTANT: node:vm is isolation, not a security boundary. A determined script can reach the host. The trust model is:
 //   * bundled packs are reviewed in pull requests (AGENTS.md);
-//   * scripts from user packs only run after the user turns on Settings > Devices > "Allow device scripts from user packs";
+//   * scripts from user packs only run after the user turns on Settings > Experimental commands > "Allow device scripts from user packs";
 //   * whatever the script does, hardware access goes through HidBroker, which enforces the safety rules.
 import vm from 'node:vm';
 import { PLUGIN_HOOKS, type PluginAction, type PluginSetting, type PluginTransport } from './api';

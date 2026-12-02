@@ -297,11 +297,29 @@ test('Razer Kraken V3 Pro uses the HID-free USB audio driver', () => {
   assert.equal(drv.vendorId, RAZER);
 });
 
+test('Razer Seiren Mini is a microphone on the HID-free USB audio driver', () => {
+  const m = USB_AUDIO_MODELS.find((x) => x.vendorId === RAZER && x.productId === 0x0531);
+  assert.ok(m, 'the model table lists 1532:0531');
+  assert.equal(m!.category, 'microphone');
+  assert.equal(m!.imageKey, 'mic-usb');
+  assert.match(m!.endpointName.source, /seiren\s*mini/i);
+  const all = USB_AUDIO_MODELS.map((x) => `${x.vendorId}:${x.productId}`);
+  assert.equal(new Set(all).size, all.length, 'model table has no duplicate USB ids');
+
+  const hw: DetectedHardware = { key: 'seiren', vendorId: RAZER, productId: m!.productId, serial: '', product: '', interfaces: [] };
+  const drv = new UsbAudioDriver(m!, hw);
+  const keys = drv.describe().map((d) => d.key);
+  assert.ok(keys.includes('softwareEq'));
+  assert.ok(!keys.some((k) => k.startsWith('unavailable.')), 'headset-only placeholders are hidden for a microphone');
+});
+
 test('no src file other than json-hid-driver opens HID write paths', () => {
   const hits: string[] = [];
   const walk = (d: string) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
+      // The emulator is test infrastructure: it models HID handles, it never touches a real device.
+      if (e.isDirectory() && p.endsWith(join('devices', 'emulator'))) continue;
       if (e.isDirectory()) walk(p);
       else if (/\.(ts|tsx)$/.test(e.name) && /sendFeatureReport|\.HidD_SetFeature\(|\.HIDAsync\.open|HID\.open|new HID\(/.test(readFileSync(p, 'utf8'))) hits.push(p.replace(root, ''));
     }
@@ -314,7 +332,9 @@ test('no src file other than json-hid-driver opens HID write paths', () => {
   // plugins/hid-broker.ts + drivers/script-driver.ts: the only HID path of driver.js plugins (vendor pages only, gated writes, guarded below).
   // devices/hid.ts: the central loader; it wraps HIDAsync handles to record reports for the opt-in
   // capture, and never issues a write itself (the wrapped call is always the driver's own method).
-  const allowed = ['json-hid-driver.ts', 'hid-diagnostics.ts', 'hid.ts', join('sinowealth', 'link.ts'), join('razer', 'link.ts'), join('logitech', 'link.ts'), join('plugins', 'hid-broker.ts'), 'script-driver.ts'];
+  // drivers/wooting-rgb-driver.ts: builtin driver for 31e3:1322; opens only the 0xFF55 vendor collection,
+  // sends feature + 2047-byte output reports, and requires Experimental mode for every write (guarded by its tests).
+  const allowed = ['json-hid-driver.ts', 'hid-diagnostics.ts', 'hid.ts', 'wooting-rgb-driver.ts', join('sinowealth', 'link.ts'), join('razer', 'link.ts'), join('logitech', 'link.ts'), join('plugins', 'hid-broker.ts'), 'script-driver.ts'];
   const bad = hits.filter((h) => !allowed.some((a) => h.endsWith(a)));
   assert.deepEqual(bad, []);
 });

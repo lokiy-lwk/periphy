@@ -202,6 +202,15 @@ export function DevicePage({ device, settings, profiles, onOpenSettings, onOpenP
   };
   const saveRef = useRef(save);
   saveRef.current = save;
+  // Leaving the device page ends the live preview session: drop the queue and put the saved
+  // profile back on the hardware so a half-edited value never sticks.
+  useEffect(() => () => {
+    queue.current.clear();
+    if (previewed.current) {
+      previewed.current = false;
+      void api.invoke('profiles:apply', device.id).catch(() => undefined);
+    }
+  }, [device.id]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void saveRef.current(); }
@@ -317,42 +326,46 @@ export function DevicePage({ device, settings, profiles, onOpenSettings, onOpenP
     <div className="device-page" data-category={category} style={{ ['--glow' as string]: glow }}>
       <div className="page-scroll" data-shot="scroll" ref={scroller}>
         <div className="page-inner dp">
-          <aside className="dp-side" aria-label={deviceDisplayName(device)}>
+          <header className="dp-hero">
             <div className="dp-art">
               <div className="hero-halo" aria-hidden="true" />
               <DeviceModel kind={device.imageKey} shape={device.model3d} deviceId={device.id} category={category}
                 keys={boardKeysFor(device, category)}
                 glow={glow} zoneColors={zoneColors} effect={lightEffect} dim={!s.connected || lightOff} />
             </div>
-            <div className="dp-id">
-              <div className="dp-meta">
-                <span className="dp-cat">{t(`cat1.${category}` as MsgKey)}</span>
-                {device.mock && <span>{t('dev.simulated')}</span>}
-                {device.experimental && !settings.experimental && <span title={device.protocolSource}>{t('dev.expProtocol')}</span>}
+            <div className="dp-hero-main">
+              <div className="dp-id">
+                <div className="dp-meta">
+                  <span className="dp-cat">{t(`cat1.${category}` as MsgKey)}</span>
+                  {device.mock && <span>{t('dev.simulated')}</span>}
+                  {device.experimental && !settings.experimental && <span title={device.protocolSource}>{t('dev.expProtocol')}</span>}
+                </div>
+                <h1 className="dp-name">{deviceDisplayName(device)}</h1>
+                <div className="hero-ids">
+                  <span className="num">{hex4(device.vendorId).slice(2).toUpperCase()}:{hex4(device.productId).slice(2).toUpperCase()}</span>
+                  <IconButton icon="refresh" size={14} className="tiny" label={t('dev.refresh')} onClick={() => void api.invoke('devices:refresh', device.id)} />
+                </div>
               </div>
-              <h1 className="dp-name">{deviceDisplayName(device)}</h1>
-              <div className="hero-ids">
-                <span className="num">{hex4(device.vendorId).slice(2).toUpperCase()}:{hex4(device.productId).slice(2).toUpperCase()}</span>
-                <IconButton icon="refresh" size={14} className="tiny" label={t('dev.refresh')} onClick={() => void api.invoke('devices:refresh', device.id)} />
+              <div className="dp-hero-grid">
+                <div className="dp-stats">
+                  {(battery !== null || !s.connected) && <BatteryRing level={s.connected ? battery : null} charging={!!s.charging} chargeState={chargeState} />}
+                  <div className="hero-stat">
+                    <span className="hero-stat-k">{t('dev.connection')}</span>
+                    <span className={`hero-stat-v conn conn-${connState}`}><Icon name={connIcon} size={16} /> {connectionLabel(device)}</span>
+                  </div>
+                </div>
+                <div className="hero-profile">
+                  <span className="hero-stat-k" id="profile-label">{t('dev.profile')}</span>
+                  <div className="hero-profile-ctl">
+                    {profile
+                      ? <Select label={t('dev.profile')} hideLabel value={profile.id} options={modelProfiles.map((p) => ({ value: p.id, label: p.name }))} onChange={(id) => void switchProfile(id)} />
+                      : <span className="muted">{t('bar.noProfile')}</span>}
+                    <IconButton icon="layers" label={t('dev.manageProfiles')} onClick={onOpenProfiles} />
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="dp-stats">
-              {(battery !== null || !s.connected) && <BatteryRing level={s.connected ? battery : null} charging={!!s.charging} chargeState={chargeState} />}
-              <div className="hero-stat">
-                <span className="hero-stat-k">{t('dev.connection')}</span>
-                <span className={`hero-stat-v conn conn-${connState}`}><Icon name={connIcon} size={16} /> {connectionLabel(device)}</span>
-              </div>
-            </div>
-            <div className="hero-profile">
-              <span className="hero-stat-k" id="profile-label">{t('dev.profile')}</span>
-              <div className="hero-profile-ctl">
-                {profile
-                  ? <Select label={t('dev.profile')} hideLabel value={profile.id} options={modelProfiles.map((p) => ({ value: p.id, label: p.name }))} onChange={(id) => void switchProfile(id)} />
-                  : <span className="muted">{t('bar.noProfile')}</span>}
-                <IconButton icon="layers" label={t('dev.manageProfiles')} onClick={onOpenProfiles} />
-              </div>
-            </div>
-          </aside>
+          </header>
 
           <div className="dp-main">
             {(!s.connected || gated) && (

@@ -3,7 +3,7 @@ import type { LightingPlanItem, LightingScene, LightingSyncResult, OpenRgbContro
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
 import { Icon } from '../components/icons';
-import { Badge, Callout, Section, Select, Slider, Switch } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, Select, Slider, StatePanel, Switch } from '../components/ui';
 import { useFeatures } from '../features/useFeatures';
 import { t } from '../i18n';
 
@@ -11,7 +11,7 @@ const EFFECTS: SceneEffect[] = ['static', 'breathing', 'spectrum', 'wave', 'off'
 
 export function LightingPage() {
   const dialogs = useDialogs();
-  const { config, set } = useFeatures();
+  const { config, set, error: configError, reload } = useFeatures();
   const [scene, setScene] = useState<LightingScene | null>(null);
   const [plan, setPlan] = useState<LightingPlanItem[]>([]);
   const [results, setResults] = useState<LightingSyncResult[] | null>(null);
@@ -22,7 +22,18 @@ export function LightingPage() {
   useEffect(() => { if (config && !scene) setScene(config.scene); }, [config, scene]);
   useEffect(() => { if (scene) void api.invoke('lighting:plan', scene).then(setPlan); }, [scene]);
 
-  if (!config || !scene) return null;
+  if (!config || !scene) {
+    return (
+      <div className="page-scroll pg">
+        <div className="page-inner">
+          <PageHeader icon="bulb" title={t('light.title')} lead={t('light.lead')} />
+          <StatePanel tone={configError ? 'danger' : 'loading'} icon={configError ? 'warn' : 'refresh'}
+            title={configError ? t('state.error') : t('common.loading')} body={configError ?? undefined}
+            actions={configError ? <button type="button" className="btn" onClick={reload}>{t('state.retry')}</button> : undefined} />
+        </div>
+      </div>
+    );
+  }
   const change = (patch: Partial<LightingScene>) => {
     const next = { ...scene, ...patch };
     setScene(next);
@@ -41,12 +52,9 @@ export function LightingPage() {
   const res = (id: string) => results?.find((r) => r.deviceId === id);
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('light.title')}</h1>
-          <p className="lead">{t('light.lead')}</p>
-        </header>
+        <PageHeader icon="bulb" title={t('light.title')} lead={t('light.lead')} />
 
         <Section title={t('light.scene')}>
           <div className="af-scene">

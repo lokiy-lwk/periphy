@@ -4,7 +4,7 @@ import type { DeviceSummary } from '../../../shared/types';
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
 import { Icon } from '../components/icons';
-import { Badge, Section, Slider } from '../components/ui';
+import { Badge, PageHeader, Section, Slider, StatePanel } from '../components/ui';
 import { useFeatures } from '../features/useFeatures';
 import { BatterySpark } from '../features/battery/BatterySpark';
 import { getLang, fmtTime, t } from '../i18n';
@@ -13,7 +13,7 @@ import { batteryConfigPatch, effectiveBatteryConfig, estimateLabel } from '../li
 export function BatteriesPage({ devices }: { devices: DeviceSummary[] }) {
   const dialogs = useDialogs();
   const { set, config } = useFeatures();
-  const [rows, setRows] = useState<BatteryOverview[]>([]);
+  const [rows, setRows] = useState<BatteryOverview[] | null>(null);
   // Refresh when the device list changes (the main process records history on the same event).
   useEffect(() => { void api.invoke('battery:get').then(setRows); }, [devices]);
   useEffect(() => {
@@ -23,7 +23,7 @@ export function BatteriesPage({ devices }: { devices: DeviceSummary[] }) {
 
   const setThreshold = (id: string, v: number) => {
     if (!config) return;
-    setRows((r) => r.map((x) => (x.deviceId === id ? { ...x, threshold: v } : x)));
+    setRows((r) => (r ?? []).map((x) => (x.deviceId === id ? { ...x, threshold: v } : x)));
     const devices = batteryConfigPatch(config.batteryHealth.devices, id, { low: v });
     void set({ batteryHealth: { devices } });
   };
@@ -38,15 +38,13 @@ export function BatteriesPage({ devices }: { devices: DeviceSummary[] }) {
   };
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('bat.title')}</h1>
-          <p className="lead">{t('bat.lead')}</p>
-        </header>
-        {rows.length === 0 && <p className="muted">{t('bat.empty')}</p>}
+        <PageHeader icon="battery" title={t('bat.title')} lead={t('bat.lead')} />
+        {rows === null && <StatePanel tone="loading" icon="refresh" title={t('common.loading')} />}
+        {rows?.length === 0 && <StatePanel icon="battery" title={t('bat.empty')} body={t('bat.aboutBody')} />}
         <div className="af-bat-grid">
-          {rows.map((r) => {
+          {(rows ?? []).map((r) => {
             const cfg = effectiveBatteryConfig(config?.batteryHealth.devices, r.deviceId);
             const snoozed = cfg.snoozeUntil !== null && cfg.snoozeUntil > Date.now();
             const low = r.level !== null && cfg.low > 0 && r.level <= cfg.low && !r.charging;

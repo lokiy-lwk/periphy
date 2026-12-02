@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  FEATURES, PER_KEY_BITMAP_CHUNKS, PER_KEY_PACKED_ZONES, PER_KEY_SINGLE_VALUE_ZONES,
+  FEATURES, PER_KEY_BITMAP_BYTES, PER_KEY_BITMAP_CHUNKS, PER_KEY_PACKED_ZONES, PER_KEY_SINGLE_VALUE_ZONES,
   clampRgb, frame, functionOf, perKeyBitmapChunk, perKeyBitmapParams, perKeyFrameEnd, perKeyPacked, perKeyRange,
   perKeySingleValue, perKeyZoneForKey, perKeyZoneIds, planPerKeyFrame, scaleRgb, type HidppFrame
 } from '../src/main/devices/logitech/hidpp';
@@ -31,12 +31,16 @@ const requestParts = (bytes: Uint8Array) => {
   return { feature: out[2], fn: functionOf(out[3]), params: out.slice(4) };
 };
 
-/** The zones this fake keyboard reports: A, B, C, W, Esc, Shift and one high id. */
-const ZONES = [1, 2, 3, 23, 38, 104, 130];
-function bitmapChunks(zones: number[]): number[][] {
-  const bytes = new Array(PER_KEY_BITMAP_CHUNKS * 6).fill(0);
-  for (const z of zones) bytes[z >> 3] |= 1 << (z & 7);
-  return [0, 1, 2].map((i) => bytes.slice(i * 6, i * 6 + 6));
+/** The zones this fake keyboard reports: A, B, C, W, Esc, Shift, one page-1 id and the logo (page 2). */
+const ZONES = [1, 2, 3, 23, 38, 104, 130, 210];
+/** Page `p` covers absolute zone ids 112p..112p+111, low bit first (14 bytes per page). */
+function bitmapPage(zones: number[], page: number): number[] {
+  const bytes = new Array<number>(PER_KEY_BITMAP_BYTES).fill(0);
+  for (const z of zones) {
+    const bit = z - page * PER_KEY_BITMAP_BYTES * 8;
+    if (bit >= 0 && bit < PER_KEY_BITMAP_BYTES * 8) bytes[bit >> 3] |= 1 << (bit & 7);
+  }
+  return bytes;
 }
 
 interface FakeOptions { features: Record<number, number>; zones?: number[] }
@@ -58,8 +62,9 @@ class FakeLink implements HidppLink {
     if (byIndex(0x0001)) return reply(1, feature, fn, [4, 5, 0]);
     if (byIndex(FEATURES.PER_KEY_LIGHTING_V2)) {
       if (fn === 0) {
-        const offset = params[2] ?? 0;
-        return reply(1, feature, fn, [0, 0, ...bitmapChunks(this.o.zones ?? ZONES)[offset]]);
+        const page = params[1] ?? 0;
+        assert.ok(page >= 0 && page < PER_KEY_BITMAP_CHUNKS, `bitmap page ${page}`);
+        return reply(1, feature, fn, [0, 0, ...bitmapPage(this.o.zones ?? ZONES, page)]);
       }
       return reply(1, feature, fn, [0, 0, 0]);
     }
@@ -90,14 +95,19 @@ const perKeyCalls = (l: FakeLink) => l.sent.filter((b) => b[2] === 3);
 
 /* ------------------------------------------------------------------ pure protocol */
 
-test('0x8081 bitmap: three 6-byte chunks, bit zone%8 of byte zone/8', () => {
-  const bitmap = bitmapChunks(ZONES).flat();
-  assert.deepEqual(perKeyZoneIds(bitmap), ZONES);
+test('0x8081 bitmap: three 14-byte pages, page in request byte 1, bit zone of byte zone/8', () => {
+  const pages = [0, 1, 2].map((p) => bitmapPage(ZONES, p));
+  assert.equal(pages[0].length, PER_KEY_BITMAP_BYTES);
+  assert.deepEqual(perKeyZoneIds(pages.flat()), ZONES);
   assert.deepEqual(perKeyBitmapParams(0), [0, 0, 0]);
-  assert.deepEqual(perKeyBitmapParams(2), [0, 0, 2]);
+  assert.deepEqual(perKeyBitmapParams(1), [0, 1, 0]);
+  assert.deepEqual(perKeyBitmapParams(2), [0, 2, 0]);
   assert.throws(() => perKeyBitmapParams(3));
-  const f = reply(1, 3, 0, [0xaa, 0xbb, ...bitmapChunks(ZONES)[1]]);
-  assert.deepEqual([...perKeyBitmapChunk(f)], bitmapChunks(ZONES)[1]);
+  const f = reply(1, 3, 0, [0xaa, 0xbb, ...pages[1]]);
+  assert.deepEqual([...perKeyBitmapChunk(f)], pages[1]);
+  assert.equal(perKeyBitmapChunk(f).length, PER_KEY_BITMAP_BYTES);
+  const short: HidppFrame = { reportId: 0x10, devIndex: 1, featureIndex: 3, fnSw: 0, params: Uint8Array.from([0, 0, 1]) };
+  assert.throws(() => perKeyBitmapChunk(short), /too short/);
 });
 
 test('0x8081 frame builders: packed 4 zones, range, 13-zone single value and FrameEnd', () => {
@@ -106,13 +116,18 @@ test('0x8081 frame builders: packed 4 zones, range, 13-zone single value and Fra
   assert.deepEqual([...packed.subarray(3, 5)], [0x10, 1]); // fn 1, first zone id
   assert.deepEqual([...packed.subarray(4, 20)], [1, 1, 2, 3, 2, 4, 5, 6, 3, 7, 8, 9, 4, 10, 11, 12]);
   const range = perKeyRange(3, 40, [0x10, 0x20, 0x30]);
+  assert.equal(range.length, 20);
   assert.deepEqual([...range.subarray(3, 9)], [0x50, 3, 40, 0x10, 0x20, 0x30]);
   const single = perKeySingleValue([9, 8, 7], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   assert.equal(single[3], 0x60);
   assert.deepEqual([...single.subarray(4, 8)], [9, 8, 7, 1]);
   assert.equal(single.length, 20);
-  assert.deepEqual([...perKeyFrameEnd().subarray(3, 5)], [0x70, 0]);
-  assert.throws(() => perKeyPacked([{ zone: 1, rgb: [0, 0, 0] }, { zone: 2, rgb: [0, 0, 0] }, { zone: 3, rgb: [0, 0, 0] }, { zone: 4, rgb: [0, 0, 0] }, { zone: 5, rgb: [0, 0, 0] }]));
+  // FrameEnd is a long report of persistence 0, two zero counters and padding; a short report is rejected by the feature.
+  const end = perKeyFrameEnd();
+  assert.equal(end.length, 20);
+  assert.equal(end[0], 0x11);
+  assert.deepEqual([...end.subarray(3)], [0x70, ...new Array(16).fill(0)]);
+  assert.throws(() => perKeyPacked(Array.from({ length: PER_KEY_PACKED_ZONES + 1 }, (_, i) => ({ zone: i + 1, rgb: [0, 0, 0] } as { zone: number; rgb: [number, number, number] }))));
   assert.throws(() => perKeySingleValue([0, 0, 0], Array.from({ length: PER_KEY_SINGLE_VALUE_ZONES + 1 }, (_, i) => i + 1)));
 });
 
@@ -126,21 +141,22 @@ test('colours clamp and scale; invalid zones are rejected', () => {
 });
 
 test('plan: contiguous same colour is one range write, other colours chunk by 13 or 4', () => {
+  const END = new Array(16).fill(0); // fn 7 long-report parameters: persistence 0, zero counters, padding
   const range = planPerKeyFrame(new Map(Array.from({ length: 20 }, (_, i) => [i + 1, [10, 20, 30]] as [number, [number, number, number]])));
-  assert.deepEqual(range, [{ fn: 5, params: [1, 20, 10, 20, 30] }, { fn: 7, params: [0] }]);
+  assert.deepEqual(range, [{ fn: 5, params: [1, 20, 10, 20, 30] }, { fn: 7, params: END }]);
 
   const sameColor = Array.from({ length: 20 }, (_, i) => [2 + i * 2, [1, 2, 3]] as [number, [number, number, number]]);
   const chunked = planPerKeyFrame(new Map(sameColor));
   assert.equal(chunked.length, 3);
   assert.deepEqual(chunked[0], { fn: 6, params: [1, 2, 3, ...sameColor.slice(0, 13).map(([z]) => z)] });
   assert.deepEqual(chunked[1], { fn: 6, params: [1, 2, 3, ...sameColor.slice(13).map(([z]) => z)] });
-  assert.deepEqual(chunked[2], { fn: 7, params: [0] });
+  assert.deepEqual(chunked[2], { fn: 7, params: END });
 
   const mixed = planPerKeyFrame(new Map([[10, [255, 0, 0]], [11, [0, 255, 0]], [12, [0, 0, 255]], [13, [0, 0, 0]], [14, [0, 0, 0]]]));
   assert.equal(mixed.length, 5);
   assert.deepEqual(mixed[0], { fn: 5, params: [13, 14, 0, 0, 0] });
   assert.deepEqual(mixed.slice(1, 4).map((c) => c.params), [[10, 255, 0, 0], [11, 0, 255, 0], [12, 0, 0, 255]]);
-  assert.deepEqual(mixed[4], { fn: 7, params: [0] });
+  assert.deepEqual(mixed[4], { fn: 7, params: END });
 });
 
 test('key -> zone table covers the ANSI layout and unknown ids are null', () => {
@@ -148,6 +164,9 @@ test('key -> zone table covers the ANSI layout and unknown ids are null', () => 
   assert.equal(perKeyZoneForKey('z'), 26);
   assert.equal(perKeyZoneForKey('esc'), 38);
   assert.equal(perKeyZoneForKey('up'), 79);
+  // Usage minus 3 over 0x04-0x65: Pause is usage 0x48 (Solaar's table mislabels 69 "PASTE").
+  assert.equal(perKeyZoneForKey('pause'), 69);
+  assert.equal(perKeyZoneForKey('menu'), 98);
   assert.equal(perKeyZoneForKey('g5'), 184);
   assert.equal(perKeyZoneForKey('logo'), 210);
   assert.equal(perKeyZoneForKey('f13'), null);
@@ -159,6 +178,10 @@ test('driver: 0x8081 bitmap makes lighting.keys visible and adds the Per key eff
   const link = new FakeLink({ features: FEATURES_ON });
   const d = driver(link);
   await d.connect();
+  // Discovery asks for the three presence pages: short report, [0x00, page, 0x00].
+  const reads = link.sent.filter((b) => b[2] === 3 && functionOf(b[3]) === 0);
+  assert.deepEqual(reads.map((b) => [...b.subarray(4)]), [[0, 0, 0], [0, 1, 0], [0, 2, 0]]);
+  assert.ok(reads.every((b) => b[0] === 0x10 && b.length === 7), 'bitmap reads are 3-parameter short reports');
   const desc = d.describe();
   const keys = desc.find((x) => x.key === 'lighting.keys');
   assert.ok(keys, 'lighting.keys descriptor');
@@ -177,15 +200,54 @@ test('driver: painting keys sends packed writes, overlays only reported zones an
   assert.equal(r.ok, true, r.error);
   const calls = perKeyCalls(link);
   const fns = calls.map((b) => functionOf(b[3]));
-  assert.deepEqual(fns, [1, 1, 1, 1, 7]); // four colours incl. the white base group, then FrameEnd
+  assert.deepEqual(fns, [1, 1, 6, 1, 7]); // a, b, the 5-zone base group (fn 6), esc, FrameEnd
+  // 0x8081 paint is a Static sub-mode: the keys' zone gets a fixed colour before the frame, at the 80% slider.
+  const staticAt = link.sent.findIndex((b) => b[2] === 2 && functionOf(b[3]) === 1);
+  assert.ok(staticAt >= 0 && staticAt < link.sent.indexOf(calls[0]), 'static zone effect precedes the frame');
+  assert.deepEqual([...link.sent[staticAt].subarray(4, 9)], [0, 1, 204, 204, 204]);
   const packed = calls.filter((b) => functionOf(b[3]) === 1).flatMap((b) => [...b.subarray(4, 20)]);
-  const records = Array.from({ length: packed.length / 4 }, (_, i) => packed.slice(i * 4, i * 4 + 4));
+  const records = Array.from({ length: packed.length / 4 }, (_, i) => packed.slice(i * 4, i * 4 + 4)).filter((x) => x[0] !== 0);
   // The default brightness slider is 80%, so the wire colours are scaled (this is the 0x8081 brightness path).
   assert.deepEqual(records.find((x) => x[0] === 1), [1, 204, 0, 0]);
   assert.deepEqual(records.find((x) => x[0] === 2), [2, 0, 204, 0]);
   assert.deepEqual(records.find((x) => x[0] === 38), [38, 0, 0, 204]);
-  for (const zone of ZONES) assert.ok(records.some((x) => x[0] === zone), `zone ${zone} painted`);
-  assert.ok(!records.some((x) => x[0] === 211), 'unknown key f13 skipped');
+  const baseCall = calls.find((b) => functionOf(b[3]) === 6);
+  assert.ok(baseCall, 'single-value write for the base group');
+  const baseZones = [...baseCall.subarray(7, 20)].filter((z) => z !== 0);
+  assert.deepEqual(baseZones, [3, 23, 104, 130, 210]);
+  for (const zone of ZONES) assert.ok(records.some((x) => x[0] === zone) || baseZones.includes(zone), `zone ${zone} painted`);
+  assert.ok(!baseZones.includes(211), 'unknown key f13 skipped');
+  // FrameEnd is a 16-parameter long report: persistence 0, zero counters, zero padding.
+  const end = calls[calls.length - 1];
+  assert.equal(end[0], 0x11);
+  assert.equal(end[3], 0x70);
+  assert.deepEqual([...end.subarray(4)], new Array(16).fill(0));
+});
+
+test('driver: painting keys applies even while the effect is still static', async () => {
+  const link = new FakeLink({ features: FEATURES_ON });
+  const d = driver(link);
+  await d.connect();
+  link.sent.length = 0;
+  const r = await d.setSetting('lighting.keys', { zones: { a: '#ff0000' } });
+  assert.equal(r.ok, true, r.error);
+  const calls = perKeyCalls(link);
+  const packed = calls.filter((b) => functionOf(b[3]) === 1).flatMap((b) => [...b.subarray(4, 20)]);
+  const records = Array.from({ length: packed.length / 4 }, (_, i) => packed.slice(i * 4, i * 4 + 4)).filter((x) => x[0] !== 0);
+  assert.deepEqual(records, [[1, 204, 0, 0]]); // 0x8081 paint is independent of the zone effect
+  assert.equal(calls[calls.length - 1][3], 0x70);
+});
+
+test('driver: 0x8081 without 0x8071 paints the frame without claiming RGB control', async () => {
+  const link = new FakeLink({ features: { 0x0001: 1, 0x8081: 3 } });
+  const d = driver(link);
+  await d.connect();
+  link.sent.length = 0;
+  const r = await d.setSetting('lighting.effect', 'perKey');
+  assert.equal(r.ok, true, r.error);
+  assert.ok(!link.sent.some((b) => b[2] === 2), 'no 0x8071 write when the feature is absent');
+  const fns = perKeyCalls(link).map((b) => functionOf(b[3]));
+  assert.deepEqual(fns, [5, 6, 7]); // 1-3 run, the remaining 5 zones, FrameEnd
 });
 
 test('driver: absent 0x8081 hides lighting.keys and refuses to send per-key frames', async () => {
@@ -194,6 +256,20 @@ test('driver: absent 0x8081 hides lighting.keys and refuses to send per-key fram
   await d.connect();
   const keys = d.describe().find((x) => x.key === 'lighting.keys');
   assert.equal(keys?.hidden, true);
+  link.sent.length = 0;
+  const r = await d.setSetting('lighting.keys', { zones: { a: '#ff0000' } });
+  assert.equal(r.ok, false);
+  assert.match(String(r.error), /per-key/i);
+  assert.equal(perKeyCalls(link).length, 0);
+});
+
+test('driver: 0x8081 with no addressable keys hides the editor and refuses the frame', async () => {
+  const link = new FakeLink({ features: FEATURES_ON, zones: [] });
+  const d = driver(link);
+  await d.connect();
+  const desc = d.describe();
+  assert.equal(desc.find((x) => x.key === 'lighting.keys')?.hidden, true);
+  assert.ok(!desc.find((x) => x.key === 'lighting.effect')?.options?.some((o) => o.value === 'perKey'));
   link.sent.length = 0;
   const r = await d.setSetting('lighting.keys', { zones: { a: '#ff0000' } });
   assert.equal(r.ok, false);
@@ -220,9 +296,13 @@ test('packs: 0x8081-capable keyboards declare lighting.perKey and expand cleanly
     if (!manifest.features?.some((f) => f.id === 'lighting.perKey')) continue;
     withPerKey.push(name);
     assert.equal(manifest.category, 'keyboard', `${name}: per-key lighting is keyboard-only`);
+    // The Per key effect option and the Static sub-mode both come from 0x8071 in this driver.
+    assert.ok(manifest.features.some((f) => f.id === 'lighting.rgb'), `${name}: declares lighting.rgb (0x8071)`);
+    const perKey = manifest.features.find((f) => f.id === 'lighting.perKey')?.params as { board?: string } | undefined;
+    assert.ok(perKey?.board === 'full' || perKey?.board === 'tkl', `${name}: lighting.perKey declares a board`);
     const r = expandFeatures(manifest.features, { category: 'keyboard' });
     assert.deepEqual(r.problems, [], name);
     assert.ok(r.descriptors.some((d) => d.key === 'lighting.keys'), `${name}: lighting.keys descriptor`);
   }
-  for (const name of ['g915', 'g915-lightspeed', 'g915-tkl']) assert.ok(withPerKey.includes(name), `${name} packs per-key lighting`);
+  for (const name of ['g815', 'g915', 'g915-lightspeed', 'g915-tkl']) assert.ok(withPerKey.includes(name), `${name} packs per-key lighting`);
 });

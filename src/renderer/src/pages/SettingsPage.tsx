@@ -7,7 +7,7 @@ import { getLangPref, setLangPref, t, useLang, type LangPref } from '../i18n';
 import { useDialogs } from '../components/Dialogs';
 import { Icon, type IconName } from '../components/icons';
 import { Row } from '../components/SettingControl';
-import { Badge, Callout, Section, Select, Slider, Switch } from '../components/ui';
+import { Badge, Callout, PageHeader, Section, Select, Slider, Switch } from '../components/ui';
 import { BatteryHealthSection } from '../features/battery/BatteryHealthSection';
 import { AmbientSettingsSection } from '../features/ambient/AmbientSettingsSection';
 import { AudioReactiveSettingsSection } from '../features/ambient/AudioReactiveSettingsSection';
@@ -29,13 +29,23 @@ const OSD_ICON: Record<'profile' | 'dpi' | 'battery' | 'charged' | 'mic', IconNa
 
 export type SettingsPageTarget = 'lighting' | 'batteries' | 'integrations' | 'diagnostics' | 'protocol';
 
-export function SettingsPage({ settings, onNavigate }: {
+export function SettingsPage({ settings, onNavigate, focusSection }: {
   settings: AppSettings;
   onNavigate?: (page: SettingsPageTarget) => void;
+  focusSection?: string | null;
 }) {
   const dialogs = useDialogs();
   useLang();
-  const { config: fx, set: setFx } = useFeatures();
+  const { config: fx, set: setFx, error: fxError, reload: reloadFx } = useFeatures();
+  useEffect(() => {
+    if (!focusSection) return;
+    const section = document.getElementById(`set-sec-${focusSection}`);
+    if (!section) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    const heading = section.querySelector<HTMLElement>('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  }, [focusSection]);
   const [upd, setUpd] = useState<UpdateState | null>(null);
   useEffect(() => { void api.invoke('update:state').then(setUpd); return api.on('update:changed', setUpd); }, []);
   const [info, setInfo] = useState<AppInfo | null>(null);
@@ -70,13 +80,14 @@ export function SettingsPage({ settings, onNavigate }: {
   return (
     <div className="page-scroll pg" data-shot="scroll">
       <div className="page-inner">
-        <header className="pg-hero">
-          <span className="pg-hero-icon"><Icon name="gear" size={26} /></span>
-          <div>
-            <h1>{t('set.title')}</h1>
-            <p className="lead">{t('set.lead')}</p>
-          </div>
-        </header>
+        <PageHeader icon="gear" title={t('set.title')} lead={t('set.lead')} />
+
+        {fxError && (
+          <Callout tone="danger">
+            {fxError}{' '}
+            <button type="button" className="btn small" onClick={reloadFx}>{t('state.retry')}</button>
+          </Callout>
+        )}
 
         <div className="pg-groups">
           <Section icon="power" title={t('set.grp.startup')}>
@@ -168,7 +179,7 @@ export function SettingsPage({ settings, onNavigate }: {
             )}
           </Section>
 
-          <Section icon="flask" title={t('set.exp')} className={settings.experimental ? 'exp-on' : ''}
+          <Section id="set-sec-experimental" icon="flask" title={t('set.exp')} className={settings.experimental ? 'exp-on' : ''}
             lead={t('set.expLead')}>
             <ToggleRow icon="flask" label={t('set.expSend')} badge={<Badge kind="exp">{t('set.expBadge')}</Badge>}
               desc={t('set.expSendDesc')}

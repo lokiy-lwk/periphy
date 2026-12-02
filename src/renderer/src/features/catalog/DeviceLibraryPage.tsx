@@ -8,7 +8,8 @@ import type { DeviceCategory } from '../../../../shared/types';
 import { api } from '../../api';
 import { useDialogs } from '../../components/Dialogs';
 import { Icon } from '../../components/icons';
-import { Badge, Callout, Section } from '../../components/ui';
+import { Badge, Callout, PageHeader, Section, StatePanel } from '../../components/ui';
+import { copyText } from '../../lib/clipboard';
 import { fmtDate, t } from '../../i18n';
 import './catalog.css';
 
@@ -65,7 +66,8 @@ export function DeviceLibraryPage() {
   };
 
   const install = async (entry: CatalogEntry, allowScripts: boolean) => {
-    if (entry.script && !allowScripts) {
+    let allow = allowScripts;
+    if (entry.script && !allow) {
       const ok = await dialogs.confirm({
         title: t('lib.scriptConfirmTitle'),
         body: t('lib.scriptConfirmBody'),
@@ -73,12 +75,13 @@ export function DeviceLibraryPage() {
         danger: true
       });
       if (!ok) return;
+      allow = true;
     }
     setBusy(entry.pack.path);
     setError(null);
     try {
       const action = entry.updateAvailable ? 'catalog:update' : 'catalog:install';
-      const result = await api.invoke(action, entry.pack.path, allowScripts);
+      const result = await api.invoke(action, entry.pack.path, allow);
       if (!result.ok) { setError(result.error ?? t('lib.failed')); return; }
       if (result.view) setView(result.view);
       dialogs.toast('ok', t(entry.updateAvailable ? 'lib.updateOk' : 'lib.installOk', { name: entry.pack.name }));
@@ -128,12 +131,8 @@ export function DeviceLibraryPage() {
 
   const copyDescription = async () => {
     if (!published?.description) return;
-    try {
-      await navigator.clipboard.writeText(published.description);
-      dialogs.toast('ok', t('lib.copied'));
-    } catch {
-      dialogs.toast('err', t('lib.copyFailed'));
-    }
+    const copied = await copyText(published.description);
+    dialogs.toast(copied ? 'ok' : 'err', t(copied ? 'lib.copied' : 'lib.copyFailed'));
   };
 
   const entries = view?.entries ?? [];
@@ -154,12 +153,9 @@ export function DeviceLibraryPage() {
   const filtersActive = !!query || !!vendor || !!category || !!support;
 
   return (
-    <div className="page-scroll">
+    <div className="page-scroll pg">
       <div className="page-inner">
-        <header className="page-head">
-          <h1>{t('lib.title')}</h1>
-          <p className="lead">{t('lib.lead')}</p>
-        </header>
+        <PageHeader icon="download" title={t('lib.title')} lead={t('lib.lead')} />
 
         {error && <Callout tone="danger">{error}</Callout>}
 
@@ -236,8 +232,12 @@ export function DeviceLibraryPage() {
             )}
           </div>
 
-          {loading && <p className="muted">{t('lib.loading')}</p>}
-          {!loading && shown.length === 0 && <p className="muted">{t('lib.empty')}</p>}
+          {loading && <StatePanel tone="loading" icon="refresh" title={t('lib.loading')} />}
+          {!loading && shown.length === 0 && (
+            <StatePanel icon="search" title={t('lib.empty')}
+              body={filtersActive ? t('lib.clearFilters') : undefined}
+              actions={filtersActive ? <button type="button" className="btn" onClick={() => { setQuery(''); setVendor(''); setCategory(''); setSupport(''); }}>{t('lib.clearFilters')}</button> : undefined} />
+          )}
           <ul className="lib-list">
             {shown.map((entry) => {
               const p = entry.pack;

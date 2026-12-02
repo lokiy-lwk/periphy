@@ -342,6 +342,14 @@ for (const pk of packs) {
     }
     if (d.driver.id === 'builtin:sinowealth-mouse' && !(d.usb ?? []).some((u) => /^0x258a$/i.test(u.vendorId))) err(dj, 'builtin:sinowealth-mouse only works for SinoWealth (0x258a) devices');
     if (d.driver.id === 'builtin:sinowealth-mouse' && d.category !== 'mouse') err(dj, 'builtin:sinowealth-mouse is a mouse driver: set "category": "mouse"');
+    if (d.driver.id === 'builtin:wooting-rgb') {
+      if ((d.usb ?? []).some((u) => !/^0x31e3$/i.test(u.vendorId))) err(dj, 'builtin:wooting-rgb only works for Wooting (0x31e3) devices');
+      if (d.category !== 'keyboard') err(dj, 'builtin:wooting-rgb is a keyboard driver: set "category": "keyboard"');
+      const pages = (d.usb ?? []).map((u) => (u.usagePage ? hex(u.usagePage) : null)).filter((x) => x !== null);
+      if (!pages.includes(0xff55)) err(dj, 'builtin:wooting-rgb needs the ARM command collection: set "usagePage": "0xff55" (interface 2 when known) on the usb entry');
+      const fx = (d.features ?? []).find((f) => f.id === 'lighting.rgb')?.params?.effects ?? [];
+      for (const e of fx) { const v = typeof e === 'object' ? e.value : e; if (v !== 'off' && v !== 'static') err(dj, `builtin:wooting-rgb cannot send lighting effect "${v}" (only off and static have a confirmed command)`); }
+    }
     if (existsSync(join(dir, 'protocol.json'))) warn(dir, 'protocol.json exists but driver.type is "builtin", so it is ignored');
   }
 }

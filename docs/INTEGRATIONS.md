@@ -2,7 +2,7 @@
 
 ## Local HTTP event API
 
-Off by default. Turn it on in **Tools > Integrations**.
+Off by default. Turn it on in **Integrations**.
 
 - Binds `127.0.0.1` only, on a random port. The port is written to `integration-port.txt` in the Periphy data folder (Settings > About > Data folder) and removed when the API stops.
 - Every request needs `Authorization: Bearer <token>`. The token is shown on the Integrations page (and can be regenerated). It is stored in `features.json`.

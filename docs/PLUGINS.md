@@ -110,6 +110,14 @@ also print them in the terminal.
 effect left on "Off") is sent again every time. Picking a colour or painting keys switches an "Off" effect to Static /
 Per key automatically, but check the profile when something looks stuck.
 
+## Test it without hardware
+
+`npm run emulate -- <pack-folder> <scenario.json>` runs a pack against an in-memory HID device that enforces the exact
+report kind, report ID, length and collection. Frames that a permissive fake would swallow fail loudly, and the
+transcript shows every byte. See [docs/EMULATOR.md](EMULATOR.md) for the scenario format and the API.
+
+The rule of thumb: **if your test fake accepts any buffer, it is not testing the device.**
+
 ## Safety: what Periphy enforces
 
 Whatever the script does, it only reaches hardware through Periphy's broker (`src/main/devices/plugins/hid-broker.ts`):
@@ -127,7 +135,7 @@ Whatever the script does, it only reaches hardware through Periphy's broker (`sr
 
 Scripts run in a separate JavaScript context with no `require`, `process`, file access or `eval`. That is isolation,
 not a security boundary: **a script is code**. Packs that ship with Periphy are reviewed in pull requests; scripts from
-packs the user installs in their own `devices` folder only run after they turn on Settings > Devices > *Allow device
+packs the user installs in their own `devices` folder only run after they turn on Settings > Experimental commands > *Allow device
 scripts from user packs*.
 
 ## Review checklist (pull requests)

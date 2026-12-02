@@ -3,7 +3,7 @@ import type { AppRule, AppSettings, DeviceSummary, ForegroundInfo, Profile, Prof
 import { api } from '../api';
 import { useDialogs } from '../components/Dialogs';
 import { Icon, type IconName } from '../components/icons';
-import { IconButton, Section, Switch } from '../components/ui';
+import { IconButton, PageHeader, Section, StatePanel, Switch } from '../components/ui';
 import { deviceDisplayName } from '../lib/device-state';
 import { uniqueName } from '../lib/format';
 import { fmtDate, t, useLang } from '../i18n';
@@ -56,15 +56,9 @@ export function ProfilesPage({ profiles, devices, foreground, settings, onOpenSe
   return (
     <div className="page-scroll pg" data-shot="scroll">
       <div className="page-inner">
-        <header className="pg-hero">
-          <span className="pg-hero-icon"><Icon name="layers" size={26} /></span>
-          <div>
-            <h1>{t('prof.title')}</h1>
-            <p className="lead">{t('prof.lead')}</p>
-          </div>
-        </header>
+        <PageHeader icon="layers" title={t('prof.title')} lead={t('prof.lead')} />
 
-        {models.length === 0 && <p className="muted">{t('prof.connectFirst')}</p>}
+        {models.length === 0 && <StatePanel icon="layers" title={t('prof.connectFirst')} body={t('empty.lead')} />}
         {models.map((m) => {
           const list = profiles.profiles.filter((p) => p.model === m);
           const activeId = devices.find((d) => d.model === m)?.activeProfileId ?? profiles.defaults[m];

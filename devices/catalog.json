@@ -1,7 +1,7 @@
 {
   "schema": "tonedeck.pack-catalog/1",
   "version": 1,
-  "generatedAt": "2026-12-02T19:06:22.162Z",
+  "generatedAt": "2026-12-02T21:28:47.459Z",
   "packs": [
     {
       "path": "astro/a50-gen4",
@@ -114,21 +114,21 @@
       "files": [
         {
           "name": "README.md",
-          "sha256": "9d5ecd0025af48b3a1a0a0b3ca88fe14159617808190c1a9eafc1bed7eb10616",
-          "size": 1268
+          "sha256": "5af70e603bd346fd67fc8f8d5e61439adc9f9258a6f317b4272bd66f104ed088",
+          "size": 1523
         },
         {
           "name": "device.json",
-          "sha256": "a42da25d2fe6b5c5b665413bbb46ed504d755bcd133632d7a559c311d25a3c6d",
-          "size": 2175
+          "sha256": "560784fd3653a16c3ea663b5b1dafd1d7050d6deec248406983947ba54315d26",
+          "size": 2260
         },
         {
           "name": "driver.js",
-          "sha256": "64c31861c38afef2956686a4832bfbf4712e95a784da3030401fd220728867aa",
-          "size": 3404
+          "sha256": "b1850d29bd7b31cde1c52975f63242f87fa6c9399e8a52f55f5366fac4c284e0",
+          "size": 3959
         }
       ],
-      "contentHash": "0b6ee9f68bdfe0754da6963cb9c1372ca31300813b22836a46913011c1894ac2"
+      "contentHash": "3f7ce11e0c712a27c9d0856258cbb2fc3c55f3407f769181e8940dfa63466fa6"
     },
     {
       "path": "audeze/maxwell",
@@ -11926,6 +11926,40 @@
       "contentHash": "574c0f84edfdf8804b945e45ebf3ce220d0864bc407ac9f1f902bfa712bd2d4e"
     },
     {
+      "path": "razer/seiren-mini",
+      "id": "seiren-mini",
+      "vendor": "Razer",
+      "name": "Seiren Mini",
+      "category": "microphone",
+      "imageKey": "mic-usb",
+      "support": "basic",
+      "usb": [
+        {
+          "vendorId": "0x1532",
+          "productId": "0x0531",
+          "role": "device"
+        }
+      ],
+      "driver": {
+        "type": "builtin",
+        "id": "builtin:usb-audio"
+      },
+      "tested": 0,
+      "files": [
+        {
+          "name": "README.md",
+          "sha256": "471e5a6260c16c833c026fbc8776c3c2e7aa70cba6b364e664f0a765d4b53d1a",
+          "size": 2806
+        },
+        {
+          "name": "device.json",
+          "sha256": "2516c8021bea9864eac40dd921e77923acb427cde872326975c608df0674171d",
+          "size": 2149
+        }
+      ],
+      "contentHash": "c59955e0439e4ccc11a730e95b5a90bcdf6501065690c368b0de9da012b0a5c9"
+    },
+    {
       "path": "razer/taipan",
       "id": "taipan",
       "vendor": "Razer",
@@ -14815,6 +14849,40 @@
         }
       ],
       "contentHash": "de138d512469fcaa4255b7c14ca1a75ce386a335922cf7066bb2aab9f99d6145"
+    },
+    {
+      "path": "wooting/60he-plus",
+      "id": "60he-plus",
+      "vendor": "Wooting",
+      "name": "Wooting 60HE+",
+      "category": "keyboard",
+      "imageKey": "keyboard-tkl",
+      "support": "experimental",
+      "usb": [
+        {
+          "vendorId": "0x31e3",
+          "productId": "0x1322",
+          "role": "device"
+        }
+      ],
+      "driver": {
+        "type": "builtin",
+        "id": "builtin:wooting-rgb"
+      },
+      "tested": 0,
+      "files": [
+        {
+          "name": "README.md",
+          "sha256": "1724e627da3b2585dae671814836d2d909c845a232578fed00e583d96de37c0f",
+          "size": 2504
+        },
+        {
+          "name": "device.json",
+          "sha256": "d0326a21b3eafb2b70efb5a07c87b02eae688bb2f1b1d7d0c267ac8fdf4c417a",
+          "size": 3034
+        }
+      ],
+      "contentHash": "49d88ebf85f7c117e0d594fd8c5d3eb3c689230a8107fbf9fa1256911f858418"
     }
   ]
 }

@@ -67,7 +67,11 @@ function Modal({ open, close }: { open: Open; close: () => void }) {
     : null;
 
   useEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>('input, .btn.primary, .btn.danger');
+    const boxEl = box.current;
+    const destructive = open.kind === 'confirm' && open.o.danger;
+    const el = boxEl?.querySelector<HTMLElement>('input')
+      ?? boxEl?.querySelector<HTMLElement>(destructive ? '.btn.ghost' : '.btn.primary')
+      ?? boxEl?.querySelector<HTMLElement>('.btn');
     el?.focus();
     if (el instanceof HTMLInputElement) el.select();
     const r = restore.current;
