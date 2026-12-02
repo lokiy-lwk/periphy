@@ -72,7 +72,7 @@ Download from the [releases page](../../releases/latest):
 | Windows | `Periphy-Setup-<version>-x64.exe` (per-user installer) | Automatic |
 | Windows | `Periphy-Portable-<version>-x64.exe` (no install) | Tells you when a new version is out |
 | Linux | `Periphy-<version>-x86_64.AppImage` | Automatic |
-| Linux (Debian/Ubuntu) | `periphy_<version>_amd64.deb` (installs the udev rules) | Through new `.deb` releases |
+| Linux (Debian/Ubuntu) | `Periphy-<version>-amd64.deb` (installs the udev rules) | Through new `.deb` releases |
 
 Updates come from this repository's GitHub releases. They download in the background and install when you quit
 (or right away with *Restart to update*). Turn them off in **Settings > Updates**.
