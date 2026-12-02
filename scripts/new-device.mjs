@@ -17,8 +17,8 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const root = resolve(opt('--root') ?? join(repo, 'devices'));
-const CATEGORIES = ['headset', 'mouse', 'keyboard', 'microphone', 'controller'];
-const IMAGE = { headset: 'headset-over-ear', mouse: 'mouse', keyboard: 'keyboard-full', microphone: 'mic-usb', controller: 'gamepad' };
+const CATEGORIES = ['headset', 'mouse', 'keyboard', 'microphone', 'controller', 'lighting'];
+const IMAGE = { headset: 'headset-over-ear', mouse: 'mouse', keyboard: 'keyboard-full', microphone: 'mic-usb', controller: 'gamepad', lighting: 'generic' };
 const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const hexOk = (s) => /^0x[0-9a-fA-F]{1,4}$/.test(s ?? '');
 const fail = (m) => { console.error(`\n${m}`); process.exit(1); };
@@ -83,7 +83,8 @@ const STARTER_FEATURES = {
   keyboard: [{ id: 'lighting.rgb', params: {} }, { id: 'lighting.perKey', params: { board: 'full' } }],
   headset: [{ id: 'headset.sidetone', params: { max: 10 } }, { id: 'power.autoOff', params: {} }],
   microphone: [{ id: 'mic.gain', params: {} }, { id: 'mic.mute', params: {} }],
-  controller: [{ id: 'status.battery', params: {} }]
+  controller: [{ id: 'status.battery', params: {} }],
+  lighting: [{ id: 'lighting.rgb', params: {} }]
 };
 const vslug = slug(vendor), mslug = slug(model);
 const dir = join(root, vslug, mslug);

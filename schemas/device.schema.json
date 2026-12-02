@@ -12,7 +12,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Unique pack id: lower-case kebab-case, identical to the model folder name (devices/<vendor>/<id>/)." },
     "name": { "type": "string", "minLength": 1, "description": "Human-readable product name shown in the app, for example Arctis Nova 3X Wireless." },
     "vendor": { "type": "string", "minLength": 1, "description": "Vendor display name, for example SteelSeries. The vendor folder is its lower-case kebab-case slug." },
-    "category": { "enum": ["headset", "mouse", "keyboard", "microphone", "controller"], "description": "Device category: headset, mouse, keyboard, microphone or controller (gamepad). Decides which settings groups the UI shows." },
+    "category": { "enum": ["headset", "mouse", "keyboard", "microphone", "controller", "lighting"], "description": "Device category: headset, mouse, keyboard, microphone, controller (gamepad) or lighting (RGB controller). Decides which settings groups the UI shows." },
     "imageKey": { "enum": ["headset-over-ear", "mouse", "keyboard-full", "keyboard-tkl", "mic-usb", "gamepad", "generic"], "description": "Which built-in original illustration to show. Use generic when unsure." },
     "model": {
       "type": "object", "additionalProperties": false,

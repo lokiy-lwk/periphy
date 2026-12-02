@@ -1,7 +1,7 @@
 {
   "schema": "tonedeck.pack-catalog/1",
   "version": 1,
-  "generatedAt": "2026-12-02T18:58:04.824Z",
+  "generatedAt": "2026-12-02T19:06:22.162Z",
   "packs": [
     {
       "path": "astro/a50-gen4",
@@ -41,6 +41,94 @@
         }
       ],
       "contentHash": "352b62bb604ace7d63bb9ba50e7de5c698dbac115c840f9e249048923bb6fdd7"
+    },
+    {
+      "path": "asus/aura-led-controller",
+      "id": "aura-led-controller",
+      "vendor": "ASUS",
+      "name": "AURA LED Controller",
+      "category": "lighting",
+      "imageKey": "generic",
+      "support": "experimental",
+      "usb": [
+        {
+          "vendorId": "0x0b05",
+          "productId": "0x19af",
+          "role": "device"
+        }
+      ],
+      "driver": {
+        "type": "script",
+        "file": "driver.js"
+      },
+      "tested": 0,
+      "files": [
+        {
+          "name": "README.md",
+          "sha256": "1ca893821342a47a8d984662e1f41486d2ebd024ed83011d8b56d30383c0486b",
+          "size": 1398
+        },
+        {
+          "name": "device.json",
+          "sha256": "737c333e77cbcad434158a889c18d51fde9b851526f8887b92f4ea5f5e1a2fa6",
+          "size": 2000
+        },
+        {
+          "name": "driver.js",
+          "sha256": "708c28b9781fc2c967d4e35692cf529787975c0be6560c5f62f6598542cd79dd",
+          "size": 4089
+        }
+      ],
+      "contentHash": "55e851ac47e856a1abf9581ce6b6948edff364df3b211a03bcabc139c304b46b"
+    },
+    {
+      "path": "asus/rog-laptop-keyboard",
+      "id": "rog-laptop-keyboard",
+      "vendor": "ASUS",
+      "name": "ROG Laptop Keyboard (Aura)",
+      "category": "keyboard",
+      "imageKey": "keyboard-full",
+      "support": "experimental",
+      "usb": [
+        {
+          "vendorId": "0x0b05",
+          "productId": "0x1866",
+          "role": "device"
+        },
+        {
+          "vendorId": "0x0b05",
+          "productId": "0x1869",
+          "role": "device"
+        },
+        {
+          "vendorId": "0x0b05",
+          "productId": "0x19b6",
+          "role": "device"
+        }
+      ],
+      "driver": {
+        "type": "script",
+        "file": "driver.js"
+      },
+      "tested": 0,
+      "files": [
+        {
+          "name": "README.md",
+          "sha256": "9d5ecd0025af48b3a1a0a0b3ca88fe14159617808190c1a9eafc1bed7eb10616",
+          "size": 1268
+        },
+        {
+          "name": "device.json",
+          "sha256": "a42da25d2fe6b5c5b665413bbb46ed504d755bcd133632d7a559c311d25a3c6d",
+          "size": 2175
+        },
+        {
+          "name": "driver.js",
+          "sha256": "64c31861c38afef2956686a4832bfbf4712e95a784da3030401fd220728867aa",
+          "size": 3404
+        }
+      ],
+      "contentHash": "0b6ee9f68bdfe0754da6963cb9c1372ca31300813b22836a46913011c1894ac2"
     },
     {
       "path": "audeze/maxwell",

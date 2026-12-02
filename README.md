@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>One open-source app for all your gaming peripherals.</b><br />
-  Headsets, mice, keyboards and microphones from every brand, without five vendor apps running in the background.
+  Headsets, mice, keyboards, microphones, controllers and RGB controllers from every brand, without five vendor apps running in the background.
 </p>
 
 <p align="center">
@@ -65,12 +65,27 @@ Your device is missing? See [Add your device](#add-your-device).
 
 ## Install
 
-Download from the [releases page](../../releases):
+Download from the [releases page](../../releases/latest):
 
-- `Periphy-Setup-<version>-x64.exe`: installer (per user).
-- `Periphy-Portable-<version>-x64.exe`: portable, no install.
+| System | File | Updates |
+|---|---|---|
+| Windows | `Periphy-Setup-<version>-x64.exe` (per-user installer) | Automatic |
+| Windows | `Periphy-Portable-<version>-x64.exe` (no install) | Tells you when a new version is out |
+| Linux | `Periphy-<version>-x86_64.AppImage` | Automatic |
+| Linux (Debian/Ubuntu) | `periphy_<version>_amd64.deb` (installs the udev rules) | Through new `.deb` releases |
 
-Or build it yourself (below). Turn on **Settings > Simulated devices** to try the UI without hardware.
+Updates come from this repository's GitHub releases. They download in the background and install when you quit
+(or right away with *Restart to update*). Turn them off in **Settings > Updates**.
+
+**Linux:** to open devices without root, install the udev rules once (the `.deb` does it for you):
+
+```
+sudo cp resources/linux/70-periphy.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+The Windows builds are not code-signed yet, so SmartScreen may warn on first launch (*More info > Run anyway*).
+Turn on **Settings > Simulated devices** to try the UI without hardware.
 
 ## Safety
 
@@ -121,7 +136,8 @@ npm run dev
 | `npm run probe` | List a device's HID collections and send one test report |
 | `npm run gallery` | Render the 3D models (dev aid) |
 | `npm run shots` | Screenshot every screen (dev aid) |
-| `npm run dist` | Build the Windows installer and portable exe |
+| `npm run dist` / `dist:linux` | Build the Windows installer + portable exe / the Linux AppImage + .deb |
+| `npm version <x.y.z>` then `git push --follow-tags` | Release: CI builds both platforms and publishes the GitHub release |
 
 Code map: [`AGENTS.md`](AGENTS.md#code-map). Architecture and feature notes are in [`docs/`](docs).
 

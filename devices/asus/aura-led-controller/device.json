@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "aura-led-controller",
+  "name": "AURA LED Controller",
+  "vendor": "ASUS",
+  "category": "lighting",
+  "imageKey": "generic",
+  "usb": [
+    {
+      "vendorId": "0x0b05",
+      "productId": "0x19af",
+      "role": "device",
+      "usagePage": "0xff72"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "script",
+    "file": "driver.js"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB: Controllers/AsusAuraUSBController (mainboard controller)",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/master/Controllers/AsusAuraUSBController",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Report id 0xEC, 65-byte frames, effect (0x35) and effect colour (0x36) packets, AURA_MODE values, config table and firmware requests, and 0x19AF opened on usage page 0xFF72 / usage 0xA1. Facts re-expressed, no code copied."
+    },
+    {
+      "title": "G-Helper (seerge/g-helper)",
+      "url": "https://github.com/seerge/g-helper",
+      "license": "GPL-3.0",
+      "note": "Aura mode vocabulary (static, breathing, colour cycle). This controller uses the desktop 0xEC framing, not G-Helper's laptop 0x5D one."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          { "value": "off", "label": "Off" },
+          { "value": "static", "label": "Static" },
+          { "value": "breathing", "label": "Breathing" },
+          { "value": "spectrum", "label": "Colour cycle" }
+        ],
+        "default": "static",
+        "colors": 1,
+        "brightness": true,
+        "defaultColor": "#ffffff"
+      }
+    }
+  ],
+  "notes": "Motherboard Aura controller on the vendor collection 0xFF72/0x00A1 (65-byte output report 0xEC). Effects are live only (the save/commit frame is never sent). Brightness scales the colour. Not yet confirmed on hardware."
+}

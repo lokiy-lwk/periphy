@@ -7,6 +7,8 @@ Each device is one folder of data files (`device.json`, `protocol.json`, `README
 | Device | Category | Support | USB IDs | Driver |
 |--------|----------|---------|---------|--------|
 | [ASTRO ASTRO A50 Gen 4](astro/a50-gen4/README.md) | headset | experimental | 9886:002c | protocol (data only) |
+| [ASUS AURA LED Controller](asus/aura-led-controller/README.md) | lighting | experimental | 0b05:19af | protocol (data only) |
+| [ASUS ROG Laptop Keyboard (Aura)](asus/rog-laptop-keyboard/README.md) | keyboard | experimental | 0b05:1866, 0b05:1869, 0b05:19b6 | protocol (data only) |
 | [Audeze Maxwell](audeze/maxwell/README.md) | headset | experimental | 3329:4b19, 3329:4b18, 3329:4b1e | protocol (data only) |
 | [Audeze Maxwell 2](audeze/maxwell-2/README.md) | headset | experimental | 3329:4b29, 3329:4b28, 3329:4ba9 | protocol (data only) |
 | [Corsair Virtuoso XT / SE](corsair/virtuoso-xt/README.md) | headset | experimental | 1b1c:0a64, 1b1c:0a62, 1b1c:0a3e, 1b1c:0a3d | protocol (data only) |

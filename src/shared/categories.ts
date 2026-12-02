@@ -2,14 +2,14 @@
 // See CATEGORIES.md for the full contract.
 import type { ColorZonesValue, DeviceCategory, DeviceImageKey, DpiStagesValue, EqState, KeymapValue, SettingValue } from './types';
 
-export const CATEGORY_ORDER: readonly DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'controller'];
+export const CATEGORY_ORDER: readonly DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'controller', 'lighting'];
 
 export const CATEGORY_LABELS: Record<DeviceCategory, string> = {
-  headset: 'Headset', mouse: 'Mouse', keyboard: 'Keyboard', microphone: 'Microphone', controller: 'Controller'
+  headset: 'Headset', mouse: 'Mouse', keyboard: 'Keyboard', microphone: 'Microphone', controller: 'Controller', lighting: 'Lighting'
 };
 
 export const CATEGORY_LABELS_PLURAL: Record<DeviceCategory, string> = {
-  headset: 'Headsets', mouse: 'Mice', keyboard: 'Keyboards', microphone: 'Microphones', controller: 'Controllers'
+  headset: 'Headsets', mouse: 'Mice', keyboard: 'Keyboards', microphone: 'Microphones', controller: 'Controllers', lighting: 'Lighting'
 };
 
 /** Recommended section order per category. Unlisted groups follow in first-seen order. */
@@ -18,11 +18,12 @@ export const CATEGORY_GROUPS: Record<DeviceCategory, readonly string[]> = {
   mouse: ['Performance', 'Buttons', 'Lighting', 'Power'],
   keyboard: ['Lighting', 'Keys', 'Performance', 'Power'],
   microphone: ['Input', 'Filters', 'Lighting'],
-  controller: ['Lighting', 'Haptics', 'Power']
+  controller: ['Lighting', 'Haptics', 'Power'],
+  lighting: ['Lighting']
 };
 
 export const DEFAULT_IMAGE_KEY: Record<DeviceCategory, DeviceImageKey> = {
-  headset: 'headset-over-ear', mouse: 'mouse', keyboard: 'keyboard-full', microphone: 'mic-usb', controller: 'gamepad'
+  headset: 'headset-over-ear', mouse: 'mouse', keyboard: 'keyboard-full', microphone: 'mic-usb', controller: 'gamepad', lighting: 'generic'
 };
 
 export const POLLING_RATES = [125, 250, 500, 1000, 2000, 4000, 8000] as const;

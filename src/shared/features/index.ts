@@ -175,7 +175,7 @@ export function expandFeatures(refs: readonly FeatureRef[] | undefined, ctx: Fea
  * Expands each template with its optional sub-settings switched on, for every category it allows.
  */
 export function featureTexts(): Record<string, string> {
-  const cats: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'controller'];
+  const cats: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'controller', 'lighting'];
   const full: Params = { level: true, mix: true, sensitivity: true, brightness: true, speed: true, intensity: true };
   for (const t of FEATURE_TEMPLATES) {
     for (const category of cats) {

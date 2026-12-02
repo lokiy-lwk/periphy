@@ -21,7 +21,7 @@ export interface EqState {
   preamp?: number;
 }
 
-export type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone' | 'controller';
+export type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone' | 'controller' | 'lighting';
 
 /** Key of the original illustration the UI shows for a device. Treat unknown keys as 'generic'. */
 /** Optional per-product 3D shape params from device.json "model" (see src/shared/model3d.ts, docs in schemas/device.schema.json). */

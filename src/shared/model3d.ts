@@ -13,7 +13,8 @@ export const MODEL3D_PARAMS: Record<DeviceCategory, Record<string, Spec>> = {
   keyboard: { size: en('60', '65', '75', 'tkl', 'full'), macroKeys: num(0, 6), mediaKeys: bool, lowProfile: bool, wristRest: bool, caseColor: en('black', 'white', 'grey', 'silver') },
   headset: { style: en('classic', 'gaming'), cups: en('round', 'oval'), rings: bool, mic: en('boom', 'none') },
   microphone: {},
-  controller: {}
+  controller: {},
+  lighting: {}
 };
 
 /** Keep only valid params for the category. Returns the cleaned model and human-readable problems. */

@@ -219,7 +219,7 @@ export function DeviceLibraryPage() {
             </select>
             <select className="text-input lib-select" value={category} aria-label={t('lib.category')} onChange={(e) => setCategory(e.target.value)}>
               <option value="">{t('lib.allCategories')}</option>
-              {(['headset', 'mouse', 'keyboard', 'microphone', 'controller'] as DeviceCategory[]).map((c) => (
+              {(['headset', 'mouse', 'keyboard', 'microphone', 'controller', 'lighting'] as DeviceCategory[]).map((c) => (
                 <option key={c} value={c}>{t(`cat.${c}`)}</option>
               ))}
             </select>

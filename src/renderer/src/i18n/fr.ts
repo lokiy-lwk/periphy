@@ -11,11 +11,13 @@ export const fr: Dict = {
   'cat.keyboard': 'Claviers',
   'cat.microphone': 'Micros',
   'cat.controller': 'Manettes',
+  'cat.lighting': 'Éclairage',
   'cat1.headset': 'casque',
   'cat1.mouse': 'souris',
   'cat1.keyboard': 'clavier',
   'cat1.microphone': 'micro',
   'cat1.controller': 'manette',
+  'cat1.lighting': 'contrôleur d’éclairage',
 
   'empty.looking': 'Recherche des appareils…',
   'empty.title': 'Aucun {cat} connecté',

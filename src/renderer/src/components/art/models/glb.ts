@@ -17,7 +17,8 @@ const VIEW: Record<DeviceCategory, ModelResult['view']> = {
   keyboard: { azimuth: -0.32, elevation: 0.72, fill: 1.02 },
   headset: { azimuth: -0.55, elevation: 0.2, fill: 0.95 },
   microphone: { azimuth: -0.5, elevation: 0.16, fill: 0.95 },
-  controller: { azimuth: -0.35, elevation: 0.5, fill: 0.95 }
+  controller: { azimuth: -0.35, elevation: 0.5, fill: 0.95 },
+  lighting: { azimuth: -0.5, elevation: 0.5, fill: 0.95 }
 };
 
 /** View for the bundled Blender models (art-src/): their nose points to +z, so look from the front left. */
