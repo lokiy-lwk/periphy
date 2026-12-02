@@ -10,7 +10,17 @@ permissions:
   contents: write
 
 jobs:
+  # Create the release once, so the Windows and Linux jobs do not race to create it (HTTP 422 already_exists).
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Periphy ${GITHUB_REF_NAME#v}" --generate-notes
+
   build:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
