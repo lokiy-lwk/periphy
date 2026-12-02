@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-flight-wireless",
+  "name": "Cloud Flight Wireless",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x0951", "productId": "0x16c4", "role": "dongle" },
+    { "vendorId": "0x0951", "productId": "0x1723", "role": "dongle" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_flight.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_flight.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloudFlight: ids 0951:16c4 (Cloud Flight, old) and 0951:1723 (Cloud Flight, new); 20-byte request [21 FF 05 00 ...], reply of 15 or 20 bytes with the battery voltage big-endian at [3..4]; above 0x100B (4107 mV) the headset counts as charging, otherwise the level is estimated from the voltage (piecewise linear up to 3648 mV, 100 % above 3975 mV, polynomial in between). Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Ids and per-id names, family hyperx-cloud-flight."
+    },
+    {
+      "title": "Nogenuity: docs/PROTOCOL.md, Cloud Flight Wireless",
+      "url": "https://github.com/esdedev/nogenuity/blob/main/docs/PROTOCOL.md",
+      "license": "GPL-3.0",
+      "note": "Independent notes: request 21 FF 05 + zeros (20 bytes); the reply on the interrupt endpoint starts 21 FF 05 and bytes 3-4 are the battery voltage in mV big-endian. Charging range 0x1014-0x11FF for that project. Confirms the report ID 0x21 and the reply echo."
+    },
+    {
+      "title": "alex-bakaldin/hyperx-cloud-flight-wireless: PROTOCOL.md",
+      "url": "https://github.com/alex-bakaldin/hyperx-cloud-flight-wireless/blob/master/PROTOCOL.md",
+      "license": "MIT",
+      "note": "Language-agnostic protocol facts: 20-byte OUT report 21 FF 05; replies are dispatched by length (15 or 20 bytes) and the battery reply is 20 bytes with the voltage at bytes 3-4. Used to confirm the report-framing facts; no code copied."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "status.battery" }
+  ],
+  "notes": "Battery only: HeadsetControl documents no sidetone, EQ, lights or auto-off for this headset. The request is report ID 0x21 with payload FF 05 00 (20-byte wire report); the reply echoes 21 FF 05 and carries the voltage in mV big-endian. The level is a linear 3300-4200 mV approximation: HeadsetControl's piecewise curve includes a fourth-degree polynomial that the JSON engine cannot express, so the gauge is monotonic but differs in the middle. extra:voltageMv is the reliable reading, and extra:chargingLikely is a heuristic on the voltage high byte (0x10/0x11) rather than the device's own flag."
+}

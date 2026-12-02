@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "prime-wireless",
+  "name": "Prime Wireless",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1840",
+      "role": "dongle",
+      "interface": 3
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1842",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (prime_wireless_wired.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/prime_wireless_wired.py",
+      "license": "WTFPL",
+      "note": "Prime Wireless wired-mode settings: sensitivity 0x2D, polling 0x2B, colour 0x21 0x01 0x00, sleep 0x29, dim 0x23, default lighting 0x27, save 0x11 0x00. The wireless-mode variants patch the first command byte with 0x40 and read 64 bytes back. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "rivalcfg (prime_wireless_wireless.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/prime_wireless_wireless.py",
+      "license": "WTFPL",
+      "note": "Wireless-mode ids 0x1840 and the 0x40 command patch with a 64-byte readback. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1840 (2.4 GHz dongle) and 0x1842 (wired mode); DPI 100-18000, polling 125-1000 Hz, single LED."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "spectrum",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": false,
+        "default": "spectrum"
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: every command is the wireless-mode variant from the WTFPL rivalcfg profile (dongle 0x1840) and has not been checked on hardware. Battery is polled (0xD2). The wired-mode id 0x1842 uses different, unpatched command bytes and is recognised but not driven by this pack."
+}

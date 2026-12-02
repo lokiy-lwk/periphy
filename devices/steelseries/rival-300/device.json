@@ -1,0 +1,111 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-300",
+  "name": "Rival 300",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    { "vendorId": "0x1038", "productId": "0x1710", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x1712", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x1714", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x1716", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x1718", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x171a", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x171c", "role": "device", "interface": 0, "usagePage": "0xff00" },
+    { "vendorId": "0x1038", "productId": "0x1394", "role": "device", "interface": 0, "usagePage": "0xff00" }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 300 profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival300.py",
+      "license": "WTFPL",
+      "note": "USB ids 0x1710, 0x1712, 0x1714, 0x1716, 0x1718, 0x171A, 0x171C, 0x1394; endpoint 0; sensitivity 0x03 0x01 (50-6500 DPI -> 0x01-0x82), polling rate 0x04 0x00, logo/wheel effect 0x07 0x01/0x02, logo/wheel colour 0x08 0x01/0x02, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 50,
+        "max": 6500,
+        "step": 50,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "static",
+            "label": "Steady"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          },
+          {
+            "id": "wheel",
+            "label": "Scroll wheel"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI uses the standard mouse.dpi stage editor (active stage sent to preset 1), polling and one effect for both lighting zones are sent; per-zone colours cannot be built from a #rrggbb value and stay in the profile. The original Rival / Rival Dota 2 ids 0x1384 and 0x1392 are not bound."
+}

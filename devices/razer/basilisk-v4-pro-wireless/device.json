@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "basilisk-v4-pro-wireless",
+  "name": "Basilisk V4 Pro (Wireless)",
+  "vendor": "Razer",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x00e3",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x1f",
+      "regions": [
+        "logo",
+        "scrollWheel"
+      ]
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB Razer controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB id 0x00e3, HID interface 3, transaction id 0x1f, extended-matrix type and the Logo / Scroll Wheel zones. Facts only; no code copied."
+    },
+    {
+      "title": "Razer Basilisk V4 Pro product page",
+      "url": "https://www.razer.com/gaming-mice/razer-basilisk-v4-pro",
+      "license": "vendor page (facts only)",
+      "note": "Focus Pro 50K Gen-3 optical sensor: 50,000 DPI maximum and 8,000 Hz polling."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F commands, region and effect ids. Interoperability analysis, facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 50000,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": true
+      }
+    }
+  ],
+  "notes": "Added from OpenRGB's Razer device table (USB id, transaction id, extended matrix, zones) and Razer's published sensor figures; not tested on hardware. Commands are sent only with Experimental mode and \"Allow Razer device writes\" on. The polling-rate command, battery probes and the LED-strip zone are not declared because those layouts are not confirmed for this model yet."
+}

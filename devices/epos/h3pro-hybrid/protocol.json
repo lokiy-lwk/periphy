@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "epos_h3pro_hybrid",
+  "name": "EPOS H3PRO Hybrid (USB dongle)",
+  "model": "epos_h3pro_hybrid",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5013,
+  "productIds": [771],
+  "source": "HeadsetControl lib/devices/epos_h3pro_hybrid.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65535,
+    "usage": 1,
+    "reportId": 1,
+    "reportLength": 106,
+    "method": "output",
+    "responseTimeoutMs": 700,
+    "writeGapMs": 20,
+    "checksum": { "type": "crc8", "poly": 7, "init": 255, "from": 12, "to": -1, "at": 10 }
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "description": "Raw device level 0..255. HeadsetControl exposes this as 0..128 and scales it onto the same range.",
+      "write": [
+        {
+          "bytes": [235, 254, 1, 0, 4, 0, 5, 0, 6, 0, 0, 0, 10, 0, 11, 0, "{value:u16le}"],
+          "transform": { "type": "identity", "clamp": [0, 255] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): request target 0x0005, command 0a/0b, value is a little-endian 16-bit word; the reply carries status 0."
+    },
+    {
+      "key": "filter.noiseSuppression",
+      "description": "Microphone noise cancellation on/off (the headset's separate noise-cancelling slider is not settable).",
+      "write": [
+        {
+          "bytes": [235, 254, 1, 0, 4, 0, 5, 0, 6, 0, 0, 0, 10, 0, 17, 0, "{value:u16le}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setNoiseFilter(): request target 0x0005, command 0a/11, value 0 or 1; the reply carries status 0."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): request target 0x0005, command 12/03; one 16-bit little-endian percentage value."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [235, 254, 1, 0, 4, 0, 5, 0, 4, 0, 0, 0, 18, 0, 3, 0],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery()/request(): target headset 0x0005, group 0x12, command 0x03."
+    },
+    {
+      "id": "link",
+      "request": [235, 254, 1, 0, 4, 0, 1, 0, 4, 0, 0, 0, 1, 0, 9, 0],
+      "expect": ["link"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl checkHeadsetConnected(): dongle-only command 01/09, target 0x0001; 1 while the headset is linked, 0 while it is off or out of range."
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 235 },
+        { "offset": 1, "value": 254 },
+        { "offset": 4, "value": 4 },
+        { "offset": 12, "value": 18 },
+        { "offset": 13, "value": 0 },
+        { "offset": 14, "value": 3 },
+        { "offset": 15, "value": 0 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 16, "format": "u16le" },
+        { "target": "extra:batteryRaw", "offset": 16, "format": "u16le" }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "link",
+      "match": [
+        { "offset": 0, "value": 235 },
+        { "offset": 1, "value": 254 },
+        { "offset": 4, "value": 4 },
+        { "offset": 12, "value": 1 },
+        { "offset": 13, "value": 0 },
+        { "offset": 14, "value": 9 },
+        { "offset": 15, "value": 0 }
+      ],
+      "fields": [
+        { "target": "connected", "offset": 16, "format": "u16le", "map": { "0": false, "*": true } },
+        { "target": "extra:linkRaw", "offset": 16, "format": "u16le" }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets exclude the 0x01 report ID. Header: [0..1]=eb fe, [2..3]=version 0x0001, [4..5]=type 0x0004, [6..7]=target, [8..9]=payload length in bytes, [10..11]=CRC-8 word (low byte CRC, high byte 0), [12..]=payload words.",
+    "The checksum covers only the payload (offsets 12..last template byte) and sits in the low byte at offset 10. The high byte at 11 stays 0, matching HeadsetControl's 16-bit CRC field.",
+    "Requests to the dongle itself use target 0x0001; requests relayed to the headset use target 0x0005. Replies come back with target minus one.",
+    "Battery is reported in percentage; HeadsetControl notes the headset reports it in steps of 20. Charging state is not part of the documented reply.",
+    "The headset's noise-cancelling slider (event 17/07) is reported but has no known set command, so it is not exposed."
+  ]
+}

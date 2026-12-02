@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_2_wireless",
+  "name": "HyperX Cloud II Wireless (HP)",
+  "model": "hyperx_cloud_2_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1008,
+  "productIds": [1686, 395],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_2_wireless.hpp (GPL-3.0), class HyperXCloud2Wireless",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65424,
+    "reportId": 6,
+    "reportLength": 51,
+    "method": "output",
+    "responseTimeoutMs": 1300,
+    "writeGapMs": 120
+  },
+  "settings": [
+    {
+      "key": "power.autoOff",
+      "write": [
+        { "bytes": [255, 187, 34, "{value}", 0], "transform": { "type": "identity", "clamp": [0, 255] } }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): request { 0x06, 0xff, 0xbb, CMD_SET_INACTIVE_TIME 0x22, value, 0x00 } (52 bytes), value 0-255 minutes. The reply echoes the value at byte [4] (INACTIVE_TIME_INDEX)."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): CMD_GET_BATTERY_LEVEL 0x02 -> level reply[7], voltage = (reply[5] << 8) | reply[6] mV; CMD_GET_BATTERY_CHARGING 0x03 -> charging when reply[4] == 1. Replies are 20 bytes, header [06 FF BB cmd]."
+    }
+  ],
+  "queries": [
+    { "id": "getBatteryLevel", "request": [255, 187, 2, 0], "expect": ["batteryLevel"], "poll": true, "inferred": true, "lenient": true },
+    { "id": "getBatteryCharging", "request": [255, 187, 3, 0], "expect": ["batteryCharging"], "poll": true, "inferred": true, "lenient": true }
+  ],
+  "parsers": [
+    {
+      "id": "batteryLevel",
+      "match": [
+        { "offset": 0, "value": 255 },
+        { "offset": 1, "value": 187 },
+        { "offset": 2, "value": 2 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 6 },
+        { "target": "extra:voltageMv", "offset": 4, "format": "u16be" }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "batteryCharging",
+      "match": [
+        { "offset": 0, "value": 255 },
+        { "offset": 1, "value": 187 },
+        { "offset": 2, "value": 3 }
+      ],
+      "fields": [{ "target": "charging", "offset": 3, "map": { "1": true, "*": false } }],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Report framing: HeadsetControl writes 52 bytes without a report ID and reads 20-byte input reports; both start with 0x06, which the pack treats as the report ID (hidapi prepends it on Windows). Payloads are therefore the parts after 0x06: [FF BB cmd ...].",
+    "HeadsetControl waits 100 ms after each write and up to 1 s for the reply; responseTimeoutMs 1300 and writeGapMs 120 keep that margin.",
+    "Each parser matches its own command echo; lenient decoding covers a reply without the FF BB signature (HeadsetControl accepts only the full header).",
+    "transport.usage is not set: HeadsetControl reports usage 0x0303 for this collection, which is not a plain usage number (page FF90 + usage 0303 would read as one 32-bit value), so interface 0 and the usage page are the selectors."
+  ]
+}

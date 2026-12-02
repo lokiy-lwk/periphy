@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Security issue / Problème de sécurité"
+    url: https://github.com/lokiy-lwk/periphy/security/advisories/new
+    about: "Report anything that could send unwanted data to hardware. Ne pas publier en public."

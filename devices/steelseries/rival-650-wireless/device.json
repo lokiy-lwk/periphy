@@ -1,0 +1,207 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-650-wireless",
+  "name": "Rival 650 Wireless",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1726",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1727",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 650 Wireless profile)",
+      "url": "https://github.com/flozz/rivalcfg",
+      "license": "WTFPL",
+      "note": "Command bytes and ranges (sensitivity 0x15, polling rate 0x17, lift-off distance 0x20, sleep timer 0x2b 01 01 00 00 00). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x1726 (2.4 GHz mode) and DPI limits (100-12000, step 100)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 12000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "mouse.liftOff",
+      "params": {
+        "options": [
+          {
+            "value": 1,
+            "label": "1"
+          },
+          {
+            "value": 2,
+            "label": "2"
+          },
+          {
+            "value": 3,
+            "label": "3"
+          },
+          {
+            "value": 4,
+            "label": "4"
+          },
+          {
+            "value": 5,
+            "label": "5"
+          },
+          {
+            "value": 6,
+            "label": "6"
+          },
+          {
+            "value": 7,
+            "label": "7"
+          },
+          {
+            "value": 8,
+            "label": "8"
+          }
+        ],
+        "default": 8
+      }
+    },
+    {
+      "id": "power.sleep",
+      "params": {
+        "options": [
+          {
+            "value": 60,
+            "label": "1 min"
+          },
+          {
+            "value": 120,
+            "label": "2 min"
+          },
+          {
+            "value": 180,
+            "label": "3 min"
+          },
+          {
+            "value": 240,
+            "label": "4 min"
+          },
+          {
+            "value": 300,
+            "label": "5 min"
+          },
+          {
+            "value": 360,
+            "label": "6 min"
+          },
+          {
+            "value": 420,
+            "label": "7 min"
+          },
+          {
+            "value": 480,
+            "label": "8 min"
+          },
+          {
+            "value": 540,
+            "label": "9 min"
+          },
+          {
+            "value": 600,
+            "label": "10 min"
+          },
+          {
+            "value": 660,
+            "label": "11 min"
+          },
+          {
+            "value": 720,
+            "label": "12 min"
+          },
+          {
+            "value": 780,
+            "label": "13 min"
+          },
+          {
+            "value": 840,
+            "label": "14 min"
+          },
+          {
+            "value": 900,
+            "label": "15 min"
+          },
+          {
+            "value": 960,
+            "label": "16 min"
+          },
+          {
+            "value": 1020,
+            "label": "17 min"
+          },
+          {
+            "value": 1080,
+            "label": "18 min"
+          },
+          {
+            "value": 1140,
+            "label": "19 min"
+          },
+          {
+            "value": 1200,
+            "label": "20 min"
+          }
+        ],
+        "default": 300
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI covers the full 100-12000 range; the lift-off value is a 16-bit code, the sleep timer is written in seconds, and battery/charging are polled with 0xAA 0x01. Wireless and wired modes use different USB ids (1726 / 1727)."
+}

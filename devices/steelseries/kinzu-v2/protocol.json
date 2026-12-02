@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "kinzu_v2",
+  "name": "SteelSeries Kinzu v2",
+  "model": "kinzu_v2",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    4966,
+    4984
+  ],
+  "source": "rivalcfg kinzuv2.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "400": 4,
+              "800": 3,
+              "1600": 2,
+              "3200": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg kinzuv2.py sensitivity1: 0x03 0x01 then a 1-based preset code (400->4 ... 3200->1). The active stage is written as preset 1."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg kinzuv2.py polling_rate: 0x04 0x00, codes 4/3/2/1."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg Kinzu v2 profile; experimental mode is required.",
+    "rivalcfg documents that the Kinzu v2 becomes laggy or crashes when commands are sent too quickly; transport.writeGapMs is 20.",
+    "DPI is one of four documented presets; values without a documented code are not sent.",
+    "DPI stages send the active stage's DPI as preset 1."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-kitty-v2",
+  "name": "Kraken Kitty V2",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0560",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer razerkraken_driver.c (37-byte request report)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.c",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Report layout, destinations, reply report id, LED effect bitfield and the Kylie address map used for this PID. Re-expressed; no code copied."
+    },
+    {
+      "title": "OpenRazer razerkraken_driver.h (address map)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.h",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "LED mode 0x172D, breathing1 colour 0x1741."
+    },
+    {
+      "title": "OpenRazer headsets.py (RazerKrakenKittyV2)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/daemon/openrazer_daemon/hardware/headsets.py",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Product name, USB id and the effects the device accepts."
+    },
+    {
+      "title": "Periphy USB id catalog",
+      "url": "local:D:/vendor-analysis/catalog/razer.json",
+      "license": "compiled from GPL-2.0 projects, facts only",
+      "note": "VID 0x1532, PID 0x0560, interface 3."
+    }
+  ],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing (one colour)"
+          }
+        ],
+        "colors": 1,
+        "defaultColor": "#ff00ff",
+        "brightness": false
+      }
+    }
+  ],
+  "tested": [],
+  "notes": "Razer writes are gated: nothing is opened or sent unless Experimental mode and \"Allow Razer device writes\" are both on. Only Chroma lighting is exposed. The cat-ear light is addressed through the same single LED colour register in the sources used; whether it follows on its own is unverified."
+}

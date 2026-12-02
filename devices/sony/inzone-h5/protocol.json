@@ -1,0 +1,122 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "sony_inzone_h5",
+  "name": "Sony INZONE H5",
+  "model": "sony_inzone_h5",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1356,
+  "productIds": [3775],
+  "source": "HeadsetControl lib/devices/sony_inzone_h5.hpp + protocols/sony_inzone_protocol.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65284,
+    "usage": 2,
+    "reportId": 2,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 700,
+    "writeGapMs": 20,
+    "checksum": { "type": "sum8", "from": 5, "to": -1, "at": -1 }
+  },
+  "settings": [
+    {
+      "key": "chatMix",
+      "description": "0 = all game, 90 = all chat. Read from the device dial.",
+      "inferred": true,
+      "evidence": "HeadsetControl getChatmix(): GET event 0x22, payload[0] 0..90 in steps of 10 (0 = full game, 90 = full chat); 0xff means offline."
+    },
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [14, 1, 0, 252, 10, 150, 195, 65, 35, 2, 2, 0, "{value}", 255],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 50, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSonySidetone(): SET event 0x23, payload [deviceLevel 0..50, 0xff]. HeadsetControl maps its 0..128 UI level onto 0..50; the device range is marked unverified upstream."
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [15, 1, 0, 252, 11, 150, 195, 65, 36, 2, 2, 0, 0, "{value}", 255],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 50, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSonyMicVolume(): SET event 0x24, payload [0x00 (unmuted), deviceLevel 0..50, 0xff]."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getSonyBattery(): GET event 0x04, payload [charger, percent]; 0xff percent means the headset is offline."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [12, 1, 0, 252, 8, 150, 195, 65, 4, 1, 2, 0],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl getSonyBattery(): GET event 0x04 to address 0x41, transaction id 2."
+    },
+    {
+      "id": "chatMix",
+      "request": [12, 1, 0, 252, 8, 150, 195, 65, 34, 1, 2, 0],
+      "expect": ["chatMix"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl getSonyChatmix(): GET event 0x22 to address 0x41, transaction id 2."
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 1, "value": 4 },
+        { "offset": 2, "value": 255 },
+        { "offset": 5, "value": 150 },
+        { "offset": 6, "value": 195 },
+        { "offset": 7, "value": 16, "mask": 240 },
+        { "offset": 8, "value": 4 },
+        { "offset": 9, "value": 16 }
+      ],
+      "fields": [
+        { "target": "charging", "offset": 12, "map": { "0": false, "*": true } },
+        { "target": "battery", "offset": 13 },
+        { "target": "extra:chargerState", "offset": 12 }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "chatMix",
+      "match": [
+        { "offset": 1, "value": 4 },
+        { "offset": 2, "value": 255 },
+        { "offset": 5, "value": 150 },
+        { "offset": 6, "value": 195 },
+        { "offset": 7, "value": 16, "mask": 240 },
+        { "offset": 8, "value": 34 },
+        { "offset": 9, "value": 16 }
+      ],
+      "fields": [
+        { "target": "setting:chatMix", "offset": 12 },
+        { "target": "extra:chatMixRaw", "offset": 12 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets exclude the 0x02 report ID. Command layout: [0]=hid_length 12+payload, [1]=0x01 HCI command, [2..3]=opcode 0xfc00, [4]=param_length 8+payload, [5..6]=key id 0xc396, [7]=address ((dst<<4)|src), [8]=event id, [9]=event type (0x01 GET, 0x02 SET), [10..11]=transaction id, [12..]=payload.",
+    "The checksum is a sum8 over [5..last template byte] and is written directly after the payload; both ends move with payload length (to: -1, at: -1).",
+    "Event replies use [1]=0x04 (HCI event), [2]=0xff vendor event code, [8]=event id, [9]=event type (0x10 GET reply, 0x20 SET ack, 0xa0 unsolicited), and the same checksum rule.",
+    "Transaction id is fixed at 2 in every frame. HeadsetControl increments from 2 and skips 0/1 because unsolicited NTFY_ACTIVE pushes carry TID 1; replies are matched here on event id, address and event type, and the dongle echoes the TID it was sent.",
+    "Battery percent 0xff means the headset is offline; the engine clamps battery to 100, so use the link/battery-absent state instead when that sentinel appears.",
+    "The mic-volume SET carries micMute=0 (the first payload byte), exactly as HeadsetControl does, so changing the volume also unmutes the microphone.",
+    "The headset applies a new sidetone level asynchronously; the pack does not read sidetone back, so the UI keeps the written value."
+  ]
+}

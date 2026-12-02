@@ -1,0 +1,32 @@
+/* Per-key lighting editor (PerKeyEditor.tsx). Keys are laid out in key units: --x/--y/--w/--h. */
+.perkey { display: flex; flex-direction: column; gap: 12px; }
+.perkey-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.perkey-brush { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--line-1, #2a2f3a); border-radius: 10px; cursor: pointer; font-size: 12px; color: var(--text-2, #aab); }
+.perkey-brush input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.perkey-swatch { width: 24px; height: 24px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.perkey-palette { display: flex; gap: 6px; }
+.perkey-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.perkey-dot.on { border-color: var(--text-1, #fff); }
+.perkey-dot:focus-visible { outline: 2px solid var(--accent, #ff3b5c); outline-offset: 2px; }
+.perkey-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+
+.perkey-board {
+  --u: calc((100% - 0px) / var(--cols));
+  position: relative; width: 100%; aspect-ratio: calc(var(--cols) + 0.5) / calc(var(--rows) + 0.5);
+  padding: 1.2%; box-sizing: border-box; border-radius: 14px;
+  background: linear-gradient(180deg, #1a1e28, #0d0f15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.45);
+  user-select: none; touch-action: none; container-type: inline-size;
+}
+.perkey-key {
+  position: absolute; box-sizing: border-box;
+  left: calc(1.2% + var(--x) / (var(--cols) + 0.5) * 100%); top: calc(1.2% + var(--y) / (var(--rows) + 0.5) * 100%);
+  width: calc(var(--w) / (var(--cols) + 0.5) * 100% - 0.35%); height: calc(var(--h) / (var(--rows) + 0.5) * 100% - 1.2%);
+  border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.06); padding: 0; cursor: crosshair;
+  background: linear-gradient(180deg, #232733, #171a22);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--key) 55%, transparent), 0 0 10px color-mix(in srgb, var(--key) 45%, transparent), inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  color: var(--key); display: grid; place-items: start; overflow: hidden; transition: box-shadow 120ms ease, transform 80ms ease;
+}
+.perkey-key:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--key), 0 0 16px color-mix(in srgb, var(--key) 70%, transparent), inset 0 -3px 0 rgba(0, 0, 0, 0.35); }
+.perkey-key:focus-visible { outline: 2px solid var(--text-1, #fff); outline-offset: 1px; z-index: 1; }
+.perkey-label { font-size: clamp(7px, 1.25cqi, 12px); font-weight: 600; padding: 3px 5px; line-height: 1; text-shadow: 0 0 6px color-mix(in srgb, var(--key) 80%, transparent); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .perkey-key { transition: none; } .perkey-key:hover { transform: none; } }

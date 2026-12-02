@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_7_plus",
+  "name": "SteelSeries Arctis 7+",
+  "model": "arctis_7_plus",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8722
+  ],
+  "source": "HeadsetControl steelseries_arctis_7_plus.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [57, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 3]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setSidetone (GPL-3.0): command 00 39 <level>, four levels 0..3 (HeadsetControl maps its 0..128 API range onto them)."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [163, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setInactiveTime (GPL-3.0): command 00 A3 <minutes>, 0..90."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [51, "{eq}", 0]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "gain",
+            "format": "u8",
+            "transform": {"type": "scale", "multiply": 2, "add": 24, "round": "round", "clamp": [-12, 12]}
+          }
+        ],
+        "bandCount": 10
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setEqualizer (GPL-3.0): command 00 33 followed by ten gains (0x18 = 0 dB, +2 per dB, so 0x00..0x30 for -12..+12) and a 0x00 terminator. Fixed band frequencies; no filter type or Q bytes."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl reads the dial from status bytes data[4] (game) and data[5] (chat), both 0..100; no command to set the balance is documented, so it stays in the profile."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 1, "map": {"1": false, "*": true}},
+        {"target": "connection", "offset": 1, "map": {"1": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 1},
+        {"target": "battery", "offset": 2, "transform": {"type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 4}},
+        {"target": "charging", "offset": 3, "map": {"1": true, "*": false}},
+        {"target": "extra:chatGame", "offset": 4},
+        {"target": "extra:chatChat", "offset": 5}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl sends 64-byte reports on usage page 0xFFC0, usage 0x01, interface 3; report ID 0, so the payload starts at the opcode and is padded to 63 bytes.",
+    "Status reply: data[0] = 0xB0, data[1] = 1 when the headset is off, data[2] = battery as a 0..4 level (mapped to 0..100), data[3] = 1 charging, data[4]/data[5] = game/chat volume 0..100.",
+    "The 10-band EQ uses fixed frequencies and stores raw dB; the Eq editor exposes gain only.",
+    "Every setter is followed by save 00 09 in HeadsetControl, so the commit is sent after each change; it is marked inferred and only sent in Experimental mode."
+  ]
+}

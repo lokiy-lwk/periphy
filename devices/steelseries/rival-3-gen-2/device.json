@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-3-gen-2",
+  "name": "Rival 3 Gen 2",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1870",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 3 Gen 2 profile)",
+      "url": "https://github.com/flozz/rivalcfg",
+      "license": "WTFPL",
+      "note": "Command bytes and ranges (sensitivity 0x34, polling rate 0x2b, per-zone colours 0x21, effect 0x26, brightness 0x23). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x1870 and DPI limits (200-8500, step 100)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 200,
+        "max": 8500,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "rainbow",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": true
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "stripTop",
+            "label": "Top of the light strip"
+          },
+          {
+            "id": "stripMiddle",
+            "label": "Middle of the light strip"
+          },
+          {
+            "id": "stripBottom",
+            "label": "Bottom of the light strip"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI stages: the write sends the active stage's DPI as preset 1."
+}

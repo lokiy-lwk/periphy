@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kana-v2",
+  "name": "Kana v2",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x137a",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (kanav2.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/kanav2.py",
+      "license": "WTFPL",
+      "note": "Kana v2 sensitivity presets 0x03 0x01/0x02, polling 0x04 0x00, per-preset LED brightness 0x05 0x01/0x02, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x137A; polling 125-1000 Hz."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 400,
+        "max": 4000,
+        "step": 400,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1200,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Kana v2 profile and has not been checked on hardware. DPI is one of eight documented presets (400/800/1200/1600/2000/2400/3200/4000). Brightness applies the same level to both DPI presets."
+}

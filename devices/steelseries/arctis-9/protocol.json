@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_9",
+  "name": "SteelSeries Arctis 9",
+  "model": "arctis_9",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4802
+  ],
+  "source": "HeadsetControl steelseries_arctis_9.hpp (GPL-3.0) and the Linux hid-steelseries Arctis patch (GPL-2.0-or-later), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 64,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "clamp": [
+              0,
+              128
+            ],
+            "map": {"0":192,"1":192,"2":200,"3":205,"4":209,"5":212,"6":214,"7":216,"8":217,"9":219,"10":220,"11":222,"12":222,"13":223,"14":224,"15":225,"16":226,"17":227,"18":228,"19":228,"20":229,"21":230,"22":230,"23":231,"24":231,"25":232,"26":232,"27":232,"28":233,"29":233,"30":234,"31":234,"32":235,"33":235,"34":235,"35":236,"36":236,"37":237,"38":237,"39":237,"40":238,"41":238,"42":238,"43":239,"44":239,"45":239,"46":239,"47":240,"48":240,"49":240,"50":241,"51":241,"52":241,"53":241,"54":242,"55":242,"56":242,"57":242,"58":242,"59":242,"60":242,"61":243,"62":243,"63":243,"64":243,"65":244,"66":244,"67":244,"68":244,"69":244,"70":244,"71":245,"72":245,"73":245,"74":245,"75":245,"76":246,"77":246,"78":246,"79":246,"80":246,"81":246,"82":247,"83":247,"84":247,"85":247,"86":247,"87":247,"88":247,"89":248,"90":248,"91":248,"92":248,"93":248,"94":248,"95":248,"96":249,"97":249,"98":249,"99":249,"100":249,"101":249,"102":249,"103":250,"104":250,"105":250,"106":250,"107":250,"108":250,"109":250,"110":250,"111":251,"112":251,"113":251,"114":251,"115":251,"116":251,"117":251,"118":251,"119":251,"120":252,"121":252,"122":252,"123":252,"124":252,"125":252,"126":252,"127":252,"128":253}
+          },
+          "reportId": 6,
+          "reportLength": 30
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_9.hpp setSidetone (GPL-3.0): 0x06 0x00 <level>, 31-byte report; the map reproduces its log2/0xC0-0xFD curve. The report ID 6 is the first byte of HeadsetControl's 31-byte frame."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [
+            0,
+            "{value:u16be}"
+          ],
+          "transform": {
+            "type": "scale",
+            "multiply": 60,
+            "clamp": [
+              0,
+              90
+            ]
+          },
+          "reportId": 6,
+          "reportLength": 30
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_9.hpp setInactiveTime (GPL-3.0): 0x06 0x00 <minutes*60 as u16be>."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_9.hpp getChatmix (GPL-3.0): game data[9] and chat data[10] in the 0x00 0x20 status reply. Read-only: no setter is documented."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [
+        32
+      ],
+      "reportId": 0,
+      "reportLength": 64,
+      "expect": [
+        "status"
+      ],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [],
+      "fields": [
+        {
+          "target": "connected",
+          "offset": 1,
+          "map": {
+            "3": false,
+            "*": true
+          }
+        },
+        {
+          "target": "connection",
+          "offset": 1,
+          "map": {
+            "3": "offline",
+            "*": "wireless"
+          }
+        },
+        {
+          "target": "extra:connectionRaw",
+          "offset": 1
+        },
+        {
+          "target": "battery",
+          "offset": 3,
+          "transform": {
+            "type": "linear",
+            "inMin": 0,
+            "inMax": 100,
+            "outMin": 100,
+            "outMax": 154
+          }
+        },
+        {
+          "target": "charging",
+          "offset": 4,
+          "map": {
+            "1": true,
+            "*": false
+          }
+        },
+        {
+          "target": "extra:chatGame",
+          "offset": 9
+        },
+        {
+          "target": "extra:chatChat",
+          "offset": 10
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        0
+      ],
+      "reportId": 144,
+      "reportLength": 30
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl writes 31-byte reports: report ID 0x06 for setters, 0x90 0x00 to save, and report ID 0x00 for the 0x20 status query. The transport keeps 0 as the default and each write/query overrides the report ID.",
+    "The 0x20 reply is 64 bytes for the dongle; battery is data[3] (0x64-0x9A), charging data[4], power/connection data[1], and ChatMix data[9]/data[10] (0-19). Params are HeadsetControl's data indices, which include the report-ID byte.",
+    "Only the dongle 0x12C2 is driven. 0x12C4 is the headset's own USB port and is listed for detection only.",
+    "All writes, the save and the status parser are inferred; experimental mode is required."
+  ]
+}

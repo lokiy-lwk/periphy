@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "model-d",
+  "name": "Model D / D-",
+  "vendor": "Glorious",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x258a",
+      "productId": "0x0033",
+      "role": "device",
+      "interface": 1,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:sinowealth-mouse"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "libratbag (glorious-model-d.device and the sinowealth driver)",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "258a:0033 is the wired Glorious Model D, driven by libratbag's sinowealth driver with PMW3360 sensor, RBG LEDs and 6 buttons (device profile V102). The config report layout and encodings come from the same driver (report 0x04, GET_CONFIG 0x11, polling-rate nibble, DPI stage count/active/disabled mask, DPI slots, DPI = (raw + 1) x 100). Facts re-expressed in src/main/devices/sinowealth/config.ts; no code copied."
+    },
+    {
+      "title": "OpenRGB Sinowealth controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0-only (facts only)",
+      "note": "Lists 258a:0033 as \"Glorious Model D / D-\" on the vendor-defined usage page 0xff00 and opens it with the same Sinowealth mouse config read/write path. Only protocol facts (IDs, report sizes) were taken."
+    },
+    {
+      "title": "Linux hid-glorious driver",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-glorious.c",
+      "license": "GPL-2.0-or-later",
+      "note": "The Glorious Model D uses the SinoWealth vendor id; its HID interfaces are the same mouse + keyboard collections. Facts only."
+    },
+    {
+      "title": "Periphy device report (Glorious Model O, 258a:0036)",
+      "url": "local:device-report/sinowealth-wired-gaming-mouse",
+      "license": "n/a",
+      "note": "The 131-byte config size, report ids and DPI/lighting offsets were confirmed on the same SinoWealth board family (Model O). The Model D config size has not been captured yet, so its entry in SINOWEALTH_MODELS reuses 131 and is marked unconfirmed."
+    },
+    {
+      "title": "Glorious Model O Software 1.0.9 (static disassembly)",
+      "url": "local:vendor-artifacts/glorious-oemdrv",
+      "license": "proprietary (facts only; no code or data copied)",
+      "note": "Report ids/lengths (config 0x04/520 bytes, command 0x05/6 bytes), the 0x1a debounce GET (reply byte 2 = raw 2..8) and SET, and the effect ids confirmed in Cfg.ini/text.xml (0x03 seven-colour breathing, 0x07 rave; 0x08 is not offered for this model). Also confirms the vendor view starts at report byte 8, so its +3/+4 are report bytes 11/12. Facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi"
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "mouse.debounce",
+      "params": {
+        "max": 16
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          "off",
+          "spectrum",
+          "static",
+          "breathing7",
+          "breathingRgb",
+          "tail",
+          "breathing",
+          "rave",
+          "wave"
+        ],
+        "default": "static",
+        "colors": 1,
+        "brightness": true,
+        "speed": true
+      }
+    }
+  ],
+  "model": {
+    "style": "honeycomb",
+    "underglow": true
+  },
+  "notes": "Wired Glorious Model D and Model D- (both enumerate as 258a:0033). DPI, polling rate, lighting and debounce use the SinoWealth config/command reports: read, change only the declared bytes, write back and read back. The 131-byte config size is inferred from the verified Model O board until a Model D capture confirms it, so a wrong size shows up as a failed write. Debounce is read with command 0x1a and checked after each write; the effect ids are the vendor-confirmed set (7-colour breathing and rave included, random not offered). All writes need Experimental mode."
+}

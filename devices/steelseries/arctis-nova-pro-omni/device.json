@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-pro-omni",
+  "name": "Arctis Nova Pro Omni",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2290",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_nova_pro_omni (0x2290 GameHub): usage page 0xffc0, usage 1, interface 3, report ID 0x01, 64-byte reports; battery 01 B0, sidetone 01 38 <enable> <level>. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 10,
+        "default": 0
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: the protocol was captured by HeadsetControl on firmware 0x0132 (Sep 2026) but has not been re-confirmed here. The GameHub uses report ID 0x01 (not 0x00/0x06) and 64-byte reports; sidetone 0-10 and the battery status are supported. Other GameHub features are not documented."
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "sensei-raw",
+  "name": "Sensei [RAW]",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1369",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1362",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x136d",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x136f",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1380",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1390",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (sensei_raw.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/sensei_raw.py",
+      "license": "WTFPL",
+      "note": "Sensei [RAW] sensitivity presets 0x03 0x01/0x02 (90-5670, 90 DPI steps), polling 0x04 0x00, LED brightness 0x05 0x01, light effect 0x07 0x01, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1369 and the Diablo III/Guild Wars 2/Black Ops II/World of Tanks/Heroes of the Storm editions; DPI 90-5670 step 90, polling 125-1000 Hz, one LED."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 90,
+        "max": 5670,
+        "step": 90,
+        "stages": [
+          {
+            "dpi": 450,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 900,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3600,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "static",
+            "label": "Steady"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Sensei [RAW] profile and has not been checked on hardware. The single LED colour is not exposed; effect and brightness are."
+}

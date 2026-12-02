@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "a50-gen4",
+  "name": "ASTRO A50 Gen 4",
+  "vendor": "ASTRO",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x9886", "productId": "0x002c", "role": "device", "interface": 6, "usagePage": "0xff32" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/logitech_astro_a50_gen4.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/logitech_astro_a50_gen4.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 9886:002c, usage page 0xff32 usage 0x74 interface 6, 64-byte report 0x02. Frame [02 CMD LEN payload]. Battery 0x7c (bit 7 charging, bits 0-6 percent), chatmix 0x72, sliders 0x62 (mic 0x04, sidetone 0x05), noise gate 0x64, EQ preset 0x67, EQ gains 0x63, band 0x6f. Reused under GPL-3.0."
+    },
+    {
+      "title": "eh-fifty",
+      "url": "https://github.com/tdryer/eh-fifty",
+      "license": "MIT",
+      "note": "Original MIT-licensed documentation of the ASTRO A50 Gen 4 command codes; HeadsetControl re-verified them on hardware."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "headset.micGain", "params": { "min": 0, "max": 128, "default": 64 } },
+    { "id": "status.battery" }
+  ],
+  "notes": "Only the battery reply is polled: several replies carry no command identifier, so the base's chatmix and slider reply frames cannot be told apart reliably without request/reply serialisation the data-only engine lacks. Settings are fire-and-forget writes; the base does not save them to flash, so they return to the saved values after a power cycle. The mode switch must be on PC; console mode re-enumerates as 9886:002b with no HID control interface."
+}

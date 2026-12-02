@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-v3-x",
+  "name": "Kraken V3 X",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0537",
+      "role": "device",
+      "interface": 3,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/razer_mice_standalone.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/razer_mice_standalone.hpp",
+      "license": "GPL-3.0",
+      "note": "RazerMiceStandalone family (36-byte report, usage page 0xFF00, no transaction id): the Chroma effect ids and full-range effect flag used by this pack. Facts re-expressed in our own format; no code copied. Read from the local catalog D:\\vendor-analysis\\catalog\\razer.json."
+    },
+    {
+      "title": "OpenRazer",
+      "url": "https://github.com/openrazer/openrazer",
+      "license": "GPL-2.0",
+      "note": "Cross-check of the Chroma effect ids (0x00-0x05) used by the family. No per-model setting is claimed from OpenRazer for this pack."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://github.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0",
+      "note": "Facts only (via the catalog): USB id 0x0537, interface 3, usage page 0x0C for lighting."
+    }
+  ],
+  "tested": [],
+  "notes": "Razer protocol pack: inactive unless Experimental mode and \"Allow Razer device writes\" are both on. Lighting effect only; audio is controlled through the Windows audio endpoint. Only the usage page 0xFF00 collection is opened."
+}

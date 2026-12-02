@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_5",
+  "name": "SteelSeries Arctis Nova 5",
+  "model": "arctis_nova_5",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8754,
+    8787
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_5.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [57, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 10]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setSidetone (GPL-3.0): command 00 39 <0..10>."
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [55, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 15]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setMicVolume (GPL-3.0): command 00 37 <0..15>."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [163, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setInactiveTime (GPL-3.0): command 00 A3 <minutes>."
+    },
+    {
+      "key": "volumeLimiter",
+      "write": [
+        {
+          "bytes": [39, "{value}"],
+          "transform": {"type": "bool", "true": 1, "false": 0}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setVolumeLimiter (GPL-3.0): command 00 27 <0|1>."
+    },
+    {
+      "key": "micLedBrightness",
+      "label": "Mute LED brightness",
+      "group": "Microphone",
+      "order": 70,
+      "kind": "slider",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 3,
+      "write": [
+        {
+          "bytes": [174, "{value}"],
+          "transform": {"type": "map", "map": {"0": 0, "1": 1, "2": 4, "3": 10}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setMicMuteLedBrightness (GPL-3.0): command 00 AE <level>, 0 off, 1 low, 2 -> 0x04 medium, 3 -> 0x0A high."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [51, "{eq}"]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {"field": "frequency", "format": "u16le", "transform": {"type": "identity", "clamp": [20, 20000]}},
+          {"field": "type", "format": "u8"},
+          {"field": "gain", "format": "u8", "transform": {"type": "scale", "multiply": 2, "add": 20, "round": "round", "clamp": [-10, 10]}},
+          {"field": "q", "format": "u16le", "transform": {"type": "scale", "multiply": 1000, "round": "round", "clamp": [0.2, 10]}}
+        ],
+        "filterTypeCodes": {
+          "peaking": 1,
+          "lowPass": 2,
+          "highPass": 3,
+          "lowShelf": 4,
+          "highShelf": 5,
+          "notch": 1
+        },
+        "bandCount": 10,
+        "disabledBand": {
+          "frequency": 20001,
+          "gain": 0
+        }
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp setParametricEqualizer (GPL-3.0): command 00 33 then ten 6-byte bands (frequency u16le, filter type, gain 0x14 = 0 dB +2 per dB, Q u16le *1000); a disabled band uses frequency 20001 and gain 20. The table has no notch; HeadsetControl falls back to peaking, hence notch -> 1."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_5.hpp getChatmix (GPL-3.0): game data[5], chat data[6], both 0..100. Read-only."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 1, "map": {"2": false, "*": true}},
+        {"target": "connection", "offset": 1, "map": {"2": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 1},
+        {"target": "battery", "offset": 3},
+        {"target": "charging", "offset": 4, "map": {"1": true, "*": false}},
+        {"target": "extra:chatGame", "offset": 5},
+        {"target": "extra:chatChat", "offset": 6}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]},
+    {"bytes": [53, 1]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl writes 64-byte reports with report ID 0; the transport pads a 63-byte payload.",
+    "Status reply: data[0] = 0xB0, data[1] = 2 when the headset is off, data[3] = battery % (direct), data[4] = 1 charging, data[5]/data[6] = game/chat 0..100.",
+    "The EQ payload is 62 bytes (00 33 + 10 x 6) and fits the 63-byte report.",
+    "The two save commands (00 09 and 00 35 01) follow every setter in HeadsetControl; they are marked inferred and only sent in Experimental mode."
+  ]
+}

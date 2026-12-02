@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_pro_wireless",
+  "name": "SteelSeries Arctis Pro Wireless",
+  "model": "arctis_pro_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4752
+  ],
+  "source": "HeadsetControl steelseries_arctis_pro_wireless.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 30,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [
+            170,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              9
+            ]
+          },
+          "reportId": 57,
+          "reportLength": 30
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_pro_wireless.hpp setSidetone (GPL-3.0): 0x39 0xAA <0-9> in a 31-byte report, followed by save 0x90 0xAA."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [
+            170,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "0": 0,
+              "10": 1,
+              "20": 2,
+              "30": 3,
+              "40": 4,
+              "50": 5,
+              "60": 6,
+              "70": 7,
+              "80": 8,
+              "90": 9
+            }
+          },
+          "reportId": 60,
+          "reportLength": 30
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_pro_wireless.hpp setInactiveTime (GPL-3.0): 0x3C 0xAA <minutes/10>; values are sent in 10-minute steps."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getBattery",
+      "request": [
+        170
+      ],
+      "reportId": 64,
+      "reportLength": 30,
+      "expect": [
+        "battery"
+      ],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "inferred": true,
+      "match": [],
+      "fields": [
+        {
+          "target": "battery",
+          "offset": 0,
+          "transform": {
+            "type": "linear",
+            "inMin": 0,
+            "inMax": 100,
+            "outMin": 0,
+            "outMax": 4
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        170
+      ],
+      "reportId": 144,
+      "reportLength": 30
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl writes 31-byte reports: report ID 0x39 for sidetone, 0x3C for inactive time, 0x40 for the battery request and 0x90 0xAA to save. Each write/query overrides the report ID.",
+    "The battery reply is one byte, 0..4, which HeadsetControl maps to 0..100%.",
+    "HeadsetControl first sends 0x41 0xAA and treats a reply of 0x02 as offline. The JSON query model cannot branch on that reply, so only the battery request is polled; a disconnected headset may report a low battery until it answers.",
+    "All writes and the battery parser are inferred; experimental mode is required."
+  ]
+}

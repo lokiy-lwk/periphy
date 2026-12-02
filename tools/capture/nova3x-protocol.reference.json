@@ -1,0 +1,497 @@
+{
+  "schema": "nova3x-protocol/1",
+  "device": {
+    "name": "SteelSeries Arctis Nova 3X Wireless",
+    "vendorId": 4152,
+    "vendorIdHex": "0x1038",
+    "endpoints": [
+      {
+        "role": "dongle_tx",
+        "gg_name": "arctis_nova_3x_wireless_tx",
+        "productId": 8813,
+        "productIdHex": "0x226d",
+        "ggProductId": 272114285,
+        "bootloaderProductIdHex": "0x226e",
+        "ggDeviceId": 355,
+        "confidence": "observed"
+      },
+      {
+        "role": "headset_rx",
+        "gg_name": "arctis_nova_3x_wireless_rx",
+        "productId": 8811,
+        "productIdHex": "0x226b",
+        "ggProductId": 272114283,
+        "bootloaderProductIdHex": "0x226c",
+        "ggDeviceId": 356,
+        "hiddenCard": true,
+        "confidence": "observed"
+      }
+    ],
+    "hidInterface": {
+      "openOn": "dongle_tx",
+      "usagePage": 65472,
+      "usagePageHex": "0xffc0",
+      "usage": 1,
+      "interfaceNumber": 3,
+      "interfaceNumberConfidence": "external",
+      "reportId": 0,
+      "inputReportLength": 64,
+      "outputReportLength": 64,
+      "featureReportLength": 1024,
+      "inEndpoint": "0x81",
+      "confidence": "observed",
+      "evidence": "apps/engine/firmware/272114285/firmware_arctis_nova_3x_wireless_tx_1.0.2.bin @0xf414c (HID report descriptor), @0xf41bc (HID class/endpoint descriptors)"
+    },
+    "otherHidInterfaces": [
+      {
+        "usagePageHex": "0x000c",
+        "purpose": "Consumer Control (volume up/down, play/pause etc.), 4-byte IN on EP 0x82",
+        "confidence": "observed"
+      },
+      {
+        "usagePageHex": "0xff00",
+        "purpose": "second vendor channel, 64/64 bytes on EP 0x84, purpose unknown (possibly the Realtek firmware-update/CFU channel)",
+        "confidence": "observed-descriptor/inferred-purpose"
+      }
+    ],
+    "transport": {
+      "write": "hid_write of 64 bytes: [0x00 reportId, cmd, args..., zero padding]",
+      "read": "hid_read_timeout on the same interface (reply buffer up to 128 bytes)",
+      "notes": "Every set command is followed by the SAVE command (0x09) to persist to the headset."
+    }
+  },
+  "sources": {
+    "observed": "GG 124.0.0 shipped artifacts (DB migrations, renderer bundle, firmware descriptors)",
+    "external": "HeadsetControl lib/devices/steelseries_arctis_nova_3p_wireless.hpp (lists PIDs 0x2269 and 0x226d) and lib/devices/protocols/steelseries_protocol.hpp. Byte opcodes come from here: GG's own per-device protocol (deviceSpecifications/arctis_nova_3x_wireless_tx.edevice) is OpenPGP-encrypted and was not decrypted."
+  },
+  "commands": [
+    {
+      "name": "getStatus",
+      "kind": "query",
+      "reportId": 0,
+      "bytes": [
+        0,
+        176
+      ],
+      "bytesHex": "00 b0",
+      "params": [],
+      "response": {
+        "minLength": 5,
+        "fields": [
+          {
+            "name": "echo",
+            "offset": 0,
+            "type": "u8",
+            "expect": 176
+          },
+          {
+            "name": "connection",
+            "offset": 1,
+            "type": "u8",
+            "map": {
+              "2": "HEADSET_OFFLINE"
+            },
+            "notes": "other values mean the headset is online; their exact values are unknown"
+          },
+          {
+            "name": "batteryPercent",
+            "offset": 3,
+            "type": "u8",
+            "range": [
+              0,
+              100
+            ],
+            "encoding": "raw percent"
+          },
+          {
+            "name": "charging",
+            "offset": 4,
+            "type": "u8",
+            "map": {
+              "1": "CHARGING"
+            }
+          }
+        ]
+      },
+      "ggEquivalent": "engine functions read_headset_status / poll_connection_and_battery_status; events batteryEvent.batteryPercent, chargingEvent.chargingStatus, connectionEvent.connectionStatus",
+      "confidence": "external-unverified",
+      "evidence": [
+        "HeadsetControl steelseries_protocol.hpp readDeviceStatus",
+        "evidence/nova3x_ui_helpers.js module 97048, 45143"
+      ],
+      "verified": false
+    },
+    {
+      "name": "setSidetone",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        57,
+        "{level}"
+      ],
+      "bytesHex": "00 39 LL",
+      "params": [
+        {
+          "name": "level",
+          "type": "u8",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "sidetone.level",
+      "confidence": "external-unverified-bytes/observed-range",
+      "evidence": [
+        "db/migrations gg-85.0.0 20250422104143_squash.sql:213 default level 3",
+        "nova3x_ui_modules.js module 44361 maxSidetoneLevel 10",
+        "HeadsetControl 0x39"
+      ],
+      "verified": false
+    },
+    {
+      "name": "setMicVolume",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        55,
+        "{level}"
+      ],
+      "bytesHex": "00 37 LL",
+      "params": [
+        {
+          "name": "level",
+          "type": "u8",
+          "min": 0,
+          "max": 15,
+          "default": 15
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "mic_volume.level",
+      "confidence": "external-unverified-bytes/observed-range",
+      "evidence": [
+        "gg-85.0.0 squash default 15",
+        "module 44361 maxMicrophoneVolume 15",
+        "HeadsetControl 0x37"
+      ],
+      "verified": false
+    },
+    {
+      "name": "setInactivityTimer",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        163,
+        "{minutes}"
+      ],
+      "bytesHex": "00 a3 MM",
+      "params": [
+        {
+          "name": "minutes",
+          "type": "u8",
+          "enum": [
+            0,
+            1,
+            5,
+            10,
+            15,
+            30,
+            45,
+            60,
+            75,
+            90
+          ],
+          "default": 30,
+          "notes": "0 = never"
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "inactivity_timer.minutes",
+      "confidence": "external-unverified-bytes/observed-values",
+      "evidence": [
+        "module 44361 inactivityTimerValues",
+        "gg-85.0.0 squash default 30",
+        "HeadsetControl 0xa3"
+      ],
+      "verified": false
+    },
+    {
+      "name": "setParametricEq",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        51,
+        "{bands[10] x 6 bytes}"
+      ],
+      "bytesHex": "00 33 [FF FF TT GG QQ QQ] x10",
+      "params": [
+        {
+          "name": "bands",
+          "type": "array",
+          "length": 10,
+          "item": [
+            {
+              "name": "frequency",
+              "type": "u16le",
+              "min": 20,
+              "max": 20000,
+              "disabledValue": 20001,
+              "step": 1
+            },
+            {
+              "name": "filterType",
+              "type": "u8",
+              "enum": {
+                "1": "peaking",
+                "2": "lowPass",
+                "3": "highPass",
+                "4": "lowShelf",
+                "5": "highShelf",
+                "6": "notch"
+              }
+            },
+            {
+              "name": "gain",
+              "type": "i8",
+              "encoding": "round(dB*10), two's complement",
+              "minDb": -12,
+              "maxDb": 12,
+              "stepDb": 0.1
+            },
+            {
+              "name": "qFactor",
+              "type": "u16le",
+              "encoding": "round(q*1000)",
+              "min": 0.2,
+              "max": 10.0,
+              "default": 1.414
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "frequencies": [
+          32,
+          64,
+          125,
+          250,
+          500,
+          1000,
+          2000,
+          4000,
+          8000,
+          16000
+        ],
+        "filterType": 1,
+        "gain": 0,
+        "qFactor": 1.414
+      },
+      "followWith": "save",
+      "ggSetting": "parametric_eq.eq_data.eq_band_1..10 (2.4 GHz) / parametric_eq_bt (Bluetooth)",
+      "notes": "The packet is 2 + 60 = 62 bytes, padded to 64. A disabled band is sent as frequency 20001 with gain 0. It is unknown how GG addresses the separate Bluetooth EQ slot (parametric_eq_bt).",
+      "confidence": "external-unverified-bytes/observed-ranges",
+      "evidence": [
+        "gg-85.0.0 squash parametric_eq defaults",
+        "module 44361 dbMin -12/dbMax 12, qMin 0.2, granularity, disabled band 20001",
+        "module 69373 filter types 1..6",
+        "HeadsetControl 0x33"
+      ],
+      "verified": false
+    },
+    {
+      "name": "save",
+      "kind": "commit",
+      "reportId": 0,
+      "bytes": [
+        0,
+        9
+      ],
+      "bytesHex": "00 09",
+      "params": [],
+      "notes": "Persist settings onboard. HeadsetControl sends it after each set.",
+      "confidence": "external-unverified",
+      "evidence": [
+        "HeadsetControl saveStateNova3P"
+      ],
+      "verified": false
+    },
+    {
+      "name": "setVolumeLimiter",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": null,
+      "params": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "default": 1
+        }
+      ],
+      "ggSetting": "volume_limiter.enabled",
+      "confidence": "observed-setting/bytes-unknown",
+      "evidence": [
+        "gg-85.0.0 squash",
+        "module 44361 volumeLimiterProps"
+      ],
+      "bytesStatus": "unknown"
+    },
+    {
+      "name": "setAudioMode",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": null,
+      "params": [
+        {
+          "name": "mode",
+          "type": "u8",
+          "enum": {
+            "0": "DONGLE (2.4 GHz)",
+            "1": "BLUETOOTH"
+          }
+        }
+      ],
+      "ggCommand": "sendCommandToDevice {audio_mode:{mode}}",
+      "notes": "Selects which EQ slot (dongle or BT) is active or edited",
+      "confidence": "observed-api/bytes-unknown",
+      "evidence": [
+        "module 91284 fn l",
+        "module 44361"
+      ],
+      "bytesStatus": "unknown"
+    },
+    {
+      "name": "readAudioMode",
+      "kind": "query",
+      "reportId": 0,
+      "bytes": null,
+      "ggFunction": "device/{id}/function/read_audio_mode",
+      "event": "audioModeEvent.mode",
+      "confidence": "observed-api/bytes-unknown",
+      "evidence": [
+        "module 91284",
+        "module 97048"
+      ],
+      "bytesStatus": "unknown"
+    },
+    {
+      "name": "readMicStatus",
+      "kind": "query",
+      "reportId": 0,
+      "bytes": null,
+      "ggFunction": "device/{id}/function/read_mic_status",
+      "event": "micStatusEvent {micEnabled:bool, micJackConnected:bool}",
+      "notes": "Mute state, plus whether the detachable mic is attached. No separate mic-LED command exists in GG for this device.",
+      "confidence": "observed-api/bytes-unknown",
+      "evidence": [
+        "module 91284",
+        "module 58945"
+      ],
+      "bytesStatus": "unknown"
+    },
+    {
+      "name": "restoreFactorySettings",
+      "kind": "action",
+      "reportId": 0,
+      "bytes": null,
+      "ggFunction": "device/{id}/function/restore_factory_settings",
+      "confidence": "observed-api/bytes-unknown",
+      "evidence": [
+        "module 91284"
+      ],
+      "bytesStatus": "unknown"
+    },
+    {
+      "name": "setRangeExtend",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": null,
+      "params": [
+        {
+          "name": "sample_rate",
+          "type": "u8",
+          "default": 1
+        }
+      ],
+      "ggSetting": "global_device_settings.range_extend (no_live_deploy=1, so applied only on Save with a confirm dialog)",
+      "confidence": "observed-setting/bytes-unknown",
+      "evidence": [
+        "gg-85.0.0 squash global_device_settings",
+        "module 57571"
+      ],
+      "bytesStatus": "unknown"
+    }
+  ],
+  "events": [
+    {
+      "name": "batteryEvent",
+      "fields": [
+        "batteryPercent"
+      ],
+      "confidence": "observed-api"
+    },
+    {
+      "name": "chargingEvent",
+      "fields": [
+        "chargingStatus"
+      ],
+      "values": [
+        "PLUGGED_IN_CHARGING",
+        "PLUGGED_IN_NOT_CHARGING",
+        "DISCHARGING"
+      ],
+      "confidence": "observed-api"
+    },
+    {
+      "name": "connectionEvent",
+      "fields": [
+        "connectionStatus"
+      ],
+      "values": [
+        "PAIRED_CONNECTED",
+        "PAIRED_NOT_CONNECTED"
+      ],
+      "confidence": "observed-api"
+    },
+    {
+      "name": "micStatusEvent",
+      "fields": [
+        "micEnabled",
+        "micJackConnected"
+      ],
+      "confidence": "observed-api"
+    },
+    {
+      "name": "audioModeEvent",
+      "fields": [
+        "mode"
+      ],
+      "confidence": "observed-api"
+    }
+  ],
+  "rawUnsolicitedReports": "unknown. Inferred: they arrive as 64-byte IN reports on EP 0x81 (the same interface), so poll with 0xb0 if needed.",
+  "byteLayoutStatus": {
+    "ggPlaintext": "UNKNOWN - per-device layouts only in encrypted .edevice; SteelSeriesEngine.exe, SSEdevice.dll (firmware-flash only), HIDDLL.dll (generic HT_Get/SetFeature) and DeviceIO.dll contain no Nova 3X tables",
+    "opcodesSource": "External/Unverified (HeadsetControl). Verify with USB capture before relying on them.",
+    "observedFromInstaller": "HID interface layout and report sizes (plaintext descriptors in shipped dongle firmware), setting names, ranges, defaults, engine function names, events"
+  },
+  "ggWritePath": {
+    "settingsSave": "{device, settings:{<key>:{...}}, saveToFlash:bool}",
+    "command": "sendCommandToDevice {deviceId, command:{<key>:{...}}}",
+    "keys": [
+      "sidetone",
+      "mic_volume",
+      "volume_limiter",
+      "parametric_eq",
+      "parametric_eq_bt",
+      "inactivity_timer",
+      "audio_mode"
+    ],
+    "confidence": "observed",
+    "evidence": "FINDINGS.md 3.3; render bundle; evidence/nova3x_ui_helpers.js m91284"
+  }
+}

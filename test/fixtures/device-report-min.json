@@ -1,0 +1,43 @@
+{
+  "schema": "tonedeck.device-report/1",
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "periphy": { "version": "0.0.0-test", "electron": "test" },
+  "os": { "platform": "test", "release": "test", "arch": "x64" },
+  "device": {
+    "vendorId": "0x1234",
+    "productId": "0x5678",
+    "manufacturer": "Acme",
+    "product": "Test Pad",
+    "suggestedCategory": "mouse"
+  },
+  "alreadySupported": null,
+  "hidInterfaces": [],
+  "advice": {
+    "collections": [],
+    "candidates": [
+      {
+        "interface": 2,
+        "usagePage": "0xff00",
+        "usage": "0x0001",
+        "kind": "vendor",
+        "outputLength": 64,
+        "featureLength": 0,
+        "inputLength": 64,
+        "reportIds": [5]
+      }
+    ],
+    "transport": {
+      "usagePage": "0xff00",
+      "usage": "0x0001",
+      "interface": 2,
+      "method": "output",
+      "reportLength": 63,
+      "reportId": 5
+    },
+    "family": { "family": "Test family", "how": "Test protocol hint." },
+    "warnings": []
+  },
+  "osInterfaces": [],
+  "serialPorts": [],
+  "notes": []
+}

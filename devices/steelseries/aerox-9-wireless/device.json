@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "aerox-9-wireless",
+  "name": "Aerox 9 Wireless",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x185a",
+      "role": "device",
+      "interface": 3,
+      "usagePage": "0xff00"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1876",
+      "role": "device",
+      "interface": 3,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Aerox 9 Wireless profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/aerox9_wireless_wired.py",
+      "license": "WTFPL",
+      "note": "USB ids 0x185A and 0x1876 (wired mode), endpoint 3; sensitivity 0x2D with the TrueMove Air table, polling rate 0x2B, three-zone colour 0x21, battery request 0x92, save 0x11 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "rivalcfg TrueMove Air CPI table",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/dpi/truemove_air.py",
+      "license": "WTFPL",
+      "note": "100-18000 DPI in 100 DPI steps mapped to the raw byte choices."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "top",
+            "label": "Top strip"
+          },
+          {
+            "id": "middle",
+            "label": "Middle strip"
+          },
+          {
+            "id": "bottom",
+            "label": "Bottom strip"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI uses the standard mouse.dpi stage editor (active stage sent to preset 1), polling and the battery query are sent; per-zone colours, sleep/dim timers and the start-up lighting mode are stored only. Only the wired-mode ids 0x185A and 0x1876 are bound; the wireless-mode variants use different report bytes."
+}

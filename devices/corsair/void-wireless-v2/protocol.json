@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "corsair_void_wireless_v2",
+  "name": "Corsair Void Wireless V2 family",
+  "model": "corsair_void_wireless_v2",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 6940,
+  "productIds": [10760, 10754, 2711],
+  "source": "HeadsetControl lib/devices/corsair_void_v2w.hpp (GPL-3.0), class CorsairVoidV2W",
+  "transport": {
+    "interface": 4,
+    "usagePage": 65346,
+    "usage": 1,
+    "reportId": 2,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        { "bytes": [8, 2, 19] },
+        { "bytes": [8, 1, 3, 0, 2] },
+        { "bytes": [8, 2, 18] },
+        { "bytes": [9, 1, 3, 0, 2] },
+        { "bytes": [9, 2, 18] },
+        { "bytes": [9, 1, 209, 0, "{value}"], "transform": { "type": "bool", "true": 0, "false": 1 } },
+        { "bytes": [9, 1, 70, 0, "{value}"], "transform": { "type": "bool", "true": 0, "false": 1 } },
+        { "bytes": [9, 1, 71, 0, "{value:u16le}"], "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 1000, "round": "round", "clamp": [0, 128] } }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl corsair_void_v2w.hpp setSidetone(): initializeDevice() handshake (receiver firmware GET 0x13, receiver mode 0x03 = 2, receiver heartbeat 0x12, headset mode 0x03 = 2, headset heartbeat 0x12), then ANC (0xd1) = level == 0 ? 1 : 0 and sidetone (0x46) = level == 0 ? 1 : 0, then sidetone volume (0x47) = round_to_multiples(map(0..128 -> 0..1000), 10). The report is framed on report ID 0x02, so the payload starts at the endpoint byte."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        { "bytes": [8, 2, 19] },
+        { "bytes": [8, 1, 3, 0, 2] },
+        { "bytes": [8, 2, 18] },
+        { "bytes": [9, 1, 3, 0, 2] },
+        { "bytes": [9, 2, 18] },
+        { "bytes": [9, 1, 13, 0, "{value}"], "transform": { "type": "bool", "true": 1, "false": 0 } },
+        { "bytes": [9, 1, 14, 0, 192, 39, 9, 0], "when": [10] },
+        { "bytes": [9, 1, 14, 0, 128, 79, 18, 0], "when": [20] },
+        { "bytes": [9, 1, 14, 0, 64, 119, 27, 0], "when": [30] },
+        { "bytes": [9, 1, 14, 0, 128, 238, 54, 0], "when": [60] },
+        { "bytes": [9, 1, 14, 0, 192, 101, 82, 0], "when": [90] }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): initializeDevice(), sleep endpoint 0x0d = minutes == 0 ? 0 : 1, then a 0x0e write with the timeout in milliseconds as u32le (10 min = 600000, 20 = 1200000, 30 = 1800000, 60 = 3600000, 90 = 5400000; bytes little-endian). One gated write per offered minute value; the engine has no u32 formatter and a u16 formatter would truncate."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): wakeDevice() handshake, battery request [endpoint 0x09, GET 0x02, 0x0f]; reply bytes [4] low and [5] high of a 1-1000 value (tenths of a percent), re-requested up to 3 times when 0 or above 1000. HaloBattery's hardware-confirmed answer is 01 01 02 00 <u16le>. Mic mute: request [0x09, 0x02, 0xa6], muted when byte [4] == 1."
+    }
+  ],
+  "queries": [
+    { "id": "getBattery", "request": [9, 2, 15], "expect": ["battery"], "poll": true, "inferred": true, "lenient": true },
+    { "id": "getMicMute", "request": [9, 2, 166], "expect": ["micMute"], "poll": true, "inferred": true, "lenient": true }
+  ],
+  "parsers": [
+    {
+      "id": "micMute",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 2 },
+        { "offset": 3, "value": 0 },
+        { "offset": 4, "mask": 254, "value": 0 }
+      ],
+      "fields": [
+        { "target": "extra:micMuted", "offset": 4, "mask": 1, "map": { "1": true, "*": false } }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 2 },
+        { "offset": 3, "value": 0 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 4, "format": "u16le", "transform": { "type": "scale", "multiply": 10 } },
+        { "target": "connected", "offset": 4, "format": "u16le", "map": { "0": false, "*": true } }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Framing: 64 bytes on the wire, report ID 0x02 plus a 63-byte payload [endpoint, command, property, 0x00, value...]. Endpoint 0x08 is the receiver, 0x09 the paired headset; command 0x02 = GET, 0x01 = SET. The transport report ID stays 0x02 for every write and query; no per-command reportId override is needed.",
+    "HeadsetControl writes this message as a 65-byte array with a 0x00 report ID in front. HaloBattery reports that Windows refuses that shape for this family (STATUS_INVALID_PARAMETER, HeadsetControl issue #521) and that the accepted 64-byte frame starts with 0x02. This pack therefore uses report ID 0x02 and 63 payload bytes, not 0x00 and 64.",
+    "The reply is report ID 0x01 with [source, command echo, status, value...]; HaloBattery's hardware-confirmed battery answer is 01 01 02 00 <u16le>. The engine only strips report ID 0x02, so parsers start at the reply's 0x01 byte.",
+    "Battery and mic-mute replies differ only in the value (0-1000 tenths vs 0/1), so the mic parser is listed first and only matches a low word of 0/1 (mask 0xfe). A battery level of 0.0-0.1 % is therefore read as a mic reply; HeadsetControl has the same ambiguity and relies on request/reply order.",
+    "Handshake for writes (initializeDevice): firmware GET on the receiver, then receiver and headset SET software mode (0x03 = 0x02) and heartbeat (0x12). The engine cannot perform HeadsetControl's read/flush between these frames; it waits transport.writeGapMs between them and the headset heartbeat reply is ignored. Unverified.",
+    "Battery uses the lighter wakeDevice handshake in HeadsetControl (no software mode), but the engine cannot run a multi-step query, so the query is the bare battery request. HeadsetControl re-requests up to 3 times when the value is 0 or above 1000; the engine does not retry, so an implausible value shows as 0 % battery and connected = false.",
+    "Battery and mic are polled and decoded leniently in case the reply header differs.",
+    "transport.usagePage 0xff42 usage 1 comes from HaloBattery's Windows captures (#28, PR #176) of the receiver collection; HeadsetControl only records interface 4. The sibling 0xff42:0002 notice channel is never written."
+  ]
+}

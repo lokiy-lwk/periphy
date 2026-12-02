@@ -1,0 +1,128 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g915",
+  "name": "G915",
+  "vendor": "Logitech",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc33e",
+      "role": "device",
+      "interface": 2
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {}
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids and the vendor HID interface (usage page 0xFF00) used to select the control collection. Facts only."
+    },
+    {
+      "title": "Solaar: settings_templates.py PerKeyLighting and rgb_power.py (0x8081)",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/settings_templates.py",
+      "license": "GPL-2.0-or-later",
+      "note": "Per-key zone bitmap (fn 0), packed (fn 1), range (fn 5), single-value (fn 6) and FrameEnd (fn 7) parameter layouts. Facts reused; no per-key read-back exists."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "keyboard.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          500,
+          1000
+        ],
+        "default": 1000
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum (cycle)"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#ffffff",
+        "brightness": true,
+        "speed": true
+      }
+    },
+    {
+      "id": "lighting.perKey",
+      "params": {
+        "board": "full",
+        "defaultColor": "#5e5ce6",
+        "overrides": {
+          "lighting.keys": {
+            "description": "Sent as HID++ 0x8081 key-zone colours when the keyboard reports the feature; hidden otherwise."
+          }
+        }
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0. Lighting goes through feature 0x8071 RGB_EFFECTS (newer keyboards) or 0x8070 COLOR_LED_EFFECTS (zoned boards); the driver picks whichever the board reports and only offers the effects it can encode. Brightness is 0x8040. Per-key colours use 0x8081 (bitmap, packed/range writes, FrameEnd) and are hidden unless the keyboard reports key zones. Not tested on hardware. Cabled id 0xc33e (usage page 0xFF00, interface 2)."
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-v3",
+  "name": "Kraken V3",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0549",
+      "role": "device",
+      "interface": 3,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Razer control interface family (usage page 0xFF00, 36-byte report, report ID 0) and the command facts used here: 0x05 sidetone (0-97), 0x03/0x04 sidetone level reply, 0x1f 0x01 mic brightness, 0x07 microphone mute (0xF0/0x00), 0x07/0x09/0x0a battery, 0x28 active profile, 0x0c lights. Facts re-expressed in our own format; no code copied."
+    },
+    {
+      "title": "OpenRazer",
+      "url": "https://github.com/openrazer/openrazer",
+      "license": "GPL-2.0",
+      "note": "Facts only (read from the local catalog D:\\vendor-analysis\\catalog\\razer.json): USB id 0x0549, lighting effects, and that the lighting collection is on usage page 0x0C, which Periphy never writes to."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://github.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0",
+      "note": "Facts only (via the catalog): USB id 0x0549, interface 3, usage page 0x0C for lighting."
+    }
+  ],
+  "tested": [],
+  "notes": "Razer protocol pack: inactive unless Experimental mode and \"Allow Razer device writes\" are both on. Only the 36-byte usage page 0xFF00 collection is opened; pages 0x01 and 0x0C are denied. No firmware/DFU commands."
+}

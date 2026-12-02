@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_alpha_2_wireless",
+  "name": "HyperX Cloud Alpha 2 Wireless",
+  "model": "hyperx_cloud_alpha_2_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1008,
+  "productIds": [2238],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_alpha_2_wireless.hpp (GPL-3.0), class HyperXCloudAlpha2Wireless",
+  "transport": {
+    "interface": 2,
+    "usagePage": 65299,
+    "usage": 65280,
+    "reportId": 80,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 60
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "reportId": 96,
+          "reportLength": 63,
+          "bytes": [1, 0, 0, 0, 0, 1, "{value}", 0, 0, 128, 0, 0, 1],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 20, "round": "ceil", "clamp": [0, 128] }
+        },
+        {
+          "reportId": 96,
+          "reportLength": 63,
+          "bytes": [1, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, 1],
+          "when": [0]
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): reads the 60 02 audio block (reply 61 02, block at reply offset 4), sets block[4] = on and block[5] = max(1, map(0..128 -> 0..20)), then writes the whole 12-byte block back as 60 01 <block>. Per-query/per-write reportId/reportLength now address report 0x60. The engine cannot read-modify-write, so this pack writes the documented block layout with the other fields at the block's neutral values (chat-mix 0x80, EQ preset 1); the `when: [0]` write disables sidetone after the level write."
+    },
+    {
+      "key": "chatMix",
+      "write": [
+        {
+          "reportId": 96,
+          "reportLength": 63,
+          "bytes": [1, 0, 0, 0, 0, 0, 0, 0, 0, "{value}", 0, 0, 1],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 100, "outMin": 123, "outMax": 133, "round": "round", "clamp": [0, 100] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl getChatmix(): audio block byte 8, 0x7b all game .. 0x80 balanced .. 0x85 all chat (5 steps of 2). setSidetone() shows the whole-block write (60 01 <block>), so byte 8 is written as a linear 0..100 -> 0x7b..0x85 remap while sidetone stays off and the EQ preset stays neutral."
+    },
+    {
+      "key": "eqPreset",
+      "label": "EQ preset",
+      "group": "Equalizer",
+      "kind": "select",
+      "options": [
+        { "value": 0, "label": "Preset 1" },
+        { "value": 1, "label": "Preset 2" },
+        { "value": 2, "label": "Preset 3" }
+      ],
+      "default": 0,
+      "order": 10,
+      "description": "One of the three equalizer presets stored on the base station.",
+      "write": [
+        {
+          "reportId": 96,
+          "reportLength": 63,
+          "bytes": [1, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 0, "{value}"],
+          "transform": { "type": "scale", "add": 1, "clamp": [0, 2] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setEqualizerPreset(): block[11] = preset + 1 (the device counts presets from 1), written with the whole 12-byte block as 60 01 <block>. This pack writes block[11] and keeps sidetone off / chat-mix balanced."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): request 50 02, reply 51 02 <level %> <charge state> <temp i16le> <voltage mV u16le>; 51 02 level is a plain percentage and byte 3 is 1 while charging. The 4-byte request/response prefix is the HID report ID (HIDAPI's first byte), so the frame is report ID 0x50 with payload 0x02.."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getConnection",
+      "reportId": 82,
+      "request": [1],
+      "expect": ["connection"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "getBattery",
+      "reportId": 80,
+      "request": [2],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "getAudioSettings",
+      "reportId": 96,
+      "request": [2],
+      "expect": ["audioSettings"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "connection",
+      "match": [
+        { "offset": 0, "value": 83 },
+        { "offset": 1, "value": 1 }
+      ],
+      "fields": [
+        { "target": "connected", "offset": 2, "map": { "0": false, "*": true } },
+        { "target": "connection", "offset": 2, "map": { "0": "offline", "*": "wireless" } },
+        { "target": "extra:connectionRaw", "offset": 2 }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 81 },
+        { "offset": 1, "value": 2 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 2 },
+        { "target": "charging", "offset": 3, "map": { "1": true, "*": false } },
+        { "target": "extra:voltageMv", "offset": 6, "format": "u16le" }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "audioSettings",
+      "match": [
+        { "offset": 0, "value": 97 },
+        { "offset": 1, "value": 2 }
+      ],
+      "fields": [
+        { "target": "extra:sidetoneEnabled", "offset": 8, "mask": 1 },
+        { "target": "setting:sidetone", "offset": 9, "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 20 } },
+        { "target": "extra:sidetoneLevel", "offset": 9 },
+        { "target": "extra:chatMixRaw", "offset": 12 },
+        { "target": "setting:eqPreset", "offset": 15, "transform": { "type": "scale", "add": 1 } },
+        { "target": "extra:eqPresetRaw", "offset": 15 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Report IDs are per command on this base station: 0x50/0x51 battery, 0x52/0x53 connection, 0x60/0x61 audio settings. Each query sets its own reportId (0x52 and 0x60 included), and the audio writes set reportId 0x60 with the 63-byte transport payload length.",
+    "Battery: request is report ID 0x50 plus payload 0x02 (the HeadsetControl array is [0x50, 0x02, 0, ...]). The reply is a 64-byte input report whose own report ID is 0x51; it differs from the transport ID, so the engine keeps it and the parser matches 51 02.",
+    "Connection: request report ID 0x52 + 0x01, reply 0x53 01 <connected>; 0 means the headset is not linked to the base station.",
+    "Audio settings: request report ID 0x60 + 0x02, reply 0x61 02 <2 bytes> <12-byte block>; block[4] sidetone on, block[5] sidetone level 0-20, block[8] chat-mix (0x80 balanced), block[11] EQ preset 1-3. The reads are polled; writes always send the whole block because the base station rejects a partial block.",
+    "Read-modify-write is not expressible in the JSON engine: a write uses the block's neutral bytes for the fields it does not own (sidetone off, chat-mix 0x80, EQ preset 1), so changing one of the three can reset the others. NGENUITY overwrites the block from its own cache while it runs. Everything here is inferred and only sent in Experimental mode.",
+    "usage is 0xff00 within usage page 0xff13, exactly as HeadsetControl's capability detail records it."
+  ]
+}

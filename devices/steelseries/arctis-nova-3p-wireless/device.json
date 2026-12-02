@@ -1,0 +1,111 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-3p-wireless",
+  "name": "Arctis Nova 3P Wireless",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2269",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "HeadsetControl (SteelSeries Arctis Nova 3P Wireless)",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_nova_3p_wireless (0x2269 Nova 3P Wireless, 0x226D Nova 3X Wireless): usage page 0xffc0, usage 1, interface 3, 64-byte reports; status 0xB0, sidetone 0x39, mic volume 0x37, inactive time 0xA3, parametric EQ 0x33, save 0x09. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "max": 10,
+        "default": 3
+      }
+    },
+    {
+      "id": "headset.micGain",
+      "params": {
+        "max": 15,
+        "default": 15
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 1,
+            "label": "1 minute"
+          },
+          {
+            "value": 5,
+            "label": "5 minutes"
+          },
+          {
+            "value": 10,
+            "label": "10 minutes"
+          },
+          {
+            "value": 15,
+            "label": "15 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 45,
+            "label": "45 minutes"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 75,
+            "label": "75 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30,
+        "overrides": {
+          "power.autoOff": {
+            "key": "inactivityTimer"
+          }
+        }
+      }
+    },
+    {
+      "id": "headset.eq"
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: opcodes, reply offsets and EQ limits come from HeadsetControl (GPL-3.0) and have not been checked on hardware. Sidetone (0-10), mic volume (0-15), inactive time, the ten-band parametric EQ and the 0xB0 status query are used; each setter is followed by save 00 09. The second vendor page 0xff00 is never opened. 0x226D is covered by the existing Arctis Nova 3X pack."
+}

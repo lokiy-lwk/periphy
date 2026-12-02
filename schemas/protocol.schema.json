@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://periphy.app/schemas/protocol.schema.json",
+  "title": "Periphy protocol definition (tonedeck.protocol/1)",
+  "description": "Data-only description of how to talk to one HID device. Executed by Periphy's generic JsonHidDriver; no device-specific code is needed. Mirrors src/main/devices/protocol/schema.ts. Report offsets and lengths exclude the report ID byte. Anything not confirmed by evidence must carry inferred:true so it is only sent in Experimental mode.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "model", "vendorId", "productIds", "source", "transport", "settings", "queries", "parsers"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint: relative path to this schema file, for example ../../../schemas/protocol.schema.json." },
+    "schema": { "const": "tonedeck.protocol/1", "description": "Format identifier. Must be exactly tonedeck.protocol/1." },
+    "id": { "type": "string", "minLength": 1, "description": "Unique protocol id across all packs (used to register the driver as json:<id>). Lower-case letters, digits, '-' and '_' recommended." },
+    "name": { "type": "string", "minLength": 1, "description": "Human-readable device name shown in the app." },
+    "model": { "type": "string", "minLength": 1, "description": "Profile/model key. Profiles are stored per model, so never change it after release. snake_case recommended, for example arctis_nova_3x_wireless." },
+    "category": { "$ref": "#/$defs/category", "description": "Device category. Defaults to headset when omitted." },
+    "imageKey": { "$ref": "#/$defs/imageKey", "description": "Which built-in illustration the UI uses. Defaults to the category's default image." },
+    "vendorId": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "USB vendor id as a JSON number (decimal). 0x1038 is written as 4152." },
+    "productIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 0, "maximum": 65535 }, "description": "USB product ids (decimal numbers) this protocol applies to." },
+    "source": { "type": "string", "description": "Where this protocol came from (file name or short provenance label)." },
+    "transport": { "$ref": "#/$defs/transport" },
+    "settings": { "type": "array", "items": { "$ref": "#/$defs/setting" }, "description": "Settings shown in the UI. Every key must be unique." },
+    "queries": { "type": "array", "items": { "$ref": "#/$defs/query" }, "description": "Requests that read device state (battery, connection, ...). May be empty." },
+    "parsers": { "type": "array", "items": { "$ref": "#/$defs/parser" }, "description": "Decoders for incoming reports (query replies and unsolicited input reports). May be empty." },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "One-shot buttons such as factory reset." },
+    "handshake": {
+      "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/handshakeStep" },
+      "description": "Ordered connect-time sequence run once before any query (for example Poly HELLO sessions). Steps are protocol framing, not user settings: they run whenever the device connects, and they are not gated by Experimental mode. A wait step must directly follow a write step; a failed step stops the remaining sequence."
+    },
+    "commit": { "type": "array", "items": { "$ref": "#/$defs/write" }, "description": "Writes sent after each setting change, for example a 'save to flash' command." },
+    "commitInferred": { "type": "boolean", "description": "True when the commit command is not confirmed by evidence (then it is only sent in Experimental mode)." },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "Free-form notes for humans (open questions, caveats)." }
+  },
+  "$defs": {
+    "category": { "enum": ["headset", "mouse", "keyboard", "microphone"], "description": "Device category: headset, mouse, keyboard or microphone." },
+    "imageKey": { "enum": ["headset-over-ear", "mouse", "keyboard-full", "keyboard-tkl", "mic-usb", "generic"], "description": "Key of a built-in original illustration." },
+    "byteToken": {
+      "description": "One byte of a report template: an integer 0..255, a hex string like \"0x06\", a decimal string, or a placeholder: \"{value}\" (setting value after transform; a dpiStages value contributes its active stage DPI, 1 byte), \"{value:u8|s8|u16le|u16be|s16le|s16be}\", \"{rgb}\" (a #rrggbb colour as three bytes), \"{eq}\" (the encoded EQ band list, needs eqEncoding) or \"{param:NAME}\" (a number from the write's params).",
+      "oneOf": [
+        { "type": "integer", "minimum": 0, "maximum": 255 },
+        { "type": "string", "pattern": "^(0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})$" },
+        { "type": "string", "pattern": "^\\{value(:(u8|s8|u16le|u16be|s16le|s16be))?\\}$" },
+        { "type": "string", "pattern": "^\\{rgb\\}$" },
+        { "type": "string", "pattern": "^\\{eq\\}$" },
+        { "type": "string", "pattern": "^\\{param:[A-Za-z0-9_]+\\}$" }
+      ]
+    },
+    "byteList": { "type": "array", "items": { "$ref": "#/$defs/byteToken" }, "description": "Byte template, in order. The payload is padded with padByte up to transport.reportLength." },
+    "rounding": { "enum": ["round", "floor", "ceil"], "description": "Rounding mode applied to the result. Default round." },
+    "clamp": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" }, "description": "[min, max]: the semantic value is clamped to this range before conversion. Always set it for sliders so the device never gets out-of-range data." },
+    "transform": {
+      "description": "Converts the semantic value (what the UI holds) into a raw number. Every transform may carry clamp.",
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["type"], "properties": { "type": { "const": "identity", "description": "Use the value unchanged." }, "clamp": { "$ref": "#/$defs/clamp" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "inMin", "inMax", "outMin", "outMax"], "properties": { "type": { "const": "linear", "description": "Linear remap from [inMin, inMax] to [outMin, outMax]." }, "inMin": { "type": "number", "description": "Lowest semantic value." }, "inMax": { "type": "number", "description": "Highest semantic value." }, "outMin": { "type": "number", "description": "Raw value for inMin." }, "outMax": { "type": "number", "description": "Raw value for inMax." }, "round": { "$ref": "#/$defs/rounding" }, "clamp": { "$ref": "#/$defs/clamp" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type"], "properties": { "type": { "const": "scale", "description": "raw = value * multiply + add." }, "multiply": { "type": "number", "description": "Multiplier. Default 1." }, "add": { "type": "number", "description": "Offset added after multiplying. Default 0." }, "round": { "$ref": "#/$defs/rounding" }, "clamp": { "$ref": "#/$defs/clamp" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "map"], "properties": { "type": { "const": "map", "description": "Look the value up in a table (select options)." }, "map": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Semantic value (as string key) to raw number. A value missing from the table is rejected." }, "clamp": { "$ref": "#/$defs/clamp" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type"], "properties": { "type": { "const": "bool", "description": "Boolean to number (toggle)." }, "true": { "type": "number", "description": "Raw value for true. Default 1." }, "false": { "type": "number", "description": "Raw value for false. Default 0." }, "clamp": { "$ref": "#/$defs/clamp" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "max"], "properties": { "type": { "const": "invert", "description": "raw = max - value." }, "max": { "type": "number", "description": "The value to subtract from." }, "clamp": { "$ref": "#/$defs/clamp" } } }
+      ]
+    },
+    "write": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes"],
+      "description": "One HID report write.",
+      "properties": {
+        "bytes": { "$ref": "#/$defs/byteList" },
+        "transform": { "$ref": "#/$defs/transform", "description": "Transform applied to the setting value before it is placed into {value} tokens." },
+        "params": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Named numbers available to {param:NAME} tokens." },
+        "when": { "type": "array", "items": { "type": ["string", "number", "boolean"] }, "description": "Only send this write when the setting value equals one of these. Lets one setting pick between different commands." },
+        "method": { "enum": ["output", "feature"], "description": "Report type for this write; overrides transport.method." },
+        "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "HID report ID for this write (0-255). Defaults to transport.reportId. Use it when one device takes a different report ID per command." },
+        "reportLength": { "type": "integer", "minimum": 1, "description": "Payload length for this write, excluding the report ID. Defaults to transport.reportLength. Use it when a command's report is shorter or longer than the transport default." }
+      }
+    },
+    "eqFieldEncoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "format"],
+      "description": "How one field of an EQ band is encoded.",
+      "properties": {
+        "field": { "enum": ["gain", "frequency", "q", "type", "enabled"], "description": "Which band field this entry encodes." },
+        "format": { "enum": ["u8", "s8", "u16le", "u16be", "s16le", "s16be"], "description": "Integer layout of the encoded value." },
+        "transform": { "$ref": "#/$defs/transform", "description": "Transform from the band field to the raw number, for example scale gain by 10." }
+      }
+    },
+    "eqEncoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["band"],
+      "description": "How an EQ value expands into the {eq} byte token.",
+      "properties": {
+        "band": { "type": "array", "items": { "$ref": "#/$defs/eqFieldEncoding" }, "description": "Per-band field layout, repeated bandCount times." },
+        "filterTypeCodes": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Filter type name (peaking, lowShelf, highShelf, lowPass, highPass, notch, bandPass) to raw code. Needed when band has a 'type' field." },
+        "disabledBand": {
+          "type": "object", "additionalProperties": false,
+          "description": "Field overrides used for disabled bands (for example frequency 20001, gain 0).",
+          "properties": {
+            "frequency": { "type": "number", "description": "Sentinel frequency in Hz." },
+            "gain": { "type": "number", "description": "Gain in dB." },
+            "q": { "type": "number", "description": "Q factor." },
+            "type": { "enum": ["peaking", "lowShelf", "highShelf", "lowPass", "highPass", "notch", "bandPass"], "description": "Filter type." }
+          }
+        },
+        "bandCount": { "type": "integer", "minimum": 1, "description": "Required band count. Shorter lists are padded with disabled bands." }
+      }
+    },
+    "eqCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bandCount", "minGain", "maxGain", "gainStep", "minFreq", "maxFreq", "minQ", "maxQ", "parametric", "filterTypes", "defaultFrequencies", "defaultQ"],
+      "description": "What the EQ editor offers for this setting.",
+      "properties": {
+        "bandCount": { "type": "integer", "minimum": 1, "description": "Number of bands." },
+        "minGain": { "type": "number", "description": "Lowest gain in dB." },
+        "maxGain": { "type": "number", "description": "Highest gain in dB." },
+        "gainStep": { "type": "number", "exclusiveMinimum": 0, "description": "Gain step in dB." },
+        "minFreq": { "type": "number", "description": "Lowest centre frequency in Hz." },
+        "maxFreq": { "type": "number", "description": "Highest centre frequency in Hz." },
+        "minQ": { "type": "number", "description": "Lowest Q factor." },
+        "maxQ": { "type": "number", "description": "Highest Q factor." },
+        "parametric": { "type": "boolean", "description": "False means only gains are editable (graphic EQ)." },
+        "filterTypes": { "type": "array", "items": { "enum": ["peaking", "lowShelf", "highShelf", "lowPass", "highPass", "notch", "bandPass"] }, "description": "Filter types the device supports." },
+        "defaultFrequencies": { "type": "array", "items": { "type": "number" }, "description": "Band centre frequencies used for graphic mode and reset." },
+        "defaultQ": { "type": "number", "description": "Q factor used for reset." }
+      }
+    },
+    "option": {
+      "type": "object", "additionalProperties": false, "required": ["value", "label"],
+      "description": "One choice of a select setting.",
+      "properties": { "value": { "type": ["string", "number"], "description": "Value stored in profiles and passed to the transform." }, "label": { "type": "string", "description": "Text shown in the UI." } }
+    },
+    "setting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key"],
+      "description": "One user-facing setting. Without a write list it is shown but stubbed (never sent to hardware). label, group, kind and default may be left out when device.json declares a feature template that produces this key (the template supplies them); otherwise npm run validate:devices requires them.",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "description": "Unique setting key stored in profiles. Never rename after release." },
+        "label": { "type": "string", "minLength": 1, "description": "Label shown in the UI." },
+        "group": { "type": "string", "minLength": 1, "description": "Section on the device page. Prefer the category's standard groups (headset: Audio, Equalizer, Microphone, Power, Haptics, Lighting, Wireless; mouse: Performance, Buttons, Lighting, Power; keyboard: Lighting, Keys, Performance, Power; microphone: Input, Filters, Lighting)." },
+        "kind": { "enum": ["slider", "toggle", "select", "eq", "action", "readonly", "color", "dpiStages", "colorZones", "keymap"], "description": "Control type. slider needs min/max; select needs options; eq needs eq and eqEncoding." },
+        "min": { "type": "number", "description": "Slider minimum." },
+        "max": { "type": "number", "description": "Slider maximum." },
+        "step": { "type": "number", "exclusiveMinimum": 0, "description": "Slider step." },
+        "unit": { "type": "string", "description": "Unit suffix such as %, dB, ms, min." },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" }, "description": "Choices for select settings." },
+        "default": { "description": "Default value. A number, boolean or string for simple controls; an object for eq (EqState: presetId, name, bands) and other structured kinds." },
+        "description": { "type": "string", "description": "Help text shown under the control." },
+        "order": { "type": "number", "description": "Sort order inside the group (lower first)." },
+        "eq": { "$ref": "#/$defs/eqCapabilities" },
+        "eqEncoding": { "$ref": "#/$defs/eqEncoding" },
+        "write": { "type": "array", "items": { "$ref": "#/$defs/write" }, "description": "One or more report writes sent when the value changes. Empty or missing means no known command: the setting is stubbed." },
+        "inferred": { "type": "boolean", "description": "True when the encoding is not confirmed by evidence. Inferred writes are only sent in Experimental mode." },
+        "stubbed": { "type": "boolean", "description": "True when the setting is only stored in the profile and never sent to hardware (for example needs a virtual audio driver)." },
+        "evidence": { "type": "string", "description": "Where this setting is documented (source, capture, firmware offset). Used for traceability." },
+        "scope": { "enum": ["profile", "global", "device"], "description": "profile (default): saved per profile. global: shared by every profile of the model. device: live device state, never stored in profiles." },
+        "noLiveDeploy": { "type": "boolean", "description": "True means the value is only applied on Save, not while dragging." },
+        "hidden": { "type": "boolean", "description": "Hide the control from the UI (value still deployed)." },
+        "confirmOnSave": { "type": "string", "description": "If set, the user must confirm this message before the value is saved." }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "offset"],
+      "description": "One value extracted from a report.",
+      "properties": {
+        "target": { "type": "string", "pattern": "^(battery|charging|connected|connection|extra:.+|setting:.+)$", "description": "Where the value goes: battery (0-100), charging, connected, connection, extra:<name> (free-form status), or setting:<key> (update a setting from the device)." },
+        "offset": { "type": "integer", "minimum": 0, "description": "Byte offset into the report payload (report ID excluded). Must be inside transport.reportLength." },
+        "format": { "enum": ["u8", "s8", "u16le", "u16be"], "description": "Integer layout. Default u8." },
+        "mask": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "Bit mask applied before shifting." },
+        "shift": { "type": "integer", "minimum": 0, "description": "Right shift applied after the mask." },
+        "transform": { "$ref": "#/$defs/transform", "description": "Transform applied in reverse (raw to semantic value)." },
+        "map": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Raw value (as string key) to semantic value. The key \"*\" is the fallback." }
+      }
+    },
+    "parser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "match", "fields"],
+      "description": "Decoder for one kind of incoming report.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Parser id, referenced by queries[].expect." },
+        "match": {
+          "type": "array", "description": "All entries must match for the parser to apply. Empty matches every report.",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["offset", "value"],
+            "properties": {
+              "offset": { "type": "integer", "minimum": 0, "description": "Byte offset into the payload (report ID excluded). Must be inside transport.reportLength." },
+              "value": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Expected byte value after masking." },
+              "mask": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Bit mask applied to the byte before comparing. Default 0xff (255)." }
+            }
+          }
+        },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" }, "description": "Values extracted when the parser matches." },
+        "inferred": { "type": "boolean", "description": "True when the layout is not confirmed by evidence." }
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "request", "expect"],
+      "description": "A request that reads device state, or (input: true) a wait for an incoming input report.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Unique query id." },
+        "request": { "$ref": "#/$defs/byteList" },
+        "method": { "enum": ["output", "feature"], "description": "Report type used to send the request; overrides transport.method." },
+        "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "HID report ID for the request, or the input report ID to match when input is true. Defaults to transport.reportId, but input queries must set it explicitly." },
+        "reportLength": { "type": "integer", "minimum": 1, "description": "Payload length for this query, excluding the report ID. Defaults to transport.reportLength. For input queries it is the expected payload length of the matched input report." },
+        "expect": { "type": "array", "items": { "type": "string" }, "description": "Parser id(s) expected to decode the response. Every id must exist in parsers." },
+        "poll": { "type": "boolean", "description": "Send this query periodically to refresh status." },
+        "watch": { "type": "boolean", "description": "Send this query every second, for state the user changes on the device itself (for example the DPI button). Pair it with a parser whose fields target the setting (e.g. \"dpi\")." },
+        "input": { "type": "boolean", "description": "Wait for an incoming input report instead of writing request (which must then be empty). The report must start with reportId and be reportLength + 1 bytes long (reportLength bytes when reportId is 0); parser offsets index the payload with that report ID stripped." },
+        "readFeature": { "type": "boolean", "description": "Read a feature report for the reply instead of waiting for an input report. Not allowed together with input." },
+        "lenient": { "type": "boolean", "description": "If the first reply does not satisfy the parser's match rules, decode it with the first expected parser anyway (when the echo byte is only inferred)." },
+        "inferred": { "type": "boolean", "description": "True when the request is not confirmed by evidence (only sent in Experimental mode)." },
+        "evidence": { "type": "string", "description": "Where this request is documented (source, capture, firmware offset). Used for traceability." }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["input"], "properties": { "input": { "const": true } } },
+          "then": { "required": ["reportId"] }
+        }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "write"],
+      "description": "A one-shot button such as factory reset.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Action id. The special id restoreFactorySettings is shown in the Factory reset group." },
+        "label": { "type": "string", "minLength": 1, "description": "Button label." },
+        "group": { "type": "string", "description": "Section on the device page. Default Device." },
+        "write": { "type": "array", "items": { "$ref": "#/$defs/write" }, "description": "Writes sent when the button is pressed. Empty means not available yet (stubbed)." },
+        "inferred": { "type": "boolean", "description": "True when not confirmed by evidence (only sent in Experimental mode)." },
+        "description": { "type": "string", "description": "Help text." }
+      }
+    },
+    "handshakeStep": {
+      "description": "One connect-time handshake step. A wait step must directly follow a write step; its reply waiter is registered before the write is sent.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "bytes"],
+          "properties": {
+            "kind": { "const": "write", "description": "Send a report." },
+            "bytes": { "$ref": "#/$defs/byteList" },
+            "method": { "enum": ["output", "feature"], "description": "Report type for this step; overrides transport.method." },
+            "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "HID report ID for this step; defaults to transport.reportId." },
+            "reportLength": { "type": "integer", "minimum": 1, "description": "Payload length for this step, excluding the report ID; defaults to transport.reportLength." },
+            "description": { "type": "string", "description": "What this step does (for logs and maintenance)." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "expect"],
+          "properties": {
+            "kind": { "const": "wait", "description": "Wait for a reply that one of the expected parsers decodes." },
+            "expect": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" }, "description": "Parser id(s) that identify the reply. Every id must exist in parsers." },
+            "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Optional raw reply report ID. With reportLength set, both are enforced; defaults to transport.reportId." },
+            "reportLength": { "type": "integer", "minimum": 1, "description": "Optional raw reply payload length, excluding the report ID. With reportId set, both are enforced; defaults to transport.reportLength." },
+            "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 60000, "description": "How long to wait, in milliseconds. Defaults to transport.responseTimeoutMs." },
+            "description": { "type": "string", "description": "What this step does." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind", "ms"],
+          "properties": {
+            "kind": { "const": "delay", "description": "Pause before the next step." },
+            "ms": { "type": "integer", "minimum": 0, "maximum": 60000, "description": "Delay in milliseconds." },
+            "description": { "type": "string", "description": "What this step does." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {
+            "kind": { "const": "readFeature", "description": "Optionally send a feature request, then read a feature report and decode it." },
+            "bytes": { "$ref": "#/$defs/byteList", "description": "Optional feature request. Omit to only read the feature report." },
+            "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Feature report ID; defaults to transport.reportId." },
+            "reportLength": { "type": "integer", "minimum": 1, "description": "Feature payload length, excluding the report ID; defaults to transport.reportLength." },
+            "expect": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" }, "description": "Parser id(s) the read report must decode with. Omit to accept any read." },
+            "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 60000, "description": "How long to wait for the decoded report, in milliseconds." },
+            "description": { "type": "string", "description": "What this step does." }
+          }
+        }
+      ]
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reportLength", "reportId", "method"],
+      "description": "How to open and frame HID reports for the device.",
+      "properties": {
+        "interface": { "type": "integer", "minimum": 0, "description": "USB interface number (MI_xx) to open. Tiebreaker when several collections share a usage page." },
+        "usagePage": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "HID usage page of the collection to open, as a decimal number (0xFFC0 is 65472). Must be a vendor page (0xFF00-0xFFFF); pages 0x01 (generic desktop) and 0x0C (consumer control) are forbidden because writing there could disturb the keyboard or mouse." },
+        "usage": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "HID usage within the usage page." },
+        "reportLength": { "type": "integer", "minimum": 1, "description": "Payload length in bytes, excluding the report ID. Output is padded to this length." },
+        "reportId": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Report ID byte prepended to every report (0 when the device uses no report IDs)." },
+        "padByte": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Byte used to pad payloads. Default 0." },
+        "method": { "enum": ["output", "feature"], "description": "Default report type for writes: output or feature." },
+        "responseTimeoutMs": { "type": "integer", "minimum": 1, "description": "How long to wait for a reply to a query, in milliseconds." },
+        "writeGapMs": { "type": "integer", "minimum": 0, "description": "Minimum gap between consecutive writes, in milliseconds." },
+        "denyUsagePages": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 65535 }, "description": "Safety rail: usage pages the driver must never open. Required when the device exposes several vendor usage pages." },
+        "checksum": {
+          "type": "object", "additionalProperties": false, "required": ["type", "from", "to", "at"],
+          "description": "Optional checksum written into every framed payload. Offsets index the payload (report ID excluded). to: -1 and at: -1 are variable positions resolved against the bytes the write/query template actually produces, before padding: to -1 is the last template byte, at -1 the byte after it (used by Sony INZONE, where the checksum follows a variable-length payload).",
+          "properties": {
+            "type": { "enum": ["xor", "sum8", "crc8", "crc16"], "description": "xor, 8-bit sum, CRC-8 or CRC-16." },
+            "from": { "type": "integer", "minimum": 0, "description": "First covered offset." },
+            "to": { "type": "integer", "minimum": -1, "description": "Last covered offset (inclusive); -1 means the last template byte, before padding." },
+            "at": { "type": "integer", "minimum": -1, "description": "Offset where the checksum is stored; -1 means directly after the template bytes, before padding. crc16 needs two bytes (at and at+1)." },
+            "poly": { "type": "integer", "minimum": 1, "maximum": 65535, "description": "CRC polynomial in canonical MSB-first form: 0x07 for CRC-8, 0x1021 for CRC-16/CCITT. Required for crc8/crc16 and rejected for xor/sum8." },
+            "init": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "Initial CRC register: 0xFF for the EPOS CRC-8, 0xFFFF for CRC-16/CCITT-FALSE. Required for crc8/crc16." },
+            "refin": { "type": "boolean", "description": "Reflect each input byte before the CRC loop (reflected-input CRC variant)." },
+            "refout": { "type": "boolean", "description": "Reflect the final CRC value (reflected-output CRC variant)." },
+            "xorOut": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "Value XORed into the final CRC." },
+            "endian": { "enum": ["le", "be"], "description": "Byte order of a crc16 value. Default le. Only valid for crc16." }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["type"], "properties": { "type": { "enum": ["xor", "sum8"] } } },
+              "then": { "not": { "anyOf": [{ "required": ["poly"] }, { "required": ["init"] }, { "required": ["refin"] }, { "required": ["refout"] }, { "required": ["xorOut"] }, { "required": ["endian"] }] } }
+            },
+            {
+              "if": { "required": ["type"], "properties": { "type": { "enum": ["crc8", "crc16"] } } },
+              "then": { "required": ["poly", "init"] }
+            },
+            {
+              "if": { "required": ["type"], "properties": { "type": { "const": "crc8" } } },
+              "then": {
+                "properties": { "poly": { "maximum": 255 }, "init": { "maximum": 255 }, "xorOut": { "maximum": 255 } },
+                "not": { "required": ["endian"] }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

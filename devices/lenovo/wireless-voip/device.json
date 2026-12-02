@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "wireless-voip",
+  "name": "Wireless VoIP Headset",
+  "vendor": "Lenovo",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x17ef", "productId": "0xa07d", "role": "dongle", "interface": 3, "usagePage": "0xff07" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/lenovo_wireless_voip.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/lenovo_wireless_voip.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 17ef:a07d, vendor usage page 0xff07 usage 0x222 interface 3, 61-byte feature report 0x24, 61-byte input reply 0x27. Commands: 0x01 status/battery, 0x02 EQ preset, 0x04 rotate-to-mute, 0x05 voice prompts, 0x07 volume limiter, 0x08 inactive time, 0x0e sidetone, 0x15 mute-LED brightness. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "headset.volumeLimiter" },
+    { "id": "power.autoOff", "params": {
+      "options": [
+        { "value": 0, "label": "Never" },
+        { "value": 60, "label": "1 hour" },
+        { "value": 120, "label": "2 hours" },
+        { "value": 240, "label": "4 hours" },
+        { "value": 480, "label": "8 hours" }
+      ],
+      "default": 0
+    } },
+    { "id": "mic.led", "params": {
+      "options": [
+        { "value": "on", "label": "On" },
+        { "value": "off", "label": "Off" }
+      ],
+      "default": "on"
+    } },
+    { "id": "status.battery" }
+  ],
+  "notes": "All opcodes come from HeadsetControl and are inferred until someone tests the pack. The dongle exposes one 61-byte feature report (ID 0x24) and answers with an input report whose own ID is 0x27; the pack uses per-write report IDs 0x24 while transport.reportId 0x27 strips the reply ID for the parsers. Battery has no charging flag. EQ presets are Music/Movie/Game/Voice."
+}

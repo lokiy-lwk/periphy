@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_7",
+  "name": "SteelSeries Arctis Nova 7",
+  "model": "arctis_nova_7",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8704,
+    8706
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_7.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [57, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 3]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setSidetone (GPL-3.0): command 00 39 <level>, four levels 0..3."
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [55, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 7]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setMicVolume (GPL-3.0): command 00 37 <level>, eight levels 0..7."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [163, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setInactiveTime (GPL-3.0): command 00 A3 <minutes>."
+    },
+    {
+      "key": "volumeLimiter",
+      "write": [
+        {
+          "bytes": [58, "{value}"],
+          "transform": {"type": "bool", "true": 1, "false": 0}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setVolumeLimiter (GPL-3.0): command 00 3A <0|1>."
+    },
+    {
+      "key": "micLedBrightness",
+      "label": "Mute LED brightness",
+      "group": "Microphone",
+      "order": 70,
+      "kind": "slider",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 3,
+      "write": [
+        {
+          "bytes": [174, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 3]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setMicMuteLedBrightness (GPL-3.0): command 00 AE <0..3>, 0 = off, 3 = maximum."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [51, "{eq}", 0]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "gain",
+            "format": "u8",
+            "transform": {"type": "scale", "multiply": 1, "add": 20, "round": "round", "clamp": [-10, 10]}
+          }
+        ],
+        "bandCount": 10
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_7.hpp setEqualizer (GPL-3.0): command 00 33 followed by ten gains (0x14 = 0 dB, +1 per dB) and a 0x00 terminator."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl reads the dial from status bytes data[4] (game) and data[5] (chat), both 0..100; no setter is documented."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 3, "map": {"0": false, "*": true}},
+        {"target": "connection", "offset": 3, "map": {"0": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 3},
+        {"target": "battery", "offset": 2, "transform": {"type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 4}},
+        {"target": "charging", "offset": 3, "map": {"1": true, "2": true, "*": false}},
+        {"target": "extra:chatGame", "offset": 4},
+        {"target": "extra:chatChat", "offset": 5}
+      ]
+    }
+  ],
+  "actions": [],
+  "notes": [
+    "HeadsetControl lists 0x2202 for the Nova 7 transmitter; the receiver PID 0x2200 comes from the pack's SteelSeries GG firmware metadata (arctis_nova_7_rx) and uses the same control channel.",
+    "Status reply: data[0] = 0xB0, data[2] = battery (0..4 on the original models, 0..100 after the January 2026 firmware), data[3] = 0 off / 1 or 2 charging, data[4]/data[5] = game/chat 0..100.",
+    "Battery is decoded as the 0..4 level because only the original models are claimed here; Gen 2 PIDs (0x227e and friends) need a second pack with a direct percentage.",
+    "No commit is sent: HeadsetControl only saves after sidetone on the Gen 2 model, so the other writes are not followed by 00 09."
+  ]
+}

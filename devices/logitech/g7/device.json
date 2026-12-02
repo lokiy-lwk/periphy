@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g7",
+  "name": "G7 Cordless Laser Mouse",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0xc51a", "role": "dongle" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "builtin", "id": "builtin:logitech-hidpp10", "options": { "wireless": true, "deviceIndex": 1 } },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "HID++ 1.0 framing, request ids and battery/DPI/firmware register encodings (lib/logitech_receiver/hidpp10.py, hidpp10_constants.py, base.py, settings_templates.py); USB receiver ids (base_usb.py) and the G7 protocol-1.0 descriptor with WPID 1002 (descriptors.py). Facts adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "The G7 USB id, hidpp10 driver family and profile count (data/devices/logitech-g7.device; HID++ 1.0 register framing in src/hidpp10.c)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100, "max": 1400, "step": 100, "minStages": 1, "maxStages": 1, "colors": false,
+        "stages": [{ "dpi": 800, "color": "#ffffff" }], "active": 0, "experimental": true,
+        "overrides": {
+          "dpi": { "description": "HID++ 1.0 register 0x63 holds one sensitivity byte (0x81-0x8E = 100-1400 DPI). The driver reads and writes only that byte and hides the control when the register does not answer. Onboard profile DPI is never written." }
+        }
+      }
+    },
+    { "id": "status.battery", "params": {} },
+    { "id": "status.firmware", "params": {} }
+  ],
+  "notes": "HID++ 1.0 through the G7's nano receiver. 0xc51a is the receiver (Solaar NANO_RECEIVER_C51A); the mouse answers at soft index 1 (libratbag G7 sets no DeviceIndex, so its default slot is used). Solaar lists the G7 as protocol 1.0, WPID 1002, with battery register 0x07. DPI writes (register 0x63) need Experimental mode. No name, polling-rate or user-lighting register exists for HID++ 1.0; the onboard-profile path is not implemented."
+}

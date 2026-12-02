@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "void-headset",
+  "name": "Void (wired and Pro Wireless)",
+  "vendor": "Corsair",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x1b1c", "productId": "0x1b1c", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a14", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a1a", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a16", "role": "device", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x1b27", "role": "device", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a17", "role": "device", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a1d", "role": "device", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a38", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a4f", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a51", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a52", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a55", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a56", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a2b", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x0a75", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x1b23", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x1b29", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x1b2a", "role": "dongle", "interface": 3, "usagePage": "0xffc5" },
+    { "vendorId": "0x1b1c", "productId": "0x1b2b", "role": "dongle", "interface": 3, "usagePage": "0xffc5" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/corsair_void_rich.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/corsair_void_rich.hpp",
+      "license": "GPL-3.0",
+      "note": "Class CorsairVoidRich: product id table, usage pages (0xffc5 status on interface 3, 0xff00 sidetone on interface 0), battery request 0xC9 0x64 and its 5-byte reply layout, sidetone feature report (0xFF 0x0B 0x00 0xFF 0x04 0x0E 0xFF 0x05 0x01 0x04 0x00 <level> with level 200-255), lights 0xC8 <0|1> 0x00, notification sound 0xCA 0x02 <id>. Reused under GPL-3.0, same family as Periphy."
+    },
+    {
+      "title": "HeadsetControl: lib/devices/corsair_device.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/corsair_device.hpp",
+      "license": "GPL-3.0",
+      "note": "Shared sidetone mapping (0-128 to 200-255) and the common battery parser (status byte 0 disconnected, 1 normal, 2 low, 4/5 charging; mic-up flag is bit 7 of the level byte)."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl and OpenRGB)",
+      "url": "local:D:/vendor-analysis/catalog/corsair.json",
+      "license": "GPL-3.0",
+      "note": "Group 'Corsair Headset Device' (13 ids), 'Corsair Void Pro USB' (0a17, 0a1d, OpenRGB detector only) and 'Corsair Void Pro Wireless' (0a14, 0a1a, OpenRGB detector only); usage page 0xffc5, interface 3."
+    },
+    {
+      "title": "Linux kernel: drivers/hid/hid-corsair-void.c",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-corsair-void.c",
+      "license": "GPL-2.0-or-later",
+      "note": "Report IDs per command: status request 0xC9, status report 0x64, firmware request/report 0x66, notification 0xCA, sidetone feature 0xFF. Documents the 5-byte status report ([0] report ID 100, [2] capacity with mic-up bit 7, [3] connection 177 normal, [4] battery status 0-5) and that the wired headset takes sidetone over a USB control transfer instead. Facts used; no code copied."
+    },
+    {
+      "title": "HaloBattery: docs/protocols.md, Corsair Void Elite Wireless",
+      "url": "https://github.com/HeyOkay/HaloBattery/blob/main/docs/protocols.md",
+      "license": "MIT",
+      "note": "Independent reader: request c9 64, answer 64 00 <level> b1 <status> on usage page 0xffc5:0001, interface 3. Confirms the report IDs and the reply offsets."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "status.battery" }
+  ],
+  "notes": "One pack for every id HeadsetControl drives with its CorsairVoidRich class (wired Void/USB, Void Pro, Void Elite, Void RGB Wireless ids behind a dongle) plus the two Void Pro USB ids that only OpenRGB lists. Battery, charging and mic-up are decoded; sidetone and the lights toggle are written with their own HID report IDs (0xFF feature and 0xC8 output) through per-write reportId/reportLength overrides. The notification sound 0xCA is a one-shot action and is not offered. The catalog does not record which id is a dongle and which is the headset, so the role of each id is a best guess from the id range (and from the wired 0a17/0a1d ids that only OpenRGB lists)."
+}

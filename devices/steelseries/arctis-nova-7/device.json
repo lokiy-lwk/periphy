@@ -1,0 +1,122 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-7",
+  "name": "Arctis Nova 7",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2200",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2202",
+      "role": "device",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_nova_7 (product id 0x2202): usage page 0xffc0/usage 1/interface 3, status 0xB0, sidetone 0x39, mic volume 0x37, mute LED 0xAE, volume limiter 0x3A, inactive time 0xA3, EQ 0x33. Facts re-expressed as JSON; no HeadsetControl code is included."
+    },
+    {
+      "title": "SteelSeries GG firmware metadata (USB ids only)",
+      "url": "local:gg-analysis/nova7-usb-ids.json",
+      "license": "n/a (facts only)",
+      "note": "Product id slugs arctis_nova_7_rx (0x2200) and arctis_nova_7_tx (0x2202)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 3,
+        "default": 0
+      }
+    },
+    {
+      "id": "headset.micGain",
+      "params": {
+        "min": 0,
+        "max": 7,
+        "default": 5
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 5,
+            "label": "5 minutes"
+          },
+          {
+            "value": 15,
+            "label": "15 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 45,
+            "label": "45 minutes"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30
+      }
+    },
+    {
+      "id": "headset.chatMix"
+    },
+    {
+      "id": "headset.volumeLimiter"
+    },
+    {
+      "id": "status.battery"
+    },
+    {
+      "id": "headset.eq",
+      "params": {
+        "bandCount": 10,
+        "minGain": -10,
+        "maxGain": 10,
+        "gainStep": 0.5,
+        "parametric": false
+      }
+    }
+  ],
+  "notes": "Experimental: the opcodes come from HeadsetControl (GPL-3.0) and have not been re-confirmed on hardware. Both the receiver (0x2200) and transmitter (0x2202) bind. Writes are followed by no save command except on the Gen 2 model, which is not claimed here. ChatMix is read from the status reply; the balance cannot be set. The mute LED brightness is a custom slider (0-3) because the standard mic.led template describes a mode, not a brightness."
+}

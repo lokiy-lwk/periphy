@@ -1,0 +1,76 @@
+# electron-builder configuration for Periphy (Windows: NSIS installer + portable exe).
+# Build with: npm run dist   (runs `electron-vite build` first, then electron-builder)
+appId: app.periphy.desktop          # matches app.setAppUserModelId() in src/main/index.ts
+productName: Periphy
+copyright: Copyright (c) Periphy contributors
+
+directories:
+  output: dist
+  buildResources: build
+
+# Only the compiled app goes into app.asar; sources, tests and tooling stay out.
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/{.vscode,.github,test,tests,__tests__,docs,example,examples}/**"
+  - "!**/*.{md,markdown,ts,tsx,mts,cts}"
+  - "!**/{tsconfig*.json,electron.vite.config.*,electron-builder.yml}"
+  - "!src/**"
+  - "!scripts/**"
+  - "!build/**"
+  - "!dist/**"
+
+# Native modules cannot be loaded from inside an asar archive.
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - "**/node_modules/node-hid/**"
+  - "**/node_modules/koffi/build/**"
+
+# Rebuild native dependencies (node-hid) against the bundled Electron ABI.
+npmRebuild: false  # node-hid 3 and koffi ship N-API prebuilds; native rebuild needs MSVC and is unnecessary
+buildDependenciesFromSource: false
+nodeGypRebuild: false
+
+# Runtime data read via process.resourcesPath (see src/main/paths.ts).
+extraResources:
+  - from: protocols
+    to: protocols
+    filter:
+      - "**/*"
+  - from: devices
+    to: devices
+    filter:
+      - "**/*"
+  - from: resources/audio-endpoints.ps1
+    to: resources/audio-endpoints.ps1
+
+win:
+  icon: build/icon.ico
+  executableName: Periphy
+  requestedExecutionLevel: asInvoker   # HID access does not need admin rights
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Periphy
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  uninstallDisplayName: Periphy
+  deleteAppDataOnUninstall: false      # keep profiles and settings across reinstalls
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+
+portable:
+  artifactName: ${productName}-Portable-${version}-${arch}.${ext}
+
+publish: null

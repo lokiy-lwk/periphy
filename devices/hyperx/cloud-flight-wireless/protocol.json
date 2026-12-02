@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_flight",
+  "name": "HyperX Cloud Flight Wireless",
+  "model": "hyperx_cloud_flight",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 2385,
+  "productIds": [5828, 5923],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_flight.hpp (GPL-3.0), class HyperXCloudFlight",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "reportId": 33,
+    "reportLength": 19,
+    "method": "output",
+    "responseTimeoutMs": 2200,
+    "writeGapMs": 50
+  },
+  "settings": [
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): write the 20-byte report 21 FF 05 00 ... (0x21 is the report ID), read 15 or 20 bytes; voltage mV = (reply[3] << 8) | reply[4] for the full report, i.e. payload offsets 2-3 after the 0x21 report ID is stripped. Nogenuity records the reply as starting 21 FF 05."
+    }
+  ],
+  "queries": [
+    { "id": "getBattery", "request": [255, 5, 0], "expect": ["battery"], "poll": true, "inferred": true }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 255 },
+        { "offset": 1, "value": 5 }
+      ],
+      "fields": [
+        { "target": "extra:voltageMv", "offset": 2, "format": "u16be" },
+        { "target": "extra:chargingLikely", "offset": 2, "mask": 240, "shift": 4, "map": { "1": true, "*": false } },
+        { "target": "battery", "offset": 2, "format": "u16be", "transform": { "type": "linear", "inMin": 0, "inMax": 100, "outMin": 3300, "outMax": 4200, "round": "round" } }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Framing: a 20-byte output report, report ID 0x21, payload [0xff, 0x05, 0x00, ...] zero padded to 19 bytes. The reply starts with the same 0x21 byte; because it equals transport.reportId the engine strips it and parsers see [0xff, 0x05, hi, lo]. Nogenuity records the reply as 21 FF 05, and its byte count (15 or 20) is the event discriminator.",
+    "Battery level: HeadsetControl estimates a percentage from the voltage with three segments (0.00125 x mV up to 3648 mV, a fourth-degree polynomial up to 3975 mV, then 100 %). The JSON engine has no polynomial transform, so this pack uses a linear 3300-4200 mV -> 0-100 % approximation. It is monotonic but differs from HeadsetControl in the middle of the curve; extra:voltageMv is the reliable reading.",
+    "Charging: HeadsetControl treats a voltage above 0x100B (4107 mV) as charging and reports no percentage in that state. The parser cannot compare against a threshold, so extra:chargingLikely is true when the voltage high byte is 0x10 or 0x11 (4096-4607 mV); it is a heuristic, not the device's own flag.",
+    "transport.usagePage 0xff00 is a placeholder: no source records the vendor page of this dongle. Nogenuity records interface 3 (Col03). Without the page the driver will not open it.",
+    "The reply is matched strictly on its 0xff 0x05 echo. A reply without that header is not decoded (no lenient flag: a button or volume packet would otherwise be shown as a battery level)."
+  ]
+}

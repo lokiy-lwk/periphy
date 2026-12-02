@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-gamebuds",
+  "name": "Arctis GameBuds",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x230a",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "HeadsetControl (SteelSeries Arctis GameBuds)",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_gamebuds (0x230A): usage page 0xffc0, usage 1, interface 3; status request 0x00 0xB0; reply data[3]/data[4] are the left/right bud status (3 = out of case, 2 = docked), data[5]/data[6] their battery percentages. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: the status request and reply offsets come from HeadsetControl (GPL-3.0) and have not been checked on hardware. Only battery reporting is implemented: the reply carries one level per bud, and the data format cannot compute the lower of two active buds, so the right bud is preferred and the left bud is the fallback. The charging case has no wireless link, so no charging state is reported."
+}

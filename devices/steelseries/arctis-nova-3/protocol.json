@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_3",
+  "name": "SteelSeries Arctis Nova 3",
+  "model": "arctis_nova_3",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4844
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_3.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 4,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 6,
+    "reportLength": 63,
+    "method": "feature",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [
+            57,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              3
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_3.hpp setSidetone (GPL-3.0): feature report 06 39 <0-3>, then save 06 09."
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [
+            55,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              10
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_3.hpp setMicVolume (GPL-3.0): feature report 06 37 <0-10>, then save 06 09."
+    },
+    {
+      "key": "micLedBrightness",
+      "label": "Mic mute LED brightness",
+      "group": "Microphone",
+      "order": 70,
+      "kind": "slider",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 0,
+      "write": [
+        {
+          "bytes": [
+            174,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              3
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_3.hpp setMicMuteLedBrightness (GPL-3.0): feature report 06 AE <0-3>, then save 06 09."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [
+            51,
+            "{eq}"
+          ]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "gain",
+            "format": "u8",
+            "transform": {
+              "type": "scale",
+              "multiply": 2,
+              "add": 20,
+              "round": "round",
+              "clamp": [
+                -6,
+                6
+              ]
+            }
+          }
+        ],
+        "bandCount": 6
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_3.hpp setEqualizer (GPL-3.0): feature report 06 33 followed by six gains; raw = 0x14 + 2*dB, -6..+6 dB in 0.5 dB steps."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl sends 64-byte feature reports whose first byte is report ID 0x06; the transport keeps it as reportId and pads a 63-byte payload.",
+    "The Nova 3 is wired and has no battery or status query.",
+    "EQ presets are not exposed separately; the six-band gain curve covers the same command.",
+    "All writes and the save are inferred; experimental mode is required."
+  ]
+}

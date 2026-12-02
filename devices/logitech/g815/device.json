@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g815",
+  "name": "G815",
+  "vendor": "Logitech",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "model": {
+    "size": "full",
+    "macroKeys": 5,
+    "mediaKeys": true,
+    "lowProfile": true,
+    "caseColor": "black"
+  },
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc33f",
+      "role": "device",
+      "interface": 1,
+      "usagePage": "0xff43"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "script",
+    "file": "driver.js"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar: lib/logitech_receiver/base.py",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/base.py",
+      "license": "GPL-2.0-or-later",
+      "note": "Code reused (GPL-2.0-or-later, compatible with this GPL-3.0-or-later app). HID++ report sizes (SHORT_MESSAGE_SIZE 7, long 20) and the request/reply header."
+    },
+    {
+      "title": "Solaar: lib/logitech_receiver/hidpp20_constants.py",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/hidpp20_constants.py",
+      "license": "GPL-2.0-or-later",
+      "note": "Code reused. Feature ids 0x0001, 0x0005, 0x1000, 0x1001, 0x1004, 0x2201, 0x2202, 0x8060, 0x8061, 0x8070, 0x8071."
+    },
+    {
+      "title": "Solaar: lib/logitech_receiver/hidpp20.py and settings_templates.py",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/settings_templates.py",
+      "license": "GPL-2.0-or-later",
+      "note": "Code reused. 0x2201/0x2202 DPI list parsing and set format (produce_dpi_list, AdjustableDpi, ExtendedAdjustableDpi); 0x8060/0x8061 rate bitmaps (ReportRate, ExtendedReportRate); 0x8070 zone effects (LEDZoneSetting); battery decoding (hidpp20.py decipher_battery_status / _voltage / _unified)."
+    },
+    {
+      "title": "libratbag: src/hidpp20.c",
+      "url": "https://github.com/libratbag/libratbag/blob/master/src/hidpp20.c",
+      "license": "MIT",
+      "note": "Facts reused (MIT). Root feature lookup reply, 0x1000/0x1001 reply layout, 0x8060 rate bits, 0x8070 zone-effect record (hidpp20_internal_led, 11 bytes) and set-zone-effect frame (persistency byte), 0x8071 info/cluster layouts and SetSWControl. USB ids from data/devices/*.device."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids and the vendor HID interface (usage page 0xFF00) used to select the control collection. Facts only."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    },
+    {
+      "title": "Solaar: rgb_power.py (SetSWControl payloads)",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/rgb_power.py",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "title": "Solaar: special_keys.py (KEYCODES = per-key zone ids)",
+      "url": "https://github.com/pwr-Solaar/Solaar/blob/master/lib/logitech_receiver/special_keys.py",
+      "license": "GPL-2.0-or-later"
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "perKey",
+            "label": "Per key"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "brightness": true,
+        "defaultColor": "#ffffff"
+      }
+    },
+    {
+      "id": "lighting.perKey",
+      "params": {
+        "board": "full",
+        "defaultColor": "#ffffff"
+      }
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 on the vendor collection 0xFF43 (usage 0x0604, long reports). Lighting: Periphy takes software control (onboard profiles -> host mode, RGB_EFFECTS SetSWControl), paints with PER_KEY_LIGHTING_V2 (0x8081) and gives control back on disconnect. Sequence and zone ids from Solaar. Not yet confirmed on hardware."
+}

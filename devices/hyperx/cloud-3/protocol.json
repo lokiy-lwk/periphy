@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_3",
+  "name": "HyperX Cloud 3",
+  "model": "hyperx_cloud_3",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1008,
+  "productIds": [2205, 972],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_3.hpp (GPL-3.0), class HyperXCloud3",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "reportId": 32,
+    "reportLength": 61,
+    "method": "feature",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        { "bytes": [134, "{value}"], "transform": { "type": "bool", "true": 1, "false": 0, "clamp": [0, 1] }, "method": "feature" }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl HyperXCloud3 setSidetone(): a 62-byte feature report whose first byte is the report ID 0x20, then command 0x86 and the value (level > 0 ? 1 : 0). Periphy's engine prepends the report ID, so the payload is [0x86, value] and the wire report is 62 bytes."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "notes": [
+    "Framing: SET_FEATURE report ID 0x20, 61 payload bytes ending in the value. HeadsetControl passes a 62-byte array to hid_send_feature_report, where byte 0 is the HID report ID; the pack therefore sets reportId 32 and reportLength 61.",
+    "transport.usagePage 0xff00 is a placeholder. The independent Nogenuity notes record the control collection as interface 3, usage page 0x01c0, usage 1. Page 0x01c0 is below the vendor range Periphy allows, so the driver cannot open this headset without a reviewed exception or a device report showing a vendor collection. The per-write reportId support does not change that: the page rule is a hard safety gate, so this pack stays blocked as documented rather than bypassing it.",
+    "No query: HeadsetControl exposes no status for this device, and Nogenuity's GET_FEATURE would need a feature-read query that this pack does not test."
+  ]
+}

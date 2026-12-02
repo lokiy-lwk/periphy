@@ -1,0 +1,277 @@
+{
+  "schema": "nova3x-protocol/1",
+  "generatedBy": "tools/capture/analyze.mjs",
+  "commands": [
+    {
+      "name": "setInactivityTimer",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        163,
+        "{minutes}"
+      ],
+      "bytesHex": "00 a3 MM",
+      "params": [
+        {
+          "name": "minutes",
+          "type": "u8",
+          "enum": [
+            0,
+            1,
+            5,
+            10,
+            15,
+            30,
+            45,
+            60,
+            75,
+            90
+          ],
+          "default": 30,
+          "notes": "0 = never"
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "inactivity_timer.minutes",
+      "confidence": "observed-capture",
+      "evidence": [
+        "module 44361 inactivityTimerValues",
+        "gg-85.0.0 squash default 30",
+        "HeadsetControl 0xa3",
+        "capture: nova3x_autooff_00.json, nova3x_autooff_01.json, nova3x_autooff_05.json, nova3x_autooff_10.json, nova3x_autooff_15.json, nova3x_autooff_30.json, nova3x_autooff_45.json, nova3x_autooff_60.json, nova3x_autooff_75.json, nova3x_autooff_90.json"
+      ],
+      "verified": true,
+      "observedEncoding": [
+        "byte[2]: raw (byte == value)"
+      ]
+    },
+    {
+      "name": "setParametricEq",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        51,
+        "{bands[10] x 6 bytes}"
+      ],
+      "bytesHex": "00 33 [FF FF TT GG QQ QQ] x10",
+      "params": [
+        {
+          "name": "bands",
+          "type": "array",
+          "length": 10,
+          "item": [
+            {
+              "name": "frequency",
+              "type": "u16le",
+              "min": 20,
+              "max": 20000,
+              "disabledValue": 20001,
+              "step": 1
+            },
+            {
+              "name": "filterType",
+              "type": "u8",
+              "enum": {
+                "1": "peaking",
+                "2": "lowPass",
+                "3": "highPass",
+                "4": "lowShelf",
+                "5": "highShelf",
+                "6": "notch"
+              }
+            },
+            {
+              "name": "gain",
+              "type": "i8",
+              "encoding": "round(dB*10), two's complement",
+              "minDb": -12,
+              "maxDb": 12,
+              "stepDb": 0.1
+            },
+            {
+              "name": "qFactor",
+              "type": "u16le",
+              "encoding": "round(q*1000)",
+              "min": 0.2,
+              "max": 10,
+              "default": 1.414
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "frequencies": [
+          32,
+          64,
+          125,
+          250,
+          500,
+          1000,
+          2000,
+          4000,
+          8000,
+          16000
+        ],
+        "filterType": 1,
+        "gain": 0,
+        "qFactor": 1.414
+      },
+      "followWith": "save",
+      "ggSetting": "parametric_eq.eq_data.eq_band_1..10 (2.4 GHz) / parametric_eq_bt (Bluetooth)",
+      "notes": "The packet is 2 + 60 = 62 bytes, padded to 64. A disabled band is sent as frequency 20001 with gain 0. It is unknown how GG addresses the separate Bluetooth EQ slot (parametric_eq_bt).",
+      "confidence": "observed-capture",
+      "evidence": [
+        "gg-85.0.0 squash parametric_eq defaults",
+        "module 44361 dbMin -12/dbMax 12, qMin 0.2, granularity, disabled band 20001",
+        "module 69373 filter types 1..6",
+        "HeadsetControl 0x33",
+        "capture: nova3x_eq_bass.json, nova3x_eq_flat.json, nova3x_eq_treble.json, nova3x_eq_vshape.json",
+        "capture: nova3x_eqband_b3gain_00.json, nova3x_eqband_b3gain_30.json, nova3x_eqband_b3gain_60.json, nova3x_eqband_b3gain_m30.json, nova3x_eqband_b3gain_m60.json"
+      ],
+      "verified": true
+    },
+    {
+      "name": "setMicVolume",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        55,
+        "{level}"
+      ],
+      "bytesHex": "00 37 LL",
+      "params": [
+        {
+          "name": "level",
+          "type": "u8",
+          "min": 0,
+          "max": 15,
+          "default": 15
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "mic_volume.level",
+      "confidence": "observed-capture",
+      "evidence": [
+        "gg-85.0.0 squash default 15",
+        "module 44361 maxMicrophoneVolume 15",
+        "HeadsetControl 0x37",
+        "capture: nova3x_micvol_00.json, nova3x_micvol_03.json, nova3x_micvol_07.json, nova3x_micvol_10.json, nova3x_micvol_15.json"
+      ],
+      "verified": true,
+      "observedEncoding": [
+        "byte[2]: raw (byte == value)"
+      ]
+    },
+    {
+      "name": "save",
+      "kind": "commit",
+      "reportId": 0,
+      "bytes": [
+        0,
+        9
+      ],
+      "bytesHex": "00 09",
+      "params": [],
+      "notes": "Persist settings onboard. HeadsetControl sends it after each set.",
+      "confidence": "observed-capture",
+      "evidence": [
+        "HeadsetControl saveStateNova3P",
+        "capture: nova3x_save_00.json"
+      ],
+      "verified": true
+    },
+    {
+      "name": "setSidetone",
+      "kind": "set",
+      "reportId": 0,
+      "bytes": [
+        0,
+        57,
+        "{level}"
+      ],
+      "bytesHex": "00 39 LL",
+      "params": [
+        {
+          "name": "level",
+          "type": "u8",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
+      ],
+      "followWith": "save",
+      "ggSetting": "sidetone.level",
+      "confidence": "observed-capture",
+      "evidence": [
+        "db/migrations gg-85.0.0 20250422104143_squash.sql:213 default level 3",
+        "nova3x_ui_modules.js module 44361 maxSidetoneLevel 10",
+        "HeadsetControl 0x39",
+        "capture: nova3x_sidetone_00.json, nova3x_sidetone_01.json, nova3x_sidetone_02.json, nova3x_sidetone_03.json, nova3x_sidetone_04.json, nova3x_sidetone_05.json, nova3x_sidetone_06.json, nova3x_sidetone_07.json, nova3x_sidetone_08.json, nova3x_sidetone_09.json, nova3x_sidetone_10.json"
+      ],
+      "verified": true,
+      "observedEncoding": [
+        "byte[2]: raw (byte == value)"
+      ]
+    },
+    {
+      "name": "getStatus",
+      "kind": "query",
+      "reportId": 0,
+      "bytes": [
+        0,
+        176
+      ],
+      "bytesHex": "00 b0",
+      "params": [],
+      "response": {
+        "minLength": 5,
+        "fields": [
+          {
+            "name": "echo",
+            "offset": 0,
+            "type": "u8",
+            "expect": 176
+          },
+          {
+            "name": "connection",
+            "offset": 1,
+            "type": "u8",
+            "map": {
+              "2": "HEADSET_OFFLINE"
+            },
+            "notes": "other values mean the headset is online; their exact values are unknown"
+          },
+          {
+            "name": "batteryPercent",
+            "offset": 3,
+            "type": "u8",
+            "range": [
+              0,
+              100
+            ],
+            "encoding": "raw percent"
+          },
+          {
+            "name": "charging",
+            "offset": 4,
+            "type": "u8",
+            "map": {
+              "1": "CHARGING"
+            }
+          }
+        ]
+      },
+      "ggEquivalent": "engine functions read_headset_status / poll_connection_and_battery_status; events batteryEvent.batteryPercent, chargingEvent.chargingStatus, connectionEvent.connectionStatus",
+      "confidence": "observed-capture",
+      "evidence": [
+        "HeadsetControl steelseries_protocol.hpp readDeviceStatus",
+        "evidence/nova3x_ui_helpers.js module 97048, 45143",
+        "capture: nova3x_status_00.json"
+      ],
+      "verified": true
+    }
+  ]
+}

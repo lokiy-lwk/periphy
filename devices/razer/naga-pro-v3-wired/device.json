@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "naga-pro-v3-wired",
+  "name": "Naga Pro V3 (Wired)",
+  "vendor": "Razer",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x00e7",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x1f",
+      "regions": [
+        "logo",
+        "scrollWheel"
+      ]
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB Razer controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB id, name, HID detection data, transaction id, lighting zones and matrix layout from Controllers/RazerController/RazerDevices.{h,cpp} and the HID detector table. Facts only; no code copied."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F extended-matrix effect commands, region and effect ids. Interoperability analysis, facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          },
+          {
+            "value": "reactive",
+            "label": "Reactive"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": true
+      }
+    }
+  ],
+  "notes": "Not tested on hardware: commands are sent only with Experimental mode and \"Allow Razer device writes\" on, and only when you change a setting. Catalog note: OpenRGB device table: Naga Pro V3 (Wired) 1532:00e7, txid 0x1f, zones Logo/Scroll Wheel/Numpad; the driver has no numpad region id, so only logo and scrollWheel are addressable. No OpenRazer class exists for this model, so DPI, DPI stages, polling rate and battery are not mapped."
+}

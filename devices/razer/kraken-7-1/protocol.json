@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_kraken_7_1",
+  "name": "Razer Kraken 7.1",
+  "model": "razer_kraken_7_1",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    1281
+  ],
+  "source": "devices/razer/kraken-7-1 (OpenRazer razerkraken_driver.c/.h, facts only); not confirmed on hardware",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 4,
+    "reportLength": 36,
+    "method": "feature",
+    "responseTimeoutMs": 400,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "lighting.effect",
+      "description": "The Kraken 7.1 has a single logo LED (green, no colour choice on this model).",
+      "write": [
+        {
+          "bytes": [
+            0,
+            64,
+            1,
+            16,
+            8,
+            0
+          ]
+        },
+        {
+          "bytes": [
+            0,
+            64,
+            1,
+            16,
+            8,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "off": 0,
+              "static": 1,
+              "spectrum": 4,
+              "breathing": 11
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "OpenRazer razerkraken_driver.c: matrix_effect_none/spectrum/static/breath write destination 0x40 to LED mode address 0x1008 (razerkraken_driver.h); effect byte bit0 = on/static, bit1 = single-colour breathing, bit2 = spectrum, bit3 = sync. The static RGB report is skipped for this PID in OpenRazer (no colour support)."
+    }
+  ],
+  "queries": [
+    {
+      "id": "readFirmware",
+      "request": [
+        0,
+        32,
+        2,
+        0,
+        48
+      ],
+      "method": "feature",
+      "readFeature": true,
+      "expect": [
+        "firmware"
+      ],
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "firmware",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 5
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:firmwareMajor",
+          "offset": 1
+        },
+        {
+          "target": "extra:firmwareMinor",
+          "offset": 2
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Report: [report id 0x04, destination, length, address hi, address lo, 32 argument bytes] = 37 bytes, sent as a feature report with the id, so transport.reportLength is 36. Addresses big-endian.",
+    "Replies are the 33-byte input report 0x05: [0x05, data...]. Offsets in parsers index the payload without the report id, so data starts at offset 0.",
+    "Interface 3 is the OpenRazer binding for the Kraken family; usage page 0xFF00 / usage 1 is a placeholder until a device report confirms the collection."
+  ]
+}

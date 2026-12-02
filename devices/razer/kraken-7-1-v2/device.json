@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-7-1-v2",
+  "name": "Kraken 7.1 V2",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0510",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer razerkraken_driver.c (37-byte request report)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.c",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Report layout, destinations, reply report id, LED effect bitfield and the Kylie address map (static/breathing1 0x1741, custom 0x1189, LED mode 0x172D). Re-expressed; no code copied."
+    },
+    {
+      "title": "OpenRazer razerkraken_driver.h (address map)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.h",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "LED mode 0x172D, Kylie breathing 1/2/3 colour blocks."
+    },
+    {
+      "title": "OpenRazer headsets.py (RazerKraken71V2)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/daemon/openrazer_daemon/hardware/headsets.py",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Product name; effects: static, spectrum, none, single/dual/triple breathing."
+    },
+    {
+      "title": "Periphy USB id catalog",
+      "url": "local:D:/vendor-analysis/catalog/razer.json",
+      "license": "compiled from GPL-2.0 projects, facts only",
+      "note": "VID 0x1532, PID 0x0510, interface 3."
+    }
+  ],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing (one colour)"
+          }
+        ],
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": false
+      }
+    }
+  ],
+  "tested": [],
+  "notes": "Razer writes are gated: nothing is opened or sent unless Experimental mode and \"Allow Razer device writes\" are both on. Only Chroma lighting is exposed; dual and triple colour breathing are not offered (the data format carries one colour)."
+}

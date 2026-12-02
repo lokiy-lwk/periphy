@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "aerox_3",
+  "name": "SteelSeries Aerox 3",
+  "model": "aerox_3",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    6198
+  ],
+  "source": "rivalcfg aerox3.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [45, 1, 1, "{value}"],
+          "transform": {
+            "type": "map",
+            "map": {"200": 4, "300": 6, "400": 8, "500": 11, "600": 13, "700": 15, "800": 18, "900": 20, "1000": 22, "1100": 25, "1200": 27, "1300": 29, "1400": 32, "1500": 34, "1600": 36, "1700": 39, "1800": 41, "1900": 43, "2000": 46, "2100": 48, "2200": 50, "2300": 52, "2400": 55, "2500": 57, "2600": 59, "2700": 62, "2800": 64, "2900": 66, "3000": 69, "3100": 71, "3200": 73, "3300": 76, "3400": 78, "3500": 80, "3600": 83, "3700": 85, "3800": 87, "3900": 90, "4000": 92, "4100": 94, "4200": 97, "4300": 99, "4400": 101, "4500": 104, "4600": 106, "4700": 108, "4800": 111, "4900": 113, "5000": 115, "5100": 118, "5200": 120, "5300": 122, "5400": 125, "5500": 127, "5600": 129, "5700": 132, "5800": 134, "5900": 136, "6000": 139, "6100": 141, "6200": 143, "6300": 146, "6400": 148, "6500": 150, "6600": 153, "6700": 155, "6800": 157, "6900": 160, "7000": 162, "7100": 164, "7200": 167, "7300": 169, "7400": 171, "7500": 173, "7600": 176, "7700": 178, "7800": 180, "7900": 183, "8000": 185, "8100": 188, "8200": 190, "8300": 192, "8400": 195, "8500": 197}
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg aerox3.py sensitivity (WTFPL): command 0x2D, multidpi_range_choice with count=1 and selected preset 1, one dpi byte; values from devices/dpi/truemove_core.py. Sent as one preset, so the device keeps its other stages."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [43, "{value}"],
+          "transform": {"type": "map", "map": {"125": 4, "250": 3, "500": 2, "1000": 1}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg aerox3.py polling_rate (WTFPL): command 0x2B, codes 4/3/2/1 for 125/250/500/1000 Hz."
+    },
+    {
+      "key": "lighting.effect",
+      "write": [
+        {"when": ["off"], "bytes": [39, 0, 0]},
+        {"when": ["off"], "bytes": [34, 0]},
+        {"when": ["spectrum"], "bytes": [39, 1, 0]},
+        {"when": ["spectrum"], "bytes": [34, 7]}
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg aerox3.py default_lighting 0x27 <01 rainbow|00 off> and rainbow_effect 0x22 <mask> (WTFPL). 0x27 selects the start-up effect and 0x22 is the rainbow zone mask (0x07 = all three zones). Not observed."
+    },
+    {
+      "key": "lighting.brightness",
+      "write": [
+        {
+          "bytes": [35, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 100]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg aerox3.py led_brightness (WTFPL): command 0x23, 0-100 straight to 0x00-0x64."
+    },
+    {
+      "key": "lighting.zones",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "rivalcfg aerox3.py z1_color 0x21 01 / z2 0x21 02 / z3 0x21 04 take three colour bytes (<r><g><b>); a #rrggbb value cannot be split by the data format, so zone colours stay in the profile."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "notes": [
+    "Every write is inferred: rivalcfg is an open source (WTFPL) description of the commands, not a capture of this unit. Experimental mode is required.",
+    "DPI stages: the write sends the active stage's DPI as preset 1.",
+    "The device also accepts per-zone colours (0x21) and reactive colour (0x26); a colour value cannot be split into three bytes by this format.",
+    "rivalcfg writes packet_length 0 and hidapi pads; reportLength 63 assumes the usual 64-byte SteelSeries output report."
+  ]
+}

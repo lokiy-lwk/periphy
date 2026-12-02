@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-700",
+  "name": "Rival 700",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1700",
+      "role": "device",
+      "interface": 0,
+      "usagePage": "0xff00"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1730",
+      "role": "device",
+      "interface": 0,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 700 / 710 profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival700.py",
+      "license": "WTFPL",
+      "note": "USB ids 0x1700 Rival 700 and 0x1730 Rival 710; endpoint 0; sensitivity 0x03 0x00 0x01 with suffix 0x00 0x42 (100-12000 DPI -> 0x00-0x77), polling rate 0x04 0x00, logo/wheel RGB gradients 0x05 0x00, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 12000,
+        "step": 100,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          },
+          {
+            "id": "wheel",
+            "label": "Scroll wheel"
+          }
+        ],
+        "defaultColor": "#ff00e1"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI uses the standard mouse.dpi stage editor (active stage sent to preset 1) and polling is sent. Logo and wheel colours use an RGB-gradient feature report that byte templates cannot build, so lighting stays in the profile. 0x1730 is the Rival 710, which rivalcfg gives the same protocol."
+}

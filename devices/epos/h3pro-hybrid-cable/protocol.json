@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "epos_h3pro_hybrid_cable",
+  "name": "EPOS H3PRO Hybrid (USB cable)",
+  "model": "epos_h3pro_hybrid_cable",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5013,
+  "productIds": [257],
+  "source": "HeadsetControl lib/devices/epos_h3pro_hybrid.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65535,
+    "usage": 1,
+    "reportId": 1,
+    "reportLength": 106,
+    "method": "output",
+    "responseTimeoutMs": 700,
+    "writeGapMs": 20,
+    "checksum": { "type": "crc8", "poly": 7, "init": 255, "from": 12, "to": -1, "at": 10 }
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "description": "Raw device level 0..255.",
+      "write": [
+        {
+          "bytes": [235, 254, 1, 0, 4, 0, 1, 0, 6, 0, 0, 0, 10, 0, 11, 0, "{value:u16le}"],
+          "transform": { "type": "identity", "clamp": [0, 255] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): cabled headset target is TARGET_DEVICE 0x0001, command 0a/0b, little-endian 16-bit value."
+    },
+    {
+      "key": "filter.noiseSuppression",
+      "description": "Microphone noise cancellation on/off.",
+      "write": [
+        {
+          "bytes": [235, 254, 1, 0, 4, 0, 1, 0, 6, 0, 0, 0, 10, 0, 17, 0, "{value:u16le}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setNoiseFilter(): cabled target 0x0001, command 0a/11, value 0 or 1."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): cabled target 0x0001, command 12/03, one 16-bit little-endian percentage."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [235, 254, 1, 0, 4, 0, 1, 0, 4, 0, 0, 0, 18, 0, 3, 0],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): cabled target 0x0001, group 0x12, command 0x03."
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 235 },
+        { "offset": 1, "value": 254 },
+        { "offset": 4, "value": 4 },
+        { "offset": 12, "value": 18 },
+        { "offset": 13, "value": 0 },
+        { "offset": 14, "value": 3 },
+        { "offset": 15, "value": 0 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 16, "format": "u16le" },
+        { "target": "extra:batteryRaw", "offset": 16, "format": "u16le" }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets exclude the 0x01 report ID. Header: [0..1]=eb fe, [2..3]=version 0x0001, [4..5]=type 0x0004, [6..7]=target, [8..9]=payload length in bytes, [10..11]=CRC-8 word (low byte CRC, high byte 0), [12..]=payload words.",
+    "Cable mode addresses the headset directly at target 0x0001; the dongle pack uses target 0x0005 for the headset behind the dongle.",
+    "Checksum: CRC-8 poly 0x07, init 0xff over the payload words only; stored in the low byte at offset 10."
+  ]
+}

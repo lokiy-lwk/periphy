@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_pro_gamedac",
+  "name": "SteelSeries Arctis Pro (GameDAC)",
+  "model": "arctis_pro_gamedac",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4690,
+    4736
+  ],
+  "source": "HeadsetControl steelseries_arctis_7.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 5,
+    "usagePage": 65347,
+    "usage": 514,
+    "reportId": 6,
+    "reportLength": 30,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {"when": [0], "bytes": [53]},
+        {"when": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "bytes": [53, 1, 0, "{value}"], "transform": {"type": "identity", "clamp": [0, 18]}}
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7.hpp setSidetone (GPL-3.0): command 06 35 01 00 <level>, level 0..0x12; off sends 06 35."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [81, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7.hpp setInactiveTime (GPL-3.0): command 06 51 <minutes>, 0..90. Note the different opcode (0x51) from the Arctis 1 (0x53)."
+    },
+    {
+      "key": "headsetLights",
+      "label": "Headset LEDs",
+      "group": "Lighting",
+      "order": 10,
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "bytes": [85, 1, "{value}"],
+          "transform": {"type": "bool", "true": 2, "false": 0}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7.hpp setLights (GPL-3.0): command 06 55 01 02 (on) / 06 55 01 00 (off)."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7.hpp getChatmix (GPL-3.0): request 06 24, reply game data[2] / chat data[3] in 191..255. Read-only: no setter is documented."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getBattery",
+      "request": [24],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "inferred": true,
+      "match": [],
+      "fields": [
+        {"target": "battery", "offset": 1}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl's Arctis 7/Pro class covers 0x1252 (Arctis Pro 2019) and 0x1280 (Arctis Pro GameDAC) with the same opcodes. It writes 31-byte packets whose first byte is the report ID 0x06; the transport keeps it as reportId and pads a 30-byte payload.",
+    "Battery request 06 18 returns 8 bytes; the level is data[2], so payload offset 1 after the report ID is stripped. There is no charging or connection byte for this model.",
+    "ChatMix needs a separate request (06 24) whose reply is not distinguishable from the battery reply without a second parser; it is not polled here.",
+    "All writes and the save are inferred from HeadsetControl; experimental mode is required."
+  ]
+}

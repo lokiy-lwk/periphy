@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "virtuoso-xt",
+  "name": "Virtuoso XT / SE",
+  "vendor": "Corsair",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x1b1c", "productId": "0x0a64", "role": "dongle", "interface": 3, "usagePage": "0xff42" },
+    { "vendorId": "0x1b1c", "productId": "0x0a62", "role": "device", "interface": 3, "usagePage": "0xff42" },
+    { "vendorId": "0x1b1c", "productId": "0x0a3e", "role": "dongle", "interface": 3, "usagePage": "0xff42" },
+    { "vendorId": "0x1b1c", "productId": "0x0a3d", "role": "device", "interface": 3, "usagePage": "0xff42" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/corsair_virtuoso_xt.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/corsair_virtuoso_xt.hpp",
+      "license": "GPL-3.0",
+      "note": "Class CorsairVirtuosoXT: ids 0a64/0a62 (XT dongle/wired) and 0a3e/0a3d (SE dongle/wired), interface 3, usage page 0xff42, usage 1, bragi property framing on report 0x02 with replies on 0x01, property ids (brightness 0x02, mode 0x03, sleep 0x0d/0x0e, battery 0x0f/0x10, sidetone 0x46/0x47), ranges. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/corsair.json",
+      "license": "GPL-3.0",
+      "note": "Families 'Virtuoso XT' and 'Virtuoso SE', usage page 0xff42, interface 3; the catalog lists no sidetone for the SE, matching HeadsetControl's per-pid capability list."
+    },
+    {
+      "title": "HaloBattery: docs/protocols.md, Corsair Virtuoso RGB Wireless SE / XT",
+      "url": "https://github.com/HeyOkay/HaloBattery/blob/main/docs/protocols.md",
+      "license": "MIT",
+      "note": "Independent battery reader: 64-byte report framed on report 0x02, target 0x09 (headset behind a receiver) or 0x08 (device), command 0x02 GET, property 0x0F level in tenths of a percent and 0x10 charge state; answer on report 0x01 as [01][source][echo][status][u32le]. Used to confirm the request/reply sizes and offsets. Facts only; no code copied."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          { "value": 0, "label": "Never" },
+          { "value": 10, "label": "10 minutes" },
+          { "value": 20, "label": "20 minutes" },
+          { "value": 30, "label": "30 minutes" },
+          { "value": 60, "label": "60 minutes" },
+          { "value": 90, "label": "90 minutes" }
+        ],
+        "default": 30
+      }
+    },
+    { "id": "status.battery" }
+  ],
+  "notes": "Both XT ids and both SE ids share one protocol (HeadsetControl drives them with one class). Writes need software mode (property 0x03 = 2) and are followed by hardware mode (0x03 = 1); the pack brackets every write list with those two frames. The wire reports are 64 bytes including the report ID, so transport.reportLength is 63. Sidetone is documented for the XT only (SE has none). Reads and writes address target 0x09; the wired XT answers on 0x08 with reply source 0x00 and is not addressed correctly by this pack yet. Battery level is tenths of a percent; the auto-off timeout is written as a u32 in milliseconds, one gated write per offered minute value because the engine has no u32 formatter."
+}

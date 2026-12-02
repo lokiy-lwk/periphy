@@ -1,0 +1,634 @@
+{
+ "schema": "periphy.eqpresets/1",
+ "model": "razer_kraken_v3_pro",
+ "source": "razer-analysis/kraken-v3-pro-protocol.json setEqualizer.presets (converted by scripts/import-specs.mjs)",
+ "builtIn": [
+  {
+   "id": "razer-default",
+   "name": "Flat",
+   "category": "Built-in",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 0,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-game",
+   "name": "Game",
+   "category": "Built-in",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 5,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 2,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-movie",
+   "name": "Movie",
+   "category": "Built-in",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 3,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-music",
+   "name": "Music",
+   "category": "Built-in",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 2,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 0,
+     "q": 1.414
+    }
+   ]
+  }
+ ],
+ "game": [],
+ "micPresets": [
+  {
+   "id": "razer-mic-default",
+   "name": "Flat",
+   "category": "Microphone",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 0,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-mic-micboost",
+   "name": "Micboost",
+   "category": "Microphone",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 0,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 2,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": 5,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 5,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 5,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 1,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-mic-broadcast",
+   "name": "Broadcast",
+   "category": "Microphone",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": 4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": -2,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": -7,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": -4,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": -2,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": -3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": -5,
+     "q": 1.414
+    }
+   ]
+  },
+  {
+   "id": "razer-mic-conference",
+   "name": "Conference",
+   "category": "Microphone",
+   "builtIn": true,
+   "bands": [
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 31,
+     "gain": -8,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 63,
+     "gain": -7,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 125,
+     "gain": -5,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 250,
+     "gain": -3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 500,
+     "gain": -1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 1000,
+     "gain": 1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 2000,
+     "gain": 3,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 4000,
+     "gain": 2,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 8000,
+     "gain": 1,
+     "q": 1.414
+    },
+    {
+     "enabled": true,
+     "type": "peaking",
+     "frequency": 16000,
+     "gain": 0,
+     "q": 1.414
+    }
+   ]
+  }
+ ]
+}

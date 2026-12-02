@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "mx-ergo",
+  "name": "MX Ergo",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0x406f",
+      "role": "dongle"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {
+      "wireless": true,
+      "receiver": "unifying"
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "Logitech MX Ergo technical specifications",
+      "url": "https://support.logi.com/hc/en-us/articles/360023463493-MX-Ergo-Wireless-Trackball-Technical-Specifications",
+      "license": "Proprietary specification (facts only)",
+      "note": "Published DPI range, report rate and connection details; no code or data table copied."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 512,
+        "max": 2048,
+        "step": 1,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0,
+        "overrides": {
+          "dpi": {
+            "description": "HID++ keeps one DPI value (feature 0x2201/0x2202); the driver reads the current DPI from the mouse and writes only the value you pick. Declared range 512-2048 DPI from the published specification; the device-reported sensor list replaces it at connect."
+          }
+        }
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125
+        ],
+        "default": 125
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 over the vendor control collection (usage page 0xFF00). Reads (feature discovery, DPI, polling rate, battery, firmware version, name) run on connect; writes need Experimental mode. Not tested on hardware. 0x406f = MX Ergo wireless id (libratbag). Trackball with a precision-mode button: 512-2048 DPI. No RGB lighting."
+}

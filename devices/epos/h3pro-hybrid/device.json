@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "h3pro-hybrid",
+  "name": "H3PRO Hybrid (USB dongle)",
+  "vendor": "EPOS",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x1395", "productId": "0x0303", "role": "dongle", "interface": 3, "usagePage": "0xffff" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/epos_h3pro_hybrid.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/epos_h3pro_hybrid.hpp",
+      "license": "GPL-3.0",
+      "note": "USB ids 1395:0303 (dongle) and 1395:0101 (cable), interface 3 usage page 0xffff usage 0x0001, 107-byte report 0x01. Frame eb fe, version 0x0001, type 0x0004, target, payload length, CRC-8 (poly 0x07, init 0xff) over the payload words. Commands 01/09 link, 12/03 battery, 0a/0b sidetone set, 0a/0c sidetone get, 0a/11 noise filter set. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 255, "default": 100 } },
+    { "id": "mic.noiseSuppression" },
+    { "id": "status.battery" }
+  ],
+  "notes": "Wireless use through the USB dongle (PID 0x0303), which relays commands to the headset at target 0x0005. The cabled headset (PID 0x0101) is a separate pack because the same commands then target 0x0001. Every request carries a CRC-8 over its variable-length payload; all writes are inferred and Experimental-only."
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "corsair_void_headset",
+  "name": "Corsair Void (wired and Pro Wireless)",
+  "model": "corsair_void_headset",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 6940,
+  "productIds": [
+    6940,
+    2580,
+    2586,
+    2582,
+    6951,
+    2583,
+    2589,
+    2616,
+    2639,
+    2641,
+    2642,
+    2645,
+    2646,
+    2603,
+    2677,
+    6947,
+    6953,
+    6954,
+    6955
+  ],
+  "source": "HeadsetControl lib/devices/corsair_void_rich.hpp and corsair_device.hpp (GPL-3.0), class CorsairVoidRich",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65477,
+    "usage": 1,
+    "reportId": 201,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 20,
+    "denyUsagePages": [65280]
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "reportId": 255,
+          "reportLength": 63,
+          "method": "feature",
+          "bytes": ["0x0B", "0x00", "0xFF", "0x04", "0x0E", "0xFF", "0x05", "0x01", "0x04", "0x00", "{value}"],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 200, "outMax": 255, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl corsair_void_rich.hpp setSidetone(): 64-byte feature report, report ID 0xFF, payload 0B 00 FF 04 0E FF 05 01 04 00 <level> with level = 200 + round(value * 55 / 128). Linux hid-corsair-void.c sends the same report with SIDETONE_REQUEST_ID 0xFF (12 bytes; the kernel pads to the descriptor length). Per-write reportId 0xFF and reportLength 63 are now expressible."
+    },
+    {
+      "key": "lights",
+      "label": "Lights",
+      "group": "Lighting",
+      "kind": "toggle",
+      "default": true,
+      "order": 10,
+      "description": "Turn the ear-cup lighting on or off.",
+      "write": [
+        {
+          "reportId": 200,
+          "reportLength": 2,
+          "bytes": ["{value}", "0x00"],
+          "transform": { "type": "bool", "true": 0, "false": 1 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl corsair_void_rich.hpp setLights(): output report ID 0xC8 with payload <0x00 on | 0x01 off> 0x00. Linux hid-corsair-void.c sends the same 3-byte report with report ID 0xC8. Per-write reportId/reportLength now express it."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl corsair_void_rich.hpp getBattery(): output report ID 0xC9 with payload 0x64; the answer is a 5-byte input report [0]=0x64 report ID [1]=power flags [2]=level 0-100 with mic-up in bit 7 [3]=connection 177 when normal [4]=status: 0 disconnected, 1 normal, 2 low, 4/5 charging. Linux hid-corsair-void.c documents the same report IDs (status request 0xC9, status report 0x64) and connection status 177."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getBattery",
+      "reportId": 201,
+      "reportLength": 5,
+      "request": ["0x64"],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [{ "offset": 0, "value": 100 }],
+      "fields": [
+        { "target": "extra:linkStatus", "offset": 4 },
+        { "target": "battery", "offset": 2, "mask": 127 },
+        { "target": "charging", "offset": 4, "mask": 4, "shift": 2 },
+        { "target": "extra:micMuted", "offset": 2, "mask": 128, "shift": 7 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Report IDs: the device uses one report ID per command, not one per device. Battery: output 0xC9 (payload 0x64), answer input 0x64. Sidetone: feature 0xFF. Lights: output 0xC8. Notification sound: output 0xCA. firmware: output 0x66. Linux hid-corsair-void.c lists the same constants (CORSAIR_VOID_STATUS_REQUEST_ID 0xC9, STATUS_REPORT_ID 0x64, FIRMWARE_REPORT_ID 0x66, SIDETONE_REQUEST_ID 0xFF).",
+    "transport.reportId is 0xC9 (battery) and the answer keeps its own 0x64 report ID, which is why the parser matches 100 at offset 0. Per-write reportId/reportLength overrides now frame sidetone on 0xFF (63 payload bytes, feature) and lights on 0xC8 (2 payload bytes); the battery query pins report 0xC9 / length 5. The notification sound 0xCA remains unoffered: it is a one-shot action rather than a stored setting.",
+    "transport.reportLength is 63, the longest payload in this pack (the 64-byte feature report for sidetone); the battery query and the lights write set their own shorter reportLength. HIDAPI pads shorter writes up to the descriptor's output report length. The real descriptor length is not recorded by any source.",
+    "There is no commit/save command: HeadsetControl writes each setting straight to the headset.",
+    "The battery byte carries a mic-up flag (bit 7), reported as extra:micMuted. The mic is muted by flipping the boom up; there is no mute command.",
+    "extra:linkStatus is HeadsetControl's status byte: 0 = headset disconnected from the receiver, 1 = normal, 2 = low battery, 4/5 = charging (3 = critical, sent during shutdown, per the Linux driver)."
+  ]
+}

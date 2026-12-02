@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "h3pro-hybrid-cable",
+  "name": "H3PRO Hybrid (USB cable)",
+  "vendor": "EPOS",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x1395", "productId": "0x0101", "role": "device", "interface": 3, "usagePage": "0xffff" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/epos_h3pro_hybrid.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/epos_h3pro_hybrid.hpp",
+      "license": "GPL-3.0",
+      "note": "Cable PID 0x0101, same 0xffff/0x0001 interface 3 collection and 107-byte report 0x01 as the dongle. The headset is addressed directly at target 0x0001 instead of 0x0005. Commands 12/03 battery, 0a/0b sidetone set, 0a/11 noise filter set. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 255, "default": 100 } },
+    { "id": "mic.noiseSuppression" },
+    { "id": "status.battery" }
+  ],
+  "notes": "Cabled use (PID 0x0101): the headset itself answers at target 0x0001, so this pack duplicates the dongle pack with that target. The dongle-only link command 01/09 does not apply. All writes are inferred and Experimental-only."
+}

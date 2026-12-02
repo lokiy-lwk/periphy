@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "maxwell-2",
+  "name": "Maxwell 2",
+  "vendor": "Audeze",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x3329", "productId": "0x4b29", "role": "dongle", "interface": 5, "usagePage": "0xff13" },
+    { "vendorId": "0x3329", "productId": "0x4b28", "role": "dongle", "interface": 5, "usagePage": "0xff13" },
+    { "vendorId": "0x3329", "productId": "0x4ba9", "role": "dongle", "interface": 5, "usagePage": "0xff13" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/audeze_maxwell2.hpp and audeze_maxwell_device.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/audeze_maxwell2.hpp",
+      "license": "GPL-3.0",
+      "note": "USB ids 3329:4b29/4b28/4ba9, usage page 0xff13 usage 0x01 interface 5, and the shared Maxwell command framing. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "headset.chatMix", "params": { "min": 0, "max": 20, "default": 10 } },
+    { "id": "power.autoOff", "params": {
+      "options": [
+        { "value": 0, "label": "Never" },
+        { "value": 5, "label": "5 minutes" },
+        { "value": 10, "label": "10 minutes" },
+        { "value": 15, "label": "15 minutes" },
+        { "value": 30, "label": "30 minutes" },
+        { "value": 45, "label": "45 minutes" },
+        { "value": 60, "label": "1 hour" },
+        { "value": 90, "label": "1.5 hours" },
+        { "value": 120, "label": "2 hours" },
+        { "value": 240, "label": "4 hours" },
+        { "value": 360, "label": "6 hours" }
+      ],
+      "default": 30
+    } },
+    { "id": "status.battery" }
+  ],
+  "notes": "Same Airoha control protocol as the original Maxwell, on interface 5. All writes are inferred and need Experimental mode. Maxwell 2 may ignore a sidetone level write unless sidetone was enabled in Audeze's app, because HeadsetControl first toggles parameter 0x07 after reading its current state. No volume limiter capability is declared by HeadsetControl for this model. The parametric EQ write is not implemented."
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "sensei_raw",
+  "name": "SteelSeries Sensei [RAW]",
+  "model": "sensei_raw",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    4969,
+    4962,
+    4973,
+    4975,
+    4992,
+    5008
+  ],
+  "source": "rivalcfg sensei_raw.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "linear",
+            "inMin": 90,
+            "inMax": 5670,
+            "outMin": 1,
+            "outMax": 63,
+            "round": "round",
+            "clamp": [
+              90,
+              5670
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_raw.py sensitivity1: 0x03 0x01, input 90-5670 step 90 mapped to output 1-63. The active stage is written as preset 1."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_raw.py polling_rate: 0x04 0x00, codes 4/3/2/1."
+    },
+    {
+      "key": "lighting.effect",
+      "write": [
+        {
+          "bytes": [
+            7,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "static": 1,
+              "breathing": 3
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_raw.py light_effect: 0x07 0x01, 0x01 steady, 0x03 breath."
+    },
+    {
+      "key": "lighting.brightness",
+      "label": "LED brightness",
+      "group": "Lighting",
+      "kind": "select",
+      "options": [
+        {
+          "value": 1,
+          "label": "Off"
+        },
+        {
+          "value": 2,
+          "label": "Low"
+        },
+        {
+          "value": 3,
+          "label": "Medium"
+        },
+        {
+          "value": 4,
+          "label": "High"
+        }
+      ],
+      "default": 1,
+      "write": [
+        {
+          "bytes": [
+            5,
+            1,
+            "{value}"
+          ]
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_raw.py led_brightness: 0x05 0x01, 1 off / 2 low / 3 medium / 4 high."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg Sensei [RAW] profile; experimental mode is required.",
+    "DPI stages send the active stage's DPI as preset 1.",
+    "The single LED colour (0x05 0x00 <rgb>) is not exposed because the data format cannot split a #rrggbb value."
+  ]
+}

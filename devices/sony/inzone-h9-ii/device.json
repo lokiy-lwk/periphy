@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "inzone-h9-ii",
+  "name": "INZONE H9 II",
+  "vendor": "Sony",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x054c", "productId": "0x0fa8", "role": "dongle", "interface": 5, "usagePage": "0xff04" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/sony_inzone_h9_ii.hpp and protocols/sony_inzone_protocol.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/sony_inzone_h9_ii.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 054c:0fa8, Sony vendor collection usage page 0xff04 usage 0x0001 interface 5 (INZONE Hub MI_05&COL03), 64-byte report 0x02. Same Sony HCI shell as the H5. Event ids 0x04 battery, 0x22 chat mix, 0x23 sidetone, 0x24 mic mute/volume, 0x81 auto power off, 0x84 voice prompts, 0x63 Bluetooth startup, 0x43 ANC startup mode, 0x8f mic attachment. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "status.battery" },
+    { "id": "headset.chatMix", "params": { "min": 0, "max": 90, "default": 45 } },
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 128, "default": 0 } },
+    { "id": "power.autoOff", "params": {
+      "options": [
+        { "value": 0, "label": "Never" },
+        { "value": 5, "label": "5 minutes" },
+        { "value": 15, "label": "15 minutes" },
+        { "value": 30, "label": "30 minutes" },
+        { "value": 60, "label": "1 hour" },
+        { "value": 180, "label": "3 hours" }
+      ],
+      "default": 15
+    } }
+  ],
+  "notes": "Same Sony HCI-over-HID shell as the H5, with the H9 II's own settings. ANC mode and button modes are not exposed: the documented SET carries the current ambient level and voice focus, and the engine has no read-modify-write, so writing them would clobber the values configured in INZONE Hub. All writes are inferred and Experimental-only."
+}

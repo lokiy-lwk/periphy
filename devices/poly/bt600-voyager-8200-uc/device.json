@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "bt600-voyager-8200-uc",
+  "name": "Voyager 8200 UC (BT600)",
+  "vendor": "Poly",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x047f", "productId": "0x02ee", "role": "dongle", "interface": 3, "usagePage": "0xffa2" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/plantronics_bt600.hpp and protocols/poly_protocol.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/plantronics_bt600.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 047f:02ee, vendor collection usage page 0xffa2 usage 0x03 interface 3, 64-byte output report 0x07. Session sequence 06 01 nudge, HELLO to dongle (addr 0x00), HELLO to headset (addr 0x20), both awaiting an op 0x08 ack. GET 0x02 / SET 0x05 with group/item; battery 0A/1A, sidetone 04/10, online LED 04/09, notification tones 04/11, TWA limit 0F/0E. Verified live by HeadsetControl with a Voyager 8200 UC. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 2, "default": 1 } },
+    { "id": "headset.volumeLimiter" },
+    { "id": "status.battery" }
+  ],
+  "notes": "The dongle ignores GET/SET until the HELLO sessions are open, so protocol.json runs the documented attach sequence on connect: the 06 01 output report, a HELLO to the dongle, then a HELLO to the headset, each HELLO waiting for its op 0x08 acknowledgement. Sidetone is three discrete levels (0 low, 1 medium, 2 high), not a continuous slider. All writes are inferred and Experimental-only."
+}

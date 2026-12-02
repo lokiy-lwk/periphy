@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g700",
+  "name": "G700 Gaming Mouse",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0xc06b", "role": "device", "interface": 1 }
+  ],
+  "support": "experimental",
+  "driver": { "type": "builtin", "id": "builtin:logitech-hidpp10", "options": {} },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "HID++ 1.0 framing, request ids and battery/DPI/firmware register encodings (lib/logitech_receiver/hidpp10.py, hidpp10_constants.py, base.py, settings_templates.py); the G700 USB id, WPID 1023 and protocol-1.0 descriptor with BATTERY_STATUS (descriptors.py). Facts adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB id, hidpp10 driver family, DPI range and profile type (data/devices/logitech-g700.device; HID++ 1.0 register framing in src/hidpp10.c)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100, "max": 1400, "step": 100, "minStages": 1, "maxStages": 1, "colors": false,
+        "stages": [{ "dpi": 800, "color": "#ffffff" }], "active": 0, "experimental": true,
+        "overrides": {
+          "dpi": { "description": "HID++ 1.0 register 0x63 holds one sensitivity byte (0x81-0x8E = 100-1400 DPI). The driver reads and writes only that byte and hides the control when the register does not answer. Onboard profile DPI is never written." }
+        }
+      }
+    },
+    { "id": "status.battery", "params": {} },
+    { "id": "status.firmware", "params": {} }
+  ],
+  "notes": "HID++ 1.0 over register framing (report 0x10, request id 0x8100|register). 0xc06b is the G700 over USB (Solaar descriptors, libratbag); Solaar's descriptor lists battery register 0x07. Writes (DPI 0x63) need Experimental mode. The wireless receiver id 0xc531 is not listed here because another pack already declares it and because Solaar identifies c531 as a nano receiver, not the mouse. No name, polling-rate or user-lighting register exists for HID++ 1.0; profile DPI up to 5700 is not implemented because it writes onboard profile memory."
+}

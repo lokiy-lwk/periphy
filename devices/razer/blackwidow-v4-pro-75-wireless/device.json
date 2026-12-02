@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "blackwidow-v4-pro-75-wireless",
+  "name": "BlackWidow V4 Pro 75% (Wireless)",
+  "vendor": "Razer",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x02b4",
+      "role": "device",
+      "interface": 2
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x1f",
+      "matrix": [
+        6,
+        18
+      ],
+      "regions": [
+        "backlight"
+      ]
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB Razer controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB id 0x02b4, HID interface 2, transaction id 0x1f, extended-matrix type, backlight LED and the 6x18 key matrix. Facts only; no code copied."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F commands, custom-frame rows, region and effect ids. Interoperability analysis, facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          },
+          {
+            "value": "reactive",
+            "label": "Reactive"
+          },
+          {
+            "value": "perKey",
+            "label": "Per key"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": true
+      }
+    },
+    {
+      "id": "lighting.perKey",
+      "params": {
+        "board": "tkl",
+        "defaultColor": "#00ff00"
+      }
+    }
+  ],
+  "notes": "Added from OpenRGB's Razer device table (USB id, transaction id, extended matrix and 6x18 layout); not tested on hardware. Commands are sent only with Experimental mode and \"Allow Razer device writes\" on. Polling rate, battery probes and the wireless link status are not declared because those layouts are not confirmed for this model."
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "viper-v3-pro-wireless",
+  "name": "Viper V3 Pro (Wireless)",
+  "vendor": "Razer",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x00c1",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x1f",
+      "polling": "extended"
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer",
+      "url": "https://github.com/openrazer/openrazer",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids, name, transaction id, DPI max, polling rates, lighting zones and effects, battery level and charging (commit dac0e0e). Re-expressed; no code copied."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F commands, region and effect ids. Interoperability analysis, facts only."
+    },
+    {
+      "title": "freenapse: FEATURES.md (Synapse 4 sensor facts)",
+      "url": "https://github.com/MatthewSaintBull/freenapse/blob/main/FEATURES.md",
+      "license": "MIT (facts only)",
+      "note": "Sensor class 0x0B commands used by Synapse 4: setSensorState 0x0B/0x03 [0,4,state], setLiftOff 0x0B/0x0B [0,4,mode,height] and getLiftOff 0x0B/0x8B. The symmetric 1/2/3 mm lift setting is verified on the Viper V3 Pro (wireless 0x00c1). Facts re-expressed; no code copied."
+    },
+    {
+      "title": "razerqdhid: cmd_sensor-en.md",
+      "url": "https://github.com/geezmolycos/razerqdhid/blob/main/docs/cmd_sensor-en.md",
+      "license": "MIT (facts only)",
+      "note": "Class 0x0B sensor command ids, the 0x04 proximity sensor id, and the lift value table (mode 1, height 0-2 = symmetric 1-3 mm). Read command 0x0B/0x8B with a 2-byte data field."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 35000,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0
+      }
+    },
+    {
+      "id": "mouse.liftOff",
+      "params": {
+        "options": [
+          { "value": 1, "label": "1 mm" },
+          { "value": 2, "label": "2 mm" },
+          { "value": 3, "label": "3 mm" }
+        ],
+        "default": 2,
+        "overrides": {
+          "liftOff": {
+            "description": "Symmetric fixed lift-off distance (1-3 mm) on the Focus Pro proximity sensor: class 0x0B, state 0x0B/0x03 then lift 0x0B/0x0B. Read back with 0x0B/0x8B; hidden if the device does not answer."
+          }
+        }
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          500,
+          1000
+        ],
+        "default": 1000
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Generated from the Periphy device catalog (confidence high), with sensor lift-off facts from freenapse and razerqdhid. Not tested on hardware: commands are sent only with Experimental mode and \"Allow Razer device writes\" on, and only when you change a setting. Lift-off (1/2/3 mm, class 0x0B) is read at connect and written as state 0x0B/0x03 then 0x0B/0x0B; the control is hidden if the device refuses the read. Catalog note: OpenRazer define: VIPER_V3_PRO_WIRELESS; OpenRazer class: RazerViperV3ProWireless (mouse.py); driver txid by function: 0x1f x17, 0xff x2; most frequent shown"
+}

@@ -1,0 +1,184 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "astro_a50_gen5",
+  "name": "ASTRO A50 Gen 5",
+  "model": "astro_a50_gen5",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1133,
+  "productIds": [2844],
+  "source": "HeadsetControl lib/devices/logitech_astro_a50.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 8,
+    "usagePage": 65330,
+    "usage": 116,
+    "reportId": 2,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 1200,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [12, 6, 0, 9, 28, 1, 255, "{value}"],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 6, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): 02 0c 06 00 09 1c 01 ff <level>; only 0x00 and 0x06 were observed, so the device range is assumed 0..6."
+    },
+    {
+      "key": "headsetVolume",
+      "label": "Headset volume",
+      "group": "Audio",
+      "kind": "slider",
+      "min": 0,
+      "max": 128,
+      "step": 1,
+      "default": 64,
+      "write": [
+        {
+          "bytes": [12, 5, 0, 8, 27, 255, "{value}"],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 21, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setHeadsetVolume(): 02 0c 05 00 08 1b ff <level 0..21>. The wheel has 22 steps."
+    },
+    {
+      "key": "lights",
+      "label": "Dock LED",
+      "group": "Lighting",
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "bytes": [12, 4, 0, 15, 28, "{value}"],
+          "transform": { "type": "bool", "true": 100, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setLights(): 02 0c 04 00 0f 1c <brightness 0..100>; on = 100, off = 0."
+    },
+    {
+      "key": "noiseFilter",
+      "label": "Mic noise gate",
+      "group": "Microphone",
+      "kind": "select",
+      "options": [
+        { "value": 0, "label": "Off" },
+        { "value": 1, "label": "Night" },
+        { "value": 4, "label": "Tournament" }
+      ],
+      "default": 0,
+      "write": [
+        {
+          "bytes": [12, 4, 0, 20, 45, "{value}"],
+          "transform": { "type": "identity", "clamp": [0, 4] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setNoiseFilter(): 02 0c 04 00 14 2d <v>, mode bytes 0x00/0x01/0x04 for Off/Night/Tournament."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [12, 56, 0, 13, 44, 1, 3, 0, "{eq}"],
+          "transform": { "type": "identity" }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setParametricEqualizer(): 02 0c 38 00 0d 2c 01 03 00 + 10 bands [freqBE16][Q LE16][gain], gain byte = 120 + dB*20 (20 units per dB), Q = value/32.",
+      "eqEncoding": {
+        "band": [
+          { "field": "frequency", "format": "u16be", "transform": { "type": "identity", "clamp": [20, 20000] } },
+          { "field": "q", "format": "u16le", "transform": { "type": "scale", "multiply": 32, "clamp": [0.05, 7.969] } },
+          { "field": "gain", "format": "s8", "transform": { "type": "scale", "multiply": 20, "add": 120, "clamp": [-6, 6] } }
+        ],
+        "filterTypeCodes": { "peaking": 1 },
+        "bandCount": 10,
+        "disabledBand": { "frequency": 20, "gain": 0, "q": 0.6875 }
+      }
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): GET 02 0c 03 00 06 0c; reply percent at report byte 6, dock/charging flag at byte 8."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [12, 3, 0, 6, 12],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "chatmix",
+      "request": [12, 3, 0, 10, 12],
+      "expect": ["chatmix"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "volume",
+      "request": [12, 3, 0, 8, 12],
+      "expect": ["volume"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 12 },
+        { "offset": 3, "value": 6 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 5 },
+        { "target": "charging", "offset": 7, "map": { "0": false, "*": true } },
+        { "target": "extra:chargingRaw", "offset": 7 }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "chatmix",
+      "match": [
+        { "offset": 0, "value": 12 },
+        { "offset": 3, "value": 10 }
+      ],
+      "fields": [
+        { "target": "setting:chatMix", "offset": 5, "transform": { "type": "invert", "max": 12 } },
+        { "target": "extra:chatMixRaw", "offset": 5 }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "volume",
+      "match": [
+        { "offset": 0, "value": 12 },
+        { "offset": 3, "value": 8 }
+      ],
+      "fields": [
+        { "target": "setting:headsetVolume", "offset": 7, "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 21, "round": "round", "clamp": [0, 128] } }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Payload offsets exclude the 0x02 report ID: [0]=0x0c, [1]=LEN, [2]=0x00, [3]=command, [4]=handle, [5..]=payload.",
+    "A GET carries LEN 3 and a SET's LEN is 3 + payload length. Every frame is padded to 64 bytes.",
+    "ChatMix raw is 0..12 where 0 is full chat and 12 is full game; the parser inverts it to the standard 0 = game, 12 = chat slider. The base only reports it, so the slider is read-only in practice.",
+    "The parametric EQ write replaces all ten bands in one report; gains are limited to -6..+6 dB and Q to 0.05..7.969 (the device accepts down to 0.031)."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-v4",
+  "name": "Kraken V4 (Wired)",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x056b",
+      "role": "device",
+      "interface": 5,
+      "usagePage": "0xff14"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB",
+      "url": "https://github.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0",
+      "note": "Facts only (read from the local catalog D:\\vendor-analysis\\catalog\\razer.json): USB id 0x056b, lighting on usage page 0xFF14 interface 5."
+    },
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Razer control interface family (usage page 0xFF00, 36-byte report) and the 0x03/0x09 battery request/response used by the inferred battery read. Not confirmed for this model; no code copied."
+    }
+  ],
+  "tested": [],
+  "notes": "Razer protocol pack: inactive unless Experimental mode and \"Allow Razer device writes\" are both on. Only a feature-report battery read is expected to travel; the 0xFF14 lighting interface is documented but never written by Periphy."
+}

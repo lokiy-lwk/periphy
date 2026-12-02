@@ -1,0 +1,40 @@
+/* Device library (features/catalog): catalogue source, filters and pack rows. */
+
+.lib-url { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.lib-url-row { display: flex; gap: 8px; align-items: center; }
+.lib-url-row .text-input { flex: 1; min-width: 0; }
+
+.lib-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.lib-search {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 180px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); color: var(--text-3);
+}
+.lib-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.lib-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; color: var(--text-1); }
+.lib-search input::placeholder { color: var(--text-3); }
+.lib-select { width: auto; min-width: 140px; height: 32px; flex: none; }
+
+.lib-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lib-pack {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 10px; border-bottom: 1px solid var(--line-1);
+}
+.lib-pack:last-child { border-bottom: 0; }
+.lib-pack-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lib-pack-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+.lib-path { color: var(--text-3); font-size: 11px; }
+.lib-pack-meta { color: var(--text-3); font-size: 11.5px; overflow-wrap: anywhere; }
+.lib-pack-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.lib-pack-actions { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+
+.lib-pr {
+  margin: 0; max-height: 420px; overflow: auto; padding: 12px; border-radius: var(--r-2);
+  border: 1px solid var(--line-1); background: var(--bg-0); color: var(--text-2);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.lib-pr-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+@media (max-width: 820px) {
+  .lib-pack { flex-direction: column; align-items: flex-start; }
+  .lib-pack-actions { justify-content: flex-start; }
+}

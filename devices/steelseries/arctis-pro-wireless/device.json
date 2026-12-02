@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-pro-wireless",
+  "name": "Arctis Pro Wireless",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1290",
+      "role": "dongle",
+      "interface": 0,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "HeadsetControl (SteelSeries Arctis Pro Wireless)",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_pro_wireless (0x1290): sidetone 0x39 0xAA (0-9), inactive time 0x3C 0xAA (10-minute steps), battery request 0x40 0xAA (raw 0-4), status request 0x41 0xAA, save 0x90 0xAA. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 9,
+        "default": 0
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 10,
+            "label": "10 minutes"
+          },
+          {
+            "value": 20,
+            "label": "20 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 40,
+            "label": "40 minutes"
+          },
+          {
+            "value": 50,
+            "label": "50 minutes"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 70,
+            "label": "70 minutes"
+          },
+          {
+            "value": 80,
+            "label": "80 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: opcodes and the 0-4 battery scale come from HeadsetControl (GPL-3.0) and have not been checked on hardware. Sidetone (0-9), auto power-off in 10-minute steps and the battery query are sent; every setter is followed by save 0x90 0xAA. The separate offline check (0x41) is not polled because the JSON query model cannot branch on its reply."
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_7x_plus",
+  "name": "SteelSeries Arctis 7X+",
+  "model": "arctis_7x_plus",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8726
+  ],
+  "source": "HeadsetControl steelseries_arctis_7_plus.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [57, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 3]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setSidetone (GPL-3.0), which lists 0x2216 (Arctis 7+ Xbox = 7X+): command 00 39 <level>, four levels 0..3."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [163, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setInactiveTime (GPL-3.0): command 00 A3 <minutes>, 0..90."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [51, "{eq}", 0]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "gain",
+            "format": "u8",
+            "transform": {"type": "scale", "multiply": 2, "add": 24, "round": "round", "clamp": [-12, 12]}
+          }
+        ],
+        "bandCount": 10
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_7_plus.hpp setEqualizer (GPL-3.0): command 00 33, ten gains (0x18 = 0 dB, +2 per dB) and a 0x00 terminator."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "HeadsetControl reads the dial from status bytes data[4] (game) and data[5] (chat); no setter is documented."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 1, "map": {"1": false, "*": true}},
+        {"target": "connection", "offset": 1, "map": {"1": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 1},
+        {"target": "battery", "offset": 2, "transform": {"type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 4}},
+        {"target": "charging", "offset": 3, "map": {"1": true, "*": false}},
+        {"target": "extra:chatGame", "offset": 4},
+        {"target": "extra:chatChat", "offset": 5}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Same protocol family as the Arctis 7+ (HeadsetControl lists 0x2216 as 'Arctis 7+ Xbox', the GG slug is arctis_7x_plus_tx).",
+    "64-byte reports on usage page 0xFFC0, usage 0x01, interface 3, report ID 0.",
+    "Every setter is followed by save 00 09 in HeadsetControl; marked inferred and only sent in Experimental mode."
+  ]
+}

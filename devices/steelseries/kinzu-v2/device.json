@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kinzu-v2",
+  "name": "Kinzu v2",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1366",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1378",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (kinzuv2.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/kinzuv2.py",
+      "license": "WTFPL",
+      "note": "Kinzu v2 / Kinzu v2 Pro sensitivity presets 0x03 0x01/0x02, polling 0x04 0x00, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1366 (Kinzu v2 Pro Edition) and 0x1378 (Kinzu v2); DPI 400-3200, polling 125-1000 Hz."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 400,
+        "max": 3200,
+        "step": 400,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Kinzu v2 profile and has not been checked on hardware. The device becomes laggy when commands are sent too quickly, so the pack keeps a 20 ms gap between writes."
+}

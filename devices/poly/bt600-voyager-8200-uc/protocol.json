@@ -1,0 +1,186 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "poly_bt600_voyager_8200_uc",
+  "name": "Poly Voyager 8200 UC (BT600)",
+  "model": "poly_bt600_voyager_8200_uc",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1151,
+  "productIds": [750],
+  "source": "HeadsetControl lib/devices/plantronics_bt600.hpp + protocols/poly_protocol.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65442,
+    "usage": 3,
+    "reportId": 7,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 1000,
+    "writeGapMs": 20
+  },
+  "handshake": [
+    {
+      "kind": "write",
+      "reportId": 6,
+      "reportLength": 1,
+      "method": "output",
+      "bytes": [1],
+      "description": "Windows attach nudge: output report 06 01 (BT600 only)."
+    },
+    {
+      "kind": "write",
+      "bytes": [1, 1, 16, 7, 0, 0, 0, 1, 1, 2],
+      "description": "HELLO to the dongle (address 0x00) to arm the relay to the headset."
+    },
+    {
+      "kind": "wait",
+      "expect": ["helloDongle"],
+      "reportId": 7,
+      "reportLength": 63,
+      "timeoutMs": 1000,
+      "description": "Wait for the dongle's op 0x08 HELLO acknowledgement."
+    },
+    {
+      "kind": "write",
+      "bytes": [1, 1, 16, 7, 32, 0, 0, 1, 1, 2],
+      "description": "HELLO to the headset (address 0x20) to open its settings session."
+    },
+    {
+      "kind": "wait",
+      "expect": ["helloHeadset"],
+      "reportId": 7,
+      "reportLength": 63,
+      "timeoutMs": 1000,
+      "description": "Wait for the headset's op 0x08 HELLO acknowledgement."
+    }
+  ],
+  "settings": [
+    {
+      "key": "sidetone",
+      "description": "0 = low, 1 = medium, 2 = high.",
+      "write": [
+        {
+          "bytes": [1, 1, 16, 7, 32, 0, 0, 5, 4, 16, "{value}"],
+          "transform": { "type": "identity", "clamp": [0, 2] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): SET group 0x04 item 0x10, value maps 0..128 onto the three device levels 0..2."
+    },
+    {
+      "key": "lights",
+      "label": "Online indicator",
+      "group": "Lighting",
+      "kind": "toggle",
+      "default": true,
+      "description": "The headset's online indicator LED.",
+      "write": [
+        {
+          "bytes": [1, 1, 16, 7, 32, 0, 0, 5, 4, 9, "{value}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setLights(): SET group 0x04 item 0x09 (Poly enableOLI), 1/0."
+    },
+    {
+      "key": "voicePrompts",
+      "label": "Voice prompts",
+      "group": "Audio",
+      "kind": "toggle",
+      "default": true,
+      "description": "Spoken notification tones (Poly enableNotificationTones).",
+      "write": [
+        {
+          "bytes": [1, 1, 16, 7, 32, 0, 0, 5, 4, 17, "{value}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setVoicePrompts(): SET group 0x04 item 0x11, 1/0."
+    },
+    {
+      "key": "volumeLimiter",
+      "write": [
+        {
+          "bytes": [1, 1, 16, 7, 32, 0, 0, 5, 15, 14, "{value}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setVolumeLimiter(): SET group 0x0f item 0x0e (Poly twa), 0x01 = 85 dB limit, 0x00 = off. The device also has an 80 dB option (0x02) not exposed."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): GET group 0x0a item 0x1a; reply value <level> <level_count=0x0b> <charging> <minutes u16be> <marker>."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [1, 1, 16, 6, 32, 0, 0, 2, 10, 26],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): GET group 0x0a item 0x1a addressed to the headset (0x20)."
+    }
+  ],
+  "parsers": [
+    {
+      "id": "helloDongle",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 16 },
+        { "offset": 4, "value": 0 },
+        { "offset": 7, "value": 8 },
+        { "offset": 8, "value": 1 },
+        { "offset": 9, "value": 2 }
+      ],
+      "fields": [],
+      "inferred": true
+    },
+    {
+      "id": "helloHeadset",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 16 },
+        { "offset": 4, "value": 2 },
+        { "offset": 7, "value": 8 },
+        { "offset": 8, "value": 1 },
+        { "offset": 9, "value": 2 }
+      ],
+      "fields": [],
+      "inferred": true
+    },
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 16 },
+        { "offset": 4, "value": 2 },
+        { "offset": 7, "value": 3 },
+        { "offset": 8, "value": 10 },
+        { "offset": 9, "value": 26 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 10, "transform": { "type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 10, "clamp": [0, 100] } },
+        { "target": "charging", "offset": 12, "map": { "0": false, "*": true } },
+        { "target": "extra:batteryLevel", "offset": 10 },
+        { "target": "extra:batteryLevels", "offset": 11 },
+        { "target": "extra:talkTimeMinutes", "offset": 13, "format": "u16be" }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets exclude the 0x07 report ID: [0..2]=01 01 10, [3]=payload length, [4]=address (0x00 dongle, 0x20 headset request, 0x02 headset reply), [5..6]=00, [7]=op (0x01 HELLO, 0x02 GET, 0x03 GET reply, 0x05 SET, 0x08 HELLO ack, 0x0a changed), [8]=group, [9]=item, [10..]=value.",
+    "The connect sequence replays the Windows attach order documented in poly_protocol.hpp. The dongle ignores every GET/SET until sessions are open; the sequence is idempotent and runs on each connect.",
+    "Battery percentage is level / (level_count - 1) * 100, Poly's own formula. The parser assumes the documented level_count 0x0b (11 levels), so level * 10; batteryLevels is exposed for inspection.",
+    "The HELLO acks are followed by a catalogue of extra frames; the parser match ignores them because their header bytes differ from 01 01 10."
+  ]
+}

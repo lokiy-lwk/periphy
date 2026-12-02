@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-3",
+  "name": "Arctis Nova 3",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x12ec",
+      "role": "device",
+      "interface": 4,
+      "usagePage": "0xffc0"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "HeadsetControl (SteelSeries Arctis Nova 3)",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_nova_3 (0x12EC): usage page 0xffc0, usage 1, interface 4, 64-byte feature reports with report ID 0x06; sidetone 0x39 (0-3), mic volume 0x37 (0-10), mic mute LED 0xAE (0-3), six-band EQ 0x33 (raw 0x14 + 2*dB), save 0x09. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 3,
+        "default": 0
+      }
+    },
+    {
+      "id": "headset.micGain",
+      "params": {
+        "min": 0,
+        "max": 10,
+        "default": 10
+      }
+    },
+    {
+      "id": "headset.eq",
+      "params": {
+        "bandCount": 6,
+        "minGain": -6,
+        "maxGain": 6,
+        "gainStep": 0.5,
+        "parametric": false,
+        "defaultFrequencies": [
+          32,
+          64,
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    }
+  ],
+  "notes": "Experimental: opcodes, ranges and the EQ base value come from HeadsetControl (GPL-3.0) and have not been checked on hardware. Sidetone (0-3), mic volume (0-10), the mute LED brightness (0-3) and the six-band gain EQ are sent; every setter is followed by save 06 09. The Nova 3 is wired, so there is no battery query."
+}

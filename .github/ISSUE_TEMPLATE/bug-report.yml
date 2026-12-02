@@ -1,0 +1,39 @@
+name: "Bug report / Bug"
+description: "Something does not work. Quelque chose ne marche pas."
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect? / Que s'est-il passé ?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / Étapes"
+      placeholder: "1. ...\n2. ..."
+  - type: input
+    id: device
+    attributes:
+      label: "Device and USB ID / Appareil et ID USB"
+      placeholder: "Arctis Nova 3X Wireless (1038:226D)"
+  - type: input
+    id: version
+    attributes:
+      label: "Periphy version and OS / Version et système"
+      placeholder: "0.1.0, Windows 11 24H2"
+    validations:
+      required: true
+  - type: checkboxes
+    id: exp
+    attributes:
+      label: "Settings"
+      options:
+        - label: "Experimental commands were on / Les commandes expérimentales étaient activées"
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Diagnostics / logs"
+      description: "Device page → Diagnostics → event log. Remove anything private."
+      render: text

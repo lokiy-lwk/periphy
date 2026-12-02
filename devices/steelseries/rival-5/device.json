@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-5",
+  "name": "Rival 5",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x183c",
+      "role": "device",
+      "interface": 3
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x183e",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 5 profile)",
+      "url": "https://github.com/flozz/rivalcfg",
+      "license": "WTFPL",
+      "note": "Command bytes and ranges (sensitivity 0x2d, polling rate 0x2b, per-zone colours 0x21, effect 0x26, brightness 0x23). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x183C and 0x183E (Destiny Edition) and DPI limits (100-18000, step 100)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "rainbow",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": true
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "wheel",
+            "label": "Scroll wheel"
+          },
+          {
+            "id": "leftStripTop",
+            "label": "Left strip, top"
+          },
+          {
+            "id": "rightStripTop",
+            "label": "Right strip, top"
+          },
+          {
+            "id": "leftStripMiddleTop",
+            "label": "Left strip, upper middle"
+          },
+          {
+            "id": "rightStripMiddleTop",
+            "label": "Right strip, upper middle"
+          },
+          {
+            "id": "leftStripMiddleBottom",
+            "label": "Left strip, lower middle"
+          },
+          {
+            "id": "rightStripMiddleBottom",
+            "label": "Right strip, lower middle"
+          },
+          {
+            "id": "leftStripBottom",
+            "label": "Left strip, bottom"
+          },
+          {
+            "id": "rightStripBottom",
+            "label": "Right strip, bottom"
+          },
+          {
+            "id": "logo",
+            "label": "Logo"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI stages: the write sends the active stage's DPI as preset 1."
+}

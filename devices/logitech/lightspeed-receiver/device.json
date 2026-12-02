@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "lightspeed-receiver",
+  "name": "Lightspeed Receiver",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "generic",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc539",
+      "role": "dongle",
+      "interface": 2
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc53a",
+      "role": "dongle",
+      "interface": 2
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc53d",
+      "role": "dongle",
+      "interface": 2
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc53f",
+      "role": "dongle",
+      "interface": 2
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc545",
+      "role": "dongle",
+      "interface": 2
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc547",
+      "role": "dongle",
+      "interface": 2
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {
+      "wireless": true
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 25600,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    }
+  ],
+  "notes": "Generic Lightspeed receiver. The driver finds the paired device, then reports only the features that device has. The driver asks the receiver which soft indices are connected, then confirms each with a HID++ 2.0 root lookup. Receiver ids from Solaar KNOWN_RECEIVERS; 0xC541 and 0xC54D belong to the G915 and Superlight 2 device packs."
+}

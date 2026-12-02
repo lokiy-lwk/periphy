@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "rival_100",
+  "name": "SteelSeries Rival 100 / Rival 105",
+  "model": "rival_100",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    5890,
+    5898,
+    5899,
+    5900,
+    6164
+  ],
+  "source": "rivalcfg rival100.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "250": 8,
+              "500": 7,
+              "1000": 6,
+              "1250": 5,
+              "1500": 4,
+              "1750": 3,
+              "2000": 2,
+              "4000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival100.py sensitivity1/sensitivity2: 0x03 0x01/0x02 then a 1-based preset code (250->8 ... 4000->1). The active stage is written as preset 1."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg polling_rate command 0x04 0x00; codes 4/3/2/1 for 125/250/500/1000 Hz."
+    },
+    {
+      "key": "lighting.effect",
+      "write": [
+        {
+          "bytes": [
+            7,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "static": 1,
+              "breathing": 3
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival100.py light_effect: 0x07 0x00, 0x01 steady, 0x03 breath (0x02/0x04 are undocumented in the profile)."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg Rival 100 profile; experimental mode is required.",
+    "Report length 64 is not stated by rivalcfg (no packet_length); it matches the other SteelSeries mice of this era in Periphy.",
+    "DPI stages send the active stage's DPI as preset 1.",
+    "The single LED colour (0x05 0x00 <rgb>) cannot be built from one #rrggbb value, so it is not exposed."
+  ]
+}

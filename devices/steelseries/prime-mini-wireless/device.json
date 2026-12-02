@@ -1,0 +1,201 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "prime-mini-wireless",
+  "name": "Prime Mini Wireless",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1848",
+      "role": "device",
+      "interface": 3
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x184a",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Prime Wireless profile, applies to Prime Mini Wireless)",
+      "url": "https://github.com/flozz/rivalcfg",
+      "license": "WTFPL",
+      "note": "Command bytes and ranges (sensitivity 0x2d, polling rate 0x2b, colour 0x21, sleep timer 0x29, dim timer 0x23, default lighting 0x27). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1848 (2.4 GHz) and 0x184A (wired), wireless role, DPI limits (100-18000, step 100)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "power.sleep",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Off"
+          },
+          {
+            "value": 60,
+            "label": "1 min"
+          },
+          {
+            "value": 120,
+            "label": "2 min"
+          },
+          {
+            "value": 180,
+            "label": "3 min"
+          },
+          {
+            "value": 240,
+            "label": "4 min"
+          },
+          {
+            "value": 300,
+            "label": "5 min"
+          },
+          {
+            "value": 360,
+            "label": "6 min"
+          },
+          {
+            "value": 420,
+            "label": "7 min"
+          },
+          {
+            "value": 480,
+            "label": "8 min"
+          },
+          {
+            "value": 540,
+            "label": "9 min"
+          },
+          {
+            "value": 600,
+            "label": "10 min"
+          },
+          {
+            "value": 660,
+            "label": "11 min"
+          },
+          {
+            "value": 720,
+            "label": "12 min"
+          },
+          {
+            "value": 780,
+            "label": "13 min"
+          },
+          {
+            "value": 840,
+            "label": "14 min"
+          },
+          {
+            "value": 900,
+            "label": "15 min"
+          },
+          {
+            "value": 960,
+            "label": "16 min"
+          },
+          {
+            "value": 1020,
+            "label": "17 min"
+          },
+          {
+            "value": 1080,
+            "label": "18 min"
+          },
+          {
+            "value": 1140,
+            "label": "19 min"
+          },
+          {
+            "value": 1200,
+            "label": "20 min"
+          }
+        ],
+        "default": 300
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "spectrum",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": false,
+        "default": "spectrum"
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: commands are the wireless-mode variants from the WTFPL rivalcfg profile (0x1848 dongle) and have not been checked on hardware. Battery is polled (0xD2). DPI stages: the write sends the active stage's DPI as preset 1. The wired mode 0x184A uses different command bytes and is not driven."
+}

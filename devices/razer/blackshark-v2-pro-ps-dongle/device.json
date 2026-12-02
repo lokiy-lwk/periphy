@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "blackshark-v2-pro-ps-dongle",
+  "name": "BlackShark V2 Pro (PlayStation) - 2.4 GHz dongle",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x1014",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/razer_blackshark_v2_pro_ps.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/bfe7376734bf996b23afdd3dad536b7216c04b1a/lib/devices/razer_blackshark_v2_pro_ps.hpp",
+      "license": "GPL-3.0",
+      "note": "Dongle PID 0x1014, usage page 0xFF00, interface 3, 64-byte reports with a CRC16-CCITT trailer (so this pack can only read). Facts read from the local catalog D:\\vendor-analysis\\catalog\\razer.json; no code copied."
+    },
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Battery request 0x03 and response 0x09 used for the inferred battery read."
+    }
+  ],
+  "tested": [],
+  "notes": "Razer protocol pack: inactive unless Experimental mode and \"Allow Razer device writes\" are both on. Read-only: writes are blocked because the dongle expects a CRC16-CCITT trailer Periphy's protocol format cannot compute yet."
+}

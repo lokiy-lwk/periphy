@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_2_wireless_kingston",
+  "name": "HyperX Cloud II Wireless (Kingston)",
+  "model": "hyperx_cloud_2_wireless_kingston",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 2385,
+  "productIds": [5912],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_2_wireless_kingston.hpp (GPL-3.0), class HyperXCloud2WirelessKingston",
+  "transport": {
+    "reportId": 6,
+    "reportLength": 61,
+    "usagePage": 65280,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 30
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        { "bytes": [0, 2, 0, 154, 0, 0, 104, 74, 142, 10, 0, 0, 0, 187, 25, "{value}"], "transform": { "type": "bool", "true": 1, "false": 0, "clamp": [0, 1] } }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl HyperXCloud2WirelessKingston setSidetone(): payload = level > 0 ? 1 : 0, command CMD_SET_SIDETONE 0x19, fire-and-forget. buildRequest(): request[1]=0x00 request[2]=0x02 request[3]=0x00 request[4]=0x9A request[5..7]=00 00 68 request[8]=4A request[9]=8E request[10]=0A request[11..13]=00 request[14]=BB request[15]=command request[16]=payload; 62 bytes, written without a separate report ID (hidapi adds the 0x06 ID declared here as reportId 6)."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        { "bytes": [0, 2, 0, 154, 0, 0, 104, 74, 142, 10, 0, 0, 0, 187, 24, "{value}"], "transform": { "type": "identity", "clamp": [0, 30] } }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): payload = min(minutes, 30), command CMD_SET_AUTO_SHUTDOWN 0x18 of the same request template. HeadsetControl allows 0-30 mn."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): CMD_GET_BATTERY_LEVEL 0x02, level = reply[7]; CMD_GET_BATTERY_CHARGING 0x03, charging when reply[4] == 1. Reply [11, 0, BB, cmd, ...]."
+    }
+  ],
+  "queries": [
+    { "id": "getBatteryLevel", "request": [0, 2, 0, 154, 0, 0, 104, 74, 142, 10, 0, 0, 0, 187, 2], "expect": ["batteryLevel"], "poll": true, "inferred": true, "lenient": true },
+    { "id": "getBatteryCharging", "request": [0, 2, 0, 154, 0, 0, 104, 74, 142, 10, 0, 0, 0, 187, 3], "expect": ["batteryCharging"], "poll": true, "inferred": true, "lenient": true }
+  ],
+  "parsers": [
+    {
+      "id": "batteryLevel",
+      "match": [
+        { "offset": 0, "value": 11 },
+        { "offset": 2, "value": 187 },
+        { "offset": 3, "value": 2 }
+      ],
+      "fields": [{ "target": "battery", "offset": 7 }],
+      "inferred": true
+    },
+    {
+      "id": "batteryCharging",
+      "match": [
+        { "offset": 0, "value": 11 },
+        { "offset": 2, "value": 187 },
+        { "offset": 3, "value": 3 }
+      ],
+      "fields": [{ "target": "charging", "offset": 4, "map": { "1": true, "*": false } }],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Report framing: the dongle declares report ID 0x06 and HeadsetControl writes the 62-byte body without it (hidapi prepends the report ID on Windows), so transport.reportId is 6 and templates start at request[1]. Replies arrive with report ID 0x0B ([0x0B, 0x00, 0xBB, command, ...]); the engine only strips a leading 6, so parsers keep the 0x0B at offset 0.",
+    "Each reply is matched on its command byte, so the level and charging replies do not shadow each other. Lenient decoding covers a reply that omits the 0xBB signature.",
+    "HeadsetControl reads a dummy input report (hid_get_input_report) before every command; the engine cannot do that, so the first command after connecting may need a retry.",
+    "transport.usagePage 0xff00 is a placeholder: the vendor page and interface of the dongle are not recorded by HeadsetControl or the catalog."
+  ]
+}

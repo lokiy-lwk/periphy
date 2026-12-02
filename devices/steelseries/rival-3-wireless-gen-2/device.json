@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-3-wireless-gen-2",
+  "name": "Rival 3 Wireless Gen 2",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1872",
+      "role": "dongle",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 3 Wireless Gen 2 profile)",
+      "url": "https://github.com/flozz/rivalcfg",
+      "license": "WTFPL",
+      "note": "Command bytes and ranges for the 2.4 GHz mode (sensitivity 0x2c, polling rate 0x17). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x1872 (dongle) and DPI limits (100-18000, step 100)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "status.battery"
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI stages: the write sends the active stage's DPI as preset 1."
+}

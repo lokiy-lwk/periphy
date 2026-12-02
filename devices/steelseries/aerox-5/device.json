@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "aerox-5",
+  "name": "Aerox 5",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1850",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Aerox 5 profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/aerox5.py",
+      "license": "WTFPL",
+      "note": "USB id 0x1850, endpoint 3, sensitivity 0x2D, polling rate 0x2B, per-zone colours 0x21, brightness 0x23, rainbow 0x22, default lighting 0x27. Facts re-expressed as data; no rivalcfg code is used."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 18000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "spectrum",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": true,
+        "default": "spectrum"
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "top",
+            "label": "Top of the shell"
+          },
+          {
+            "id": "middle",
+            "label": "Bottom of the shell"
+          },
+          {
+            "id": "bottom",
+            "label": "PCB"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI stages: the write sends the active stage's DPI as preset 1."
+}

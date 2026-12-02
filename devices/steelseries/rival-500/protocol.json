@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "rival_500",
+  "name": "SteelSeries Rival 500",
+  "model": "rival_500",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    5902
+  ],
+  "source": "rivalcfg rival500.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            0,
+            1,
+            "{value}",
+            0,
+            66
+          ],
+          "transform": {
+            "type": "linear",
+            "inMin": 100,
+            "inMax": 12000,
+            "outMin": 0,
+            "outMax": 119,
+            "round": "round",
+            "clamp": [
+              100,
+              12000
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival500.py sensitivity1: 0x03 0x00 0x01, range 100-12000 step 100 mapped to 0x00-0x77, suffix 0x00 0x42. The active stage is written as preset 1."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg polling_rate command 0x04 0x00; codes 4/3/2/1 for 125/250/500/1000 Hz."
+    },
+    {
+      "key": "lighting.zones",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "rivalcfg rival500.py logo_color/wheel_color: FEATURE 0x05 0x00 with an rgbgradientv2 structure (colour stops + duration). A #rrggbb value cannot build that structure."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg Rival 500 profile; experimental mode is required.",
+    "DPI uses the standard mouse.dpi stage editor; the active stage's raw value goes into preset 1.",
+    "Logo and wheel gradients are stored only."
+  ]
+}

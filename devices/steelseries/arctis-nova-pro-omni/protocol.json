@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_pro_omni",
+  "name": "SteelSeries Arctis Nova Pro Omni",
+  "model": "arctis_nova_pro_omni",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8848
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_pro_omni.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 1,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {"when": [0], "bytes": [56, 0, 0]},
+        {"when": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "bytes": [56, 1, "{value}"], "transform": {"type": "identity", "clamp": [0, 10]}}
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_pro_omni.hpp setSidetone (GPL-3.0): command 01 38 <enable> <level>, enable 1 on / 0 muted, level 0-10 (0 = off)."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 14, "map": {"1": false, "*": true}},
+        {"target": "connection", "offset": 14, "map": {"1": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 14},
+        {"target": "battery", "offset": 5},
+        {"target": "charging", "offset": 14, "map": {"2": true, "*": false}}
+      ]
+    }
+  ],
+  "actions": [],
+  "notes": [
+    "This GameHub uses report ID 0x01 and 64-byte reports; the transport prepends 0x01 and pads to 63 bytes.",
+    "Status reply 01 B0: reply[6] = battery %, reply[15] = status (0x01 offline, 0x02 cable charging, 0x08 online). Parser offsets exclude the report ID byte.",
+    "The hub also sends unsolicited report ID 0x07 frames on the same interface; the parser only matches payloads that start with 0xB0.",
+    "No save command is used: HeadsetControl does not save after the sidetone write for this hub."
+  ]
+}

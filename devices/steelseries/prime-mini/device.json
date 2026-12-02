@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "prime-mini",
+  "name": "Prime Mini",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x184d",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (prime_mini.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/prime_mini.py",
+      "license": "WTFPL",
+      "note": "Prime Mini sensitivity 0x2D with 2-byte DPI values, polling 0x2B, LED colour 0x21 0x00, default lighting 0x27, save 0x11 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x184D; DPI 50-18000, polling 125-1000 Hz, single LED."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 50,
+        "max": 18000,
+        "step": 50,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "spectrum",
+            "label": "Rainbow"
+          }
+        ],
+        "colors": 0,
+        "brightness": false,
+        "default": "spectrum"
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Prime Mini profile and has not been checked on hardware. The LED colour is stored only: the data format cannot split a #rrggbb value into three bytes."
+}

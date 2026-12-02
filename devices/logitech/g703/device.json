@@ -1,0 +1,149 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g703",
+  "name": "G703 Lightspeed",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0x4070",
+      "role": "dongle"
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc087",
+      "role": "device"
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0x4086",
+      "role": "dongle"
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc090",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {
+      "wireless": true
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids and the vendor HID interface (usage page 0xFF00) used to select the control collection. Facts only."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 16000,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0,
+        "overrides": {
+          "dpi": {
+            "description": "HID++ keeps one DPI value (feature 0x2201/0x2202); the driver reads the current DPI from the mouse and writes only the value you pick. Up to 16000 DPI."
+          }
+        }
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          500,
+          1000
+        ],
+        "default": 1000
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum (cycle)"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#ffffff",
+        "brightness": true,
+        "speed": true
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 over the vendor control collection (usage page 0xFF00). Reads (DPI, polling rate, battery, firmware version, name) run on connect; writes need Experimental mode. Not tested on hardware. 0x4070/0xc087 = G703 Lightspeed, 0x4086/0xc090 = G703 Hero (receiver / wired). HERO 16K sensor: 16000 DPI; LIGHTSYNC logo lighting."
+}

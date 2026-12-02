@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-alpha-2-wireless",
+  "name": "Cloud Alpha 2 Wireless",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x03f0", "productId": "0x08be", "role": "dongle", "interface": 2, "usagePage": "0xff13" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_alpha_2_wireless.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_alpha_2_wireless.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloudAlpha2Wireless: base station control MCU 03f0:08be on interface 2, usage page 0xff13 usage 0xff00; 64-byte reports [command, sub-command, payload]; replies use command + 1 (52 01 connected, 50 02 level/charge/voltage, 60 02 audio block); the whole 12-byte audio block is written back with 60 01 <block at offset 2>; block byte 4 sidetone on, byte 5 sidetone level (0-20), byte 8 chat-mix (0x80 balanced, +/-5 steps of 2), byte 11 EQ preset (1-3); acknowledgements FF 01 with the command echoed at offset 14. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Id, interface 2, usage page 0xff13, family hyperx-cloud-alpha-2-wireless."
+    },
+    {
+      "title": "Nogenuity: docs/PROTOCOL.md, Cloud Alpha S / Classic / wireless families",
+      "url": "https://github.com/esdedev/nogenuity/blob/main/docs/PROTOCOL.md",
+      "license": "GPL-3.0",
+      "note": "Independent Windows/Linux implementation; its report() helper and reply checks put the report ID at byte 0. This pack applies the same HIDAPI convention to HeadsetControl's 0x50/0x52/0x60 command arrays."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "headset.chatMix", "params": { "min": 0, "max": 100, "default": 50 } },
+    { "id": "status.battery" }
+  ],
+  "notes": "The base station uses a different HID report ID per command: 0x50/0x51 battery, 0x52/0x53 connection, 0x60/0x61 audio settings. Per-query reportId overrides send the battery, connection and audio-settings reads; per-write reportId 0x60 sends sidetone, chat-mix and EQ-preset block writes. The base station only accepts the whole 12-byte audio-settings block, so the engine cannot read-modify-write: a write keeps the fields it does not own at neutral values and may reset them. All commands remain inferred and Experimental-only."
+}

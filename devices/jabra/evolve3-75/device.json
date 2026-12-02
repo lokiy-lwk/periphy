@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "evolve3-75",
+  "name": "Evolve3 75 (USB)",
+  "vendor": "Jabra",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x0b0e", "productId": "0x2546", "role": "device", "interface": 3, "usagePage": "0xff00" },
+    { "vendorId": "0x0b0e", "productId": "0x2547", "role": "device", "interface": 3, "usagePage": "0xff00" },
+    { "vendorId": "0x0b0e", "productId": "0x2548", "role": "device", "interface": 3, "usagePage": "0xff00" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/jabra_evolve3_75.hpp and protocols/jabra_gnp_protocol.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/jabra_evolve3_75.hpp",
+      "license": "GPL-3.0",
+      "note": "USB ids 0b0e:2546/2547/2548, GNP address 0x08 on USB, usage page 0xff00 usage 0x05 interface 3, 64-byte report 0x05. Verified on Windows by HeadsetControl with an Evolve3 75 MS. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 5, "default": 3 } },
+    { "id": "headset.volumeLimiter" },
+    { "id": "power.autoOff", "params": {
+      "options": [
+        { "value": 0, "label": "Never" },
+        { "value": 15, "label": "15 minutes" },
+        { "value": 30, "label": "30 minutes" },
+        { "value": 60, "label": "1 hour" },
+        { "value": 120, "label": "2 hours" }
+      ],
+      "default": 15
+    } },
+    { "id": "status.battery" }
+  ],
+  "notes": "Same GNP command set as the Link 390, with the headset answering directly at address 0x08 on USB and report 5 on usage 0x05. All writes are inferred and Experimental-only."
+}

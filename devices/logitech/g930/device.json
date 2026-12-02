@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g930",
+  "name": "G930 Wireless",
+  "vendor": "Logitech",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0x0a1f", "role": "device", "interface": 0, "usagePage": "0xff00" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/logitech_g930.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/logitech_g930.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 046d:0a1f, usage page 0xff00 usage 0x01, 64-byte feature reports with report ID 0xFF. Battery request 09 00 fd f4 10 05 b1 bf a0 04, raw level at byte 13 (44..91 -> 0..100%); sidetone 0a 00 ff f4 10 05 da 8f f2 01 <level>. Reused under GPL-3.0."
+    },
+    {
+      "title": "g930-battery-percentage (original protocol notes)",
+      "url": "https://github.com/Roliga/g930-battery-percentage",
+      "license": "MIT",
+      "note": "Credited by HeadsetControl for the G930 battery request and raw range."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "status.battery" }
+  ],
+  "notes": "Pre-HID++ Logitech protocol over 64-byte feature reports. HeadsetControl reads the battery reply three times with 100 ms gaps; this pack reads it once, so a stale first reply is possible (inferred, Experimental only). Battery is reported as available, with no charging flag."
+}

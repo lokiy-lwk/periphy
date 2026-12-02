@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "jabra_evolve2_65_flex",
+  "name": "Jabra Evolve2 65 Flex (USB)",
+  "model": "jabra_evolve2_65_flex",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 2830,
+  "productIds": [9495, 9496, 9497],
+  "source": "HeadsetControl lib/devices/jabra_link_390.hpp + protocols/jabra_gnp_protocol.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 5,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 1200,
+    "writeGapMs": 30
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "description": "0 = -9 dB, 1 = -6 dB, 2 = -3 dB, 3 = 0 dB, 4 = +3 dB, 5 = +6 dB.",
+      "write": [
+        {
+          "bytes": [8, 0, 0, 136, 19, 124, 0, "{value}"],
+          "transform": {
+            "type": "map",
+            "map": { "0": 247, "1": 250, "2": 253, "3": 0, "4": 3, "5": 6 }, "clamp": [0, 5]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): SET 13/7c payload [unmuted=00, signed dB]. Values -9/-6/-3/0/+3/+6 as two's complement (0xf7/0xfa/0xfd/0x00/0x03/0x06)."
+    },
+    {
+      "key": "volumeLimiter",
+      "write": [
+        {
+          "bytes": [8, 0, 0, 135, 19, 1, "{value}"],
+          "transform": { "type": "bool", "true": 3, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setVolumeLimiter(): SET 13/01 [0x03 IntelliTone on, 0x00 PeakStop/off]."
+    },
+    {
+      "key": "voicePrompts",
+      "label": "Voice prompts",
+      "group": "Audio",
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "bytes": [8, 0, 0, 135, 19, 58, "{value}"],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setVoicePrompts(): SET 13/3a [0x01 voice, 0x00 tones]."
+    },
+    {
+      "key": "busylight",
+      "label": "Busylight",
+      "group": "Lighting",
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "bytes": [8, 0, 0, 136, 18, 8, "{value}", 0],
+          "transform": { "type": "bool", "true": 1, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setLights(): SET 12/08 payload [state, 0x00 = manual control]."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [8, 0, 0, 135, 19, 144, "{value}"],
+          "transform": { "type": "map", "map": { "0": 0, "15": 3, "30": 6, "60": 12, "120": 24 } }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): SET 13/90 [units of 5 minutes, 0 = never]; the UI minutes are rounded to the nearest unit."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): GET 12/02; reply payload [status bits][level %], bit 0 = charging, bit 1 = low, bit 6 = fast charging."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [8, 0, 0, 70, 18, 2],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 2, "value": 0 },
+        { "offset": 3, "value": 192, "mask": 192 },
+        { "offset": 4, "value": 18 },
+        { "offset": 5, "value": 2 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 7 },
+        { "target": "charging", "offset": 6, "mask": 1, "map": { "0": false, "*": true } },
+        { "target": "extra:batteryFlags", "offset": 6 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets exclude the 0x05 report ID: [0]=dst, [1]=src, [2]=seq, [3]=type<<6|len, [4]=cmd, [5]=sub, [6..]=payload.",
+    "Request frames use host sequence 0. The device echoes it in the reply, which the parser checks together with the response type and command.",
+    "The 4-byte len field counts from dst to the end of the payload: 6 with no payload, 6+payload otherwise.",
+    "Sidetone is written with the mute flag at 0 (unmuted); a muted state is not exposed because the level list has no mute entry."
+  ]
+}

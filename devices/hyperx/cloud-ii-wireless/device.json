@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-ii-wireless",
+  "name": "Cloud II Wireless (HP)",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x03f0", "productId": "0x0696", "role": "dongle", "interface": 0, "usagePage": "0xff90" },
+    { "vendorId": "0x03f0", "productId": "0x018b", "role": "dongle", "interface": 0, "usagePage": "0xff90" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_2_wireless.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_2_wireless.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloud2Wireless: ids 03f0:0696 and 03f0:018b, usage page 0xFF90 usage 0x0303 on interface 0, 52-byte writes [06 FF BB cmd (value) 00], 20-byte replies starting [06 FF BB cmd], battery level at reply[7], voltage big-endian at [5..6], charging command 0x03 with byte [4] == 1, inactive time command 0x22 with the minutes in byte [4]. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Ids, usage page 0xff90, interface 0, family hyperx-cloud-ii-wireless."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          { "value": 0, "label": "Never" },
+          { "value": 5, "label": "5 minutes" },
+          { "value": 10, "label": "10 minutes" },
+          { "value": 15, "label": "15 minutes" },
+          { "value": 30, "label": "30 minutes" },
+          { "value": 45, "label": "45 minutes" },
+          { "value": 60, "label": "60 minutes" }
+        ],
+        "default": 15
+      }
+    },
+    { "id": "status.battery" }
+  ],
+  "notes": "HP-branded Cloud II Wireless (vendor id 03f0). HeadsetControl documents only battery and the inactive timer: no sidetone or lights. The Kingston-branded Cloud II Wireless (0951:1718) uses a different protocol and has its own pack. HeadsetControl writes a 52-byte report whose first byte is report ID 0x06; the pack sets reportId 6 and a 51-byte payload, so the wire report is 52 bytes. Battery level is percent at reply byte 7, charging at byte 4 and voltage mV big-endian at bytes 5-6; after report ID 0x06 is stripped the payload offsets are 6, 3 and 4-5. The 0x0303 usage in HeadsetControl looks like a value obtained by OR-ing usage page and usage and is not reproduced."
+}

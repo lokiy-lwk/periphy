@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "corsair_virtuoso_xt",
+  "name": "Corsair Virtuoso XT / SE",
+  "model": "corsair_virtuoso_xt",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 6940,
+  "productIds": [2660, 2658, 2622, 2621],
+  "source": "HeadsetControl lib/devices/corsair_virtuoso_xt.hpp (GPL-3.0), class CorsairVirtuosoXT",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65346,
+    "usage": 1,
+    "reportId": 2,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 20,
+    "denyUsagePages": [65280]
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        { "bytes": [9, 1, 3, 0, 2, 0, 0, 0], "method": "output" },
+        { "bytes": [9, 1, 70, 0, "{value}"], "transform": { "type": "bool", "true": 1, "false": 0 } },
+        { "bytes": [9, 1, 71, 0, "{value:u16le}"], "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 1000, "round": "round", "clamp": [0, 128] } },
+        { "bytes": [9, 1, 3, 0, 1, 0, 0, 0], "method": "output" }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl corsair_virtuoso_xt.hpp setSidetone(): MODE (0x03) = 2, SIDETONE_ENABLED (0x46) = level == 0 ? 0 : 1, SIDETONE_VOLUME (0x47) = round_to_multiples(map(0..128 -> 0..1000), 10), MODE = 1 afterwards. The device stores the volume in steps of 10; the JSON engine can round but not quantise to multiples of 10, so 1-9 levels can be off by up to 4 units. The volume write is sent for level 0 too (HeadsetControl skips it); the enabled property already turns sidetone off."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        { "bytes": [9, 1, 3, 0, 2, 0, 0, 0], "method": "output" },
+        { "bytes": [9, 1, 13, 0, "{value}"], "transform": { "type": "bool", "true": 1, "false": 0 } },
+        { "bytes": [9, 1, 14, 0, 192, 39, 9, 0], "when": [10] },
+        { "bytes": [9, 1, 14, 0, 128, 79, 18, 0], "when": [20] },
+        { "bytes": [9, 1, 14, 0, 64, 119, 27, 0], "when": [30] },
+        { "bytes": [9, 1, 14, 0, 128, 238, 54, 0], "when": [60] },
+        { "bytes": [9, 1, 14, 0, 192, 101, 82, 0], "when": [90] },
+        { "bytes": [9, 1, 3, 0, 1, 0, 0, 0], "method": "output" }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): MODE 2, SLEEP_ENABLED (0x0d) = minutes == 0 ? 0 : 1, SLEEP_TIMEOUT (0x0e) = minutes * 60000 ms as u32le, MODE 1. One write per offered minute value carries the four little-endian bytes (10 min = 600000 = 0x000927c0, 20 = 0x00124f80, 30 = 0x001b7740, 60 = 0x0036ee80, 90 = 0x005265c0); the engine has no u32 formatter and a u16 formatter would truncate. Never (0) sends no timeout, as HeadsetControl does."
+    },
+    {
+      "key": "lighting.effect",
+      "label": "Lights",
+      "group": "Lighting",
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        { "bytes": [9, 1, 3, 0, 2, 0, 0, 0], "method": "output" },
+        { "bytes": [9, 1, 2, 0, "{value:u16le}"], "transform": { "type": "bool", "true": 1000, "false": 0 } },
+        { "bytes": [9, 1, 3, 0, 1, 0, 0, 0], "method": "output" }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setLights(): MODE 2, BRIGHTNESS (0x02) = on ? 1000 : 0, MODE 1. Brightness is the headset's own persisted setting and gates whatever effect it runs."
+    },
+    {
+      "key": "lighting.brightness",
+      "label": "Brightness",
+      "group": "Lighting",
+      "kind": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 80,
+      "write": [
+        { "bytes": [9, 1, 3, 0, 2, 0, 0, 0], "method": "output" },
+        { "bytes": [9, 1, 2, 0, "{value:u16le}"], "transform": { "type": "scale", "multiply": 10, "clamp": [0, 100] } },
+        { "bytes": [9, 1, 3, 0, 1, 0, 0, 0], "method": "output" }
+      ],
+      "inferred": true,
+      "evidence": "Same BRIGHTNESS property (0x02), 0-1000 raw; Periphy's 0-100 % slider is multiplied by 10."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): read BATTERY_LEVEL (0x0f) on target 0x09 (0x08 for the wired XT, with reply source 0x00); value is tenths of a percent (0-1000); BATTERY_STATUS (0x10) = 1 means charging. Reply [0]=0x01 [1]=0x01 [2]=cmd echo [3]=status [4..7]=u32le."
+    }
+  ],
+  "queries": [
+    { "id": "getBattery", "request": [9, 2, 15, 0], "expect": ["batteryLevel"], "poll": true, "inferred": true },
+    { "id": "getBatteryStatus", "request": [9, 2, 16, 0], "expect": ["batteryStatus"], "poll": true, "inferred": true }
+  ],
+  "parsers": [
+    {
+      "id": "batteryStatus",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 2 },
+        { "offset": 3, "value": 0 },
+        { "offset": 4, "mask": 254, "value": 0 }
+      ],
+      "fields": [
+        { "target": "charging", "offset": 4, "map": { "1": true, "*": false } }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "batteryLevel",
+      "match": [
+        { "offset": 0, "value": 1 },
+        { "offset": 1, "value": 1 },
+        { "offset": 2, "value": 2 },
+        { "offset": 3, "value": 0 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 4, "format": "u16le", "transform": { "type": "scale", "multiply": 10 } }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Framing: a write is 64 bytes on the wire: report ID 0x02 plus a 63-byte payload [target, SET 0x01, property, 0x00, value u32le], zero padded. Replies are 64-byte input reports with report ID 0x01: [0x01, 0x01, command echo, status, value u32le]; the engine only strips report ID 0x02, so parsers address the reply from its 0x01 byte.",
+    "Target 0x09 is the headset behind the receiver. The wired XT (0x0a62) answers on 0x08 and replies with source 0x00 instead of 0x01; this pack always addresses 0x09, which is what a receiver and the wired SE understand. A wired XT may therefore need the driver to be extended with a per-product target.",
+    "Software-mode bracketing: MODE (0x03) = 2 before the properties and MODE = 1 after them, as HeadsetControl's SoftwareModeGuard does. Whether every property needs it (or tolerates it) is unverified.",
+    "Battery level is read as the low 16 bits of the u32 little-endian value; levels are 0-1000 so the high word is always zero.",
+    "The two property replies are identical apart from the value (the property is not echoed): [01 01 02 00 value]. The charge state is 0 or 1, so the batteryStatus parser is listed first and only matches when the low word is 0/1 (mask 0xfe). A genuine level of 0-1 tenths (0.0-0.1 %) is therefore read as a charge reply; HeadsetControl has the same ambiguity and relies on request/reply order.",
+    "Unmapped: there is no save/commit command (writes persist), and no factory-reset command is documented."
+  ]
+}

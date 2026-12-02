@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "inzone-h5",
+  "name": "INZONE H5",
+  "vendor": "Sony",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x054c", "productId": "0x0ebf", "role": "dongle", "interface": 0, "usagePage": "0xff04" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/sony_inzone_h5.hpp and protocols/sony_inzone_protocol.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/sony_inzone_h5.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 054c:0ebf, Sony vendor collection usage page 0xff04 usage 0x0002, 64-byte report 0x02. Sony vendor HCI shell: opcode 0xfc00, key id 0xc396, event ids 0x04 battery, 0x22 game/chat mix, 0x23 sidetone, 0x24 mic volume. Checksum is sum8 over a variable-length HCI range; transaction id echoed in replies. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "status.battery" },
+    { "id": "headset.chatMix", "params": { "min": 0, "max": 90, "default": 45 } },
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 128, "default": 0 } },
+    { "id": "headset.micGain", "params": { "min": 0, "max": 128, "default": 64 } }
+  ],
+  "notes": "Sony's HCI-over-HID shell on the 2.4 GHz dongle. The checksum position follows the payload length, which the protocol checksum model supports with to: -1 / at: -1. Transaction IDs are fixed at 2 in the frames (HeadsetControl increments from 2 and skips 0/1 because unsolicited pushes carry TID 1); replies are matched on event id, address and op instead. All writes are inferred and Experimental-only."
+}

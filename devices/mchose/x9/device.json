@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "x9",
+  "name": "X9 Wireless",
+  "vendor": "MCHOSE",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x3837", "productId": "0x6045", "role": "dongle", "interface": 0, "usagePage": "0xff90" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/mchose_x9.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/mchose_x9.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 3837:6045, usage page 0xff90 usage 0x01, 64-byte report 0x55. Battery request 55 65 01; reply 55 65 <percent> <field=2>. Protocol reverse-engineered from an M HUB USB capture and checked against the app's percentage. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [{ "id": "status.battery" }],
+  "notes": "Read-only pack: HeadsetControl documents only the battery query for this dongle, so no settings are sent. The vendor collection carries report 0x55 on usage page 0xff90."
+}

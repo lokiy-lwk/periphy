@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-7x-plus",
+  "name": "Arctis 7X+",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2216",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x2214",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_7_plus, which lists 0x2216 as 'Arctis 7+ Xbox': usage page 0xffc0, usage 1, interface 3, 64-byte reports, status 0xB0, sidetone 0x39, inactive time 0xA3, save 0x09, 10-band EQ 0x33. Facts re-expressed as JSON; no HeadsetControl code is included."
+    },
+    {
+      "title": "SteelSeries GG firmware metadata (USB ids only)",
+      "url": "local:gg-analysis/arctis-7x-plus-usb-ids.json",
+      "license": "n/a (facts only)",
+      "note": "Product id slugs arctis_7x_plus_tx (0x2216) and arctis_7x_plus_rx (0x2214)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 3,
+        "default": 0
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 1,
+            "label": "1 minute"
+          },
+          {
+            "value": 5,
+            "label": "5 minutes"
+          },
+          {
+            "value": 10,
+            "label": "10 minutes"
+          },
+          {
+            "value": 15,
+            "label": "15 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30
+      }
+    },
+    {
+      "id": "status.battery"
+    },
+    {
+      "id": "headset.chatMix",
+      "params": {
+        "min": 0,
+        "max": 100,
+        "default": 50
+      }
+    },
+    {
+      "id": "headset.eq",
+      "params": {
+        "bandCount": 10,
+        "minGain": -12,
+        "maxGain": 12,
+        "gainStep": 0.5,
+        "parametric": false
+      }
+    }
+  ],
+  "notes": "Experimental: the opcodes and reply layout come from HeadsetControl (GPL-3.0) and have not been re-confirmed on hardware. Sidetone (0-3), auto power-off (0-90 min), the 10-band gain EQ and the battery/chatmix status query are used; every setter is followed by save 00 09. Only the transmitter 0x2216 is driven."
+}

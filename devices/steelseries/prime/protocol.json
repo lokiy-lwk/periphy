@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "prime",
+  "name": "SteelSeries Prime",
+  "model": "prime",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    6190,
+    6186,
+    6230
+  ],
+  "source": "rivalcfg prime.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [97, 1, 0, "{value:u16le}"],
+          "transform": {"type": "linear", "inMin": 50, "inMax": 18000, "outMin": 1, "outMax": 360, "round": "round", "clamp": [50, 18000]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg prime.py sensitivity (WTFPL): command 0x61, multidpi_range count_mode number, dpi_length_byte 2, first_preset 0; raw = 1..360 for 50..18000 DPI. Count=1/selected=0 is sent, so other presets are left alone."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [93, "{value}"],
+          "transform": {"type": "map", "map": {"125": 4, "250": 3, "500": 2, "1000": 1}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg prime.py polling_rate (WTFPL): command 0x5D, codes 4/3/2/1."
+    },
+    {
+      "key": "lighting.brightness",
+      "label": "Brightness",
+      "group": "Lighting",
+      "order": 20,
+      "kind": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 80,
+      "write": [
+        {
+          "bytes": [95, "{value:u16le}"],
+          "transform": {"type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 256, "round": "round", "clamp": [0, 100]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg prime.py led_brightness (WTFPL): command 0x5F, range 0..256 with range_length_byte 2 (little endian). 100 % maps to 256 = 00 01."
+    },
+    {
+      "key": "lighting.zones",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "rivalcfg prime.py colour (WTFPL): command 0x62 01 <rr gg bb> + 16 fixed bytes; the format cannot split a #rrggbb value into three bytes, so the wheel colour stays in the profile."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg profile; experimental mode is required.",
+    "DPI stages: the write sends the active stage's DPI as preset 1 (count/selected bytes address preset 1).",
+    "0x5F accepts a 16-bit value in rivalcfg (0..256); the old one-byte write wrapped 256 to 0."
+  ]
+}

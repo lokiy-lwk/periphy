@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-ii-wireless-kingston",
+  "name": "Cloud II Wireless (Kingston)",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x0951", "productId": "0x1718", "role": "dongle" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_2_wireless_kingston.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_2_wireless_kingston.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloud2WirelessKingston: id 0951:1718, 62-byte write with a fixed 17-byte header (06 00 02 00 9A 00 00 68 4A 8E 0A 00 00 00 BB <cmd> <payload>), replies on report ID 0x0B ([11, 0, BB, cmd] then data), battery level at reply byte 7, charging at byte 4, sidetone on/off command 0x19, auto-shutdown minutes command 0x18 (max 30). The README header says the protocol comes from the HyperHeadset project (LennardKittner/HyperHeadset). Reused under GPL-3.0."
+    },
+    {
+      "title": "HyperHeadset (upstream of the HeadsetControl class)",
+      "url": "https://github.com/LennardKittner/HyperHeadset",
+      "license": "GPL-3.0",
+      "note": "Credited by HeadsetControl as the source of this protocol. Not read directly for this pack."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Id, family hyperx-cloud-ii-wireless-kingston."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 1, "default": 0 } },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          { "value": 0, "label": "Never" },
+          { "value": 5, "label": "5 minutes" },
+          { "value": 10, "label": "10 minutes" },
+          { "value": 15, "label": "15 minutes" },
+          { "value": 20, "label": "20 minutes" },
+          { "value": 30, "label": "30 minutes" }
+        ],
+        "default": 15
+      }
+    },
+    { "id": "status.battery" }
+  ],
+  "notes": "Kingston-branded Cloud II Wireless (vendor id 0951), a different protocol from the HP-branded 03f0 Cloud II Wireless. Sidetone is on/off only (the pack's slider is 0-1). Writes are 62-byte reports: report ID 0x06 plus a 61-byte payload that starts with the fixed 00 02 00 9A 00 00 68 4A 8E 0A 00 00 00 BB <cmd> <value> preamble. The vendor usage page and the interface are not recorded by HeadsetControl; the page in protocol.json is a placeholder."
+}

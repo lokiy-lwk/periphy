@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "v9-pro",
+  "name": "V9 Pro Wireless",
+  "vendor": "MCHOSE",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x291d", "productId": "0x385d", "role": "dongle", "interface": 0, "usagePage": "0xff90" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/mchose_v9_pro.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/mchose_v9_pro.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 291d:385d, same M HUB protocol as the X9: usage page 0xff90, report 0x55, 63 data bytes, request 55 65 01, reply 55 65 <percent> 02. Verified on Linux by HeadsetControl (50% reply). Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [{ "id": "status.battery" }],
+  "notes": "Read-only pack: only the battery query is documented. The dongle enumerates as C-Media with vendor id 0x291d, unlike the X9."
+}

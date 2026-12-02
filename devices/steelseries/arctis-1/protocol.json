@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_1",
+  "name": "SteelSeries Arctis 1 Wireless",
+  "model": "arctis_1",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4787
+  ],
+  "source": "HeadsetControl steelseries_arctis_1.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65347,
+    "usage": 514,
+    "reportId": 6,
+    "reportLength": 30,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {"when": [0], "bytes": [53]},
+        {"when": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "bytes": [53, 1, 0, "{value}"], "transform": {"type": "identity", "clamp": [0, 18]}}
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_1.hpp setSidetone (GPL-3.0): command 06 35 01 00 <level> with the level 0..0x12 (0..18); off sends 06 35. HeadsetControl maps its 0..128 API range down to this."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [83, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 90]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_1.hpp setInactiveTime (GPL-3.0): command 06 53 <minutes>, range 0..90."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getBattery",
+      "request": [18],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "inferred": true,
+      "match": [],
+      "fields": [
+        {"target": "connected", "offset": 1, "map": {"1": false, "*": true}},
+        {"target": "connection", "offset": 1, "map": {"1": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 1},
+        {"target": "battery", "offset": 2}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl reports 31-byte HID packets whose first byte is the report ID 0x06; the transport keeps that byte as reportId and pads the 30-byte payload.",
+    "The reply has no stable opcode byte, so the parser matches any input report on this vendor collection and decodes offsets 1-2; offsets are HeadsetControl's data[] indices minus the report ID byte (battery data[3] -> 2, status data[2] -> 1, 0x01 = headset off).",
+    "All writes and the save command are inferred from HeadsetControl; experimental mode is required."
+  ]
+}

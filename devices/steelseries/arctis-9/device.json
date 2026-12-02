@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-9",
+  "name": "Arctis 9",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x12c2",
+      "role": "dongle",
+      "interface": 0,
+      "usagePage": "0xffc0"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x12c4",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "HeadsetControl (SteelSeries Arctis 9)",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_9 (0x12C2, 0x12C4): status request 0x00 0x20, battery data[3] 0x64-0x9A, charging data[4], sidetone 0x06 0x00 with an exponential 0xC0-0xFD curve, inactive time 0x06 0x00 as seconds, save 0x90 0x00, ChatMix data[9]/data[10]. Facts re-expressed as JSON; no HeadsetControl code is included."
+    },
+    {
+      "title": "Linux hid-steelseries Arctis support patch",
+      "url": "https://www.spinics.net/lists/kernel/msg5980741.html",
+      "license": "GPL-2.0-or-later",
+      "note": "Confirms the report IDs and report sizes used by the dongle (0x06 for setters, 0x90 for save, 0x00 for the battery request, 31-byte and 64-byte reports). Facts only; no kernel code is copied."
+    },
+    {
+      "title": "Reverse Engineering the Arctis 9 (battery tray write-up)",
+      "url": "https://magnier.io/reverse-engineering-arctis-9-battery-tray",
+      "license": "n/a (facts only)",
+      "note": "Observes the 0x00 0x20 request in a 65-byte report and the reply layout: data[1] power state (1 on, 3 off), data[3] battery, data[4] charging. Facts only; no code is copied."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 128,
+        "step": 1,
+        "default": 0
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 1,
+            "label": "1 minute"
+          },
+          {
+            "value": 5,
+            "label": "5 minutes"
+          },
+          {
+            "value": 10,
+            "label": "10 minutes"
+          },
+          {
+            "value": 15,
+            "label": "15 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30
+      }
+    },
+    {
+      "id": "status.battery"
+    },
+    {
+      "id": "headset.chatMix",
+      "params": {
+        "min": 0,
+        "max": 100,
+        "default": 50
+      }
+    }
+  ],
+  "notes": "Experimental: opcodes, battery range and reply offsets come from HeadsetControl (GPL-3.0) and have not been checked on hardware. Sidetone (0-128, mapped to the device's 0xC0-0xFD curve), auto power-off and the 0x20 status query are sent; every setter is followed by save report 0x90. ChatMix is read-only and stays in the profile. Only the dongle 0x12C2 is driven; 0x12C4 is the headset's own USB port."
+}

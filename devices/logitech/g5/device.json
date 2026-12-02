@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g5",
+  "name": "G5 Laser Mouse",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0xc041", "role": "device" },
+    { "vendorId": "0x046d", "productId": "0xc049", "role": "device" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "builtin", "id": "builtin:logitech-hidpp10", "options": {} },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "HID++ 1.0 framing, request ids and battery/DPI/firmware register encodings (lib/logitech_receiver/hidpp10.py, hidpp10_constants.py, base.py, settings_templates.py); USB ids and protocol-1.0 descriptors (descriptors.py, base_usb.py). Facts adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, driver family and DPI facts (data/devices/logitech-g5.device, logitech-g5-2007.device; HID++ 1.0 register framing in src/hidpp10.c)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100, "max": 1400, "step": 100, "minStages": 1, "maxStages": 1, "colors": false,
+        "stages": [{ "dpi": 800, "color": "#ffffff" }], "active": 0, "experimental": true,
+        "overrides": {
+          "dpi": { "description": "HID++ 1.0 register 0x63 holds one sensitivity byte (0x81-0x8E = 100-1400 DPI). The driver reads and writes only that byte and hides the control when the register does not answer. Onboard profile DPI is never written." }
+        }
+      }
+    },
+    { "id": "status.firmware", "params": {} }
+  ],
+  "notes": "HID++ 1.0 over register framing (report 0x10, request id 0x8100|register). Solaar exposes battery 0x07/0x0D, DPI 0x63 and firmware 0xF1; this wired mouse has no battery registers. 0xc041 = G5 (2005), 0xc049 = G5 (2007) per libratbag. Writes (DPI 0x63) need Experimental mode. No name, polling-rate or user-lighting register exists for HID++ 1.0 in Solaar or libratbag; the onboard-profile path is deliberately not implemented."
+}

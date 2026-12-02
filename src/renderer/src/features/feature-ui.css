@@ -1,0 +1,111 @@
+/* Shared layout for the feature settings sections and the diagnostics page. */
+
+.ui-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+}
+.ui-grid-pad { padding: 14px 0; }
+.ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ui-field .af-input { width: 100%; box-sizing: border-box; }
+.ui-field .af-input.invalid { border-color: var(--danger); }
+.ui-field .af-input:disabled { color: var(--text-3); }
+.ui-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ui-inline .af-input { flex: 1 1 160px; }
+.ui-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+
+.ui-textarea {
+  height: auto;
+  min-height: 86px;
+  padding: 10px;
+  resize: vertical;
+  line-height: 1.5;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ui-map { padding: 12px 0; }
+.ui-map-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.6fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 680px) {
+  .ui-map-row { grid-template-columns: 1fr; }
+  .ui-map-row > .btn { justify-self: start; }
+}
+
+.ui-facts { margin: 6px 0 12px; }
+.ui-facts dt, .ui-facts dd { padding: 7px 0; }
+
+.ui-bat-list { display: flex; flex-direction: column; }
+.ui-bat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0;
+}
+.ui-bat + .ui-bat { border-top: 1px solid var(--line-1); }
+.ui-bat-summary { gap: 12px; }
+.ui-bat .af-bat-level { font-size: 24px; }
+.ui-bat .row { padding: 10px 0; }
+
+.ui-table-scroll { width: 100%; overflow-x: auto; }
+.ui-table-scroll table.mini { min-width: 560px; }
+
+.ui-filter-row { padding: 12px 0; }
+.ui-filter-row .select-field, .ui-filter-row .select-wrap { min-width: 150px; }
+
+.ui-hex-list { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 16px; }
+.ui-hex-frame { padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--r-3); }
+.ui-hex-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.ui-hex {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+  white-space: pre;
+}
+
+.protocol-value-field { flex: 1 1 320px; min-width: 220px; }
+.protocol-value-field .af-input { width: 100%; box-sizing: border-box; }
+.protocol-frame-hex { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ui-bat .row-desc { padding-left: 0; }
+
+/* Outbound webhooks and Home Assistant */
+.webhook-row { display: flex; flex-direction: column; gap: 2px; padding: 14px 0; }
+.webhook-row + .webhook-row { border-top: 1px solid var(--line-1); }
+.webhook-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 4px; }
+.webhook-head .ctl-label { font-weight: 600; font-size: 13px; }
+.webhook-events { border: 0; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.webhook-events legend { padding: 0; margin-bottom: 4px; }
+.webhook-event-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px 12px; }
+.webhook-event { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+.int-entity-list { padding: 6px 0 12px; font-size: 11.5px; color: var(--text-2); }
+.field-hint.ok { color: var(--ok); }
+
+/* Quick-action hotkeys */
+.hk-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.hk-binding { display: flex; flex-direction: column; gap: 2px; }
+.hk-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(190px, 1.5fr) auto auto;
+  gap: 10px;
+  align-items: center;
+}
+.hk-row .select-field, .hk-row .select-wrap { min-width: 0; }
+.hk-row .select-wrap select { max-width: 100%; }
+.hk-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0 4px; }
+.hk-add .af-input { flex: 1 1 200px; }
+.hk-error { color: var(--danger); }
+.hk-status { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.hk-failures { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+@media (max-width: 680px) {
+  .hk-row { grid-template-columns: 1fr auto auto; }
+  .hk-row > .select-field { grid-column: 1 / -1; }
+}

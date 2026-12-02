@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "huntsman-v3-he-magnetic-mini",
+  "name": "Huntsman V3 HE Magnetic Mini",
+  "vendor": "Razer",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x02e4",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x3f",
+      "regions": [
+        "backlight"
+      ]
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRGB Razer controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB id, name, HID detection data, transaction id, lighting zones and matrix layout from Controllers/RazerController/RazerDevices.{h,cpp} and the HID detector table. Facts only; no code copied."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F extended-matrix effect commands, region and effect ids. Interoperability analysis, facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          },
+          {
+            "value": "reactive",
+            "label": "Reactive"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": true
+      }
+    }
+  ],
+  "notes": "Not tested on hardware: commands are sent only with Experimental mode and \"Allow Razer device writes\" on, and only when you change a setting. Catalog note: OpenRGB device table: Huntsman V3 HE Magnetic Mini 1532:02e4, txid 0x3f, interface 3, backlight matrix 6x22. No OpenRazer class exists for this model, so polling rate and per-key lighting are not mapped."
+}

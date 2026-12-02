@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "huntsman-mini-jp",
+  "name": "Huntsman Mini JP",
+  "vendor": "Razer",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0269",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0x3f",
+      "regions": [
+        "backlight"
+      ]
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer",
+      "url": "https://github.com/openrazer/openrazer",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids, name, transaction id, DPI max, polling rates, lighting zones and effects (commit dac0e0e). Re-expressed; no code copied."
+    },
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:vendor-analysis/razer/razer-rgb-protocol.md",
+      "note": "90-byte frame, checksum, Chroma class 0x0F commands, region and effect ids. Interoperability analysis, facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          },
+          {
+            "value": "reactive",
+            "label": "Reactive"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": true
+      }
+    }
+  ],
+  "notes": "Generated from the Periphy device catalog (confidence high). Not tested on hardware: commands are sent only with Experimental mode and \"Allow Razer device writes\" on, and only when you change a setting. Catalog note: OpenRazer define: HUNTSMAN_MINI_JP; OpenRazer class: RazerHuntsmanMiniJP (keyboards.py); Synapse rzDevice class: rzDevice25 (wired base), interface 2 or 3; driver txid by function: 0x3f x11, 0xff x3; most frequent shown"
+}

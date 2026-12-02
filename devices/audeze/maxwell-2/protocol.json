@@ -1,0 +1,217 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "audeze_maxwell_2",
+  "name": "Audeze Maxwell 2",
+  "model": "audeze_maxwell_2",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 13097,
+  "productIds": [19241, 19240, 19369],
+  "source": "HeadsetControl lib/devices/audeze_maxwell2.hpp + audeze_maxwell_device.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 5,
+    "usagePage": 65299,
+    "usage": 1,
+    "reportId": 7,
+    "reportLength": 61,
+    "method": "output",
+    "responseTimeoutMs": 1300,
+    "writeGapMs": 50
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "reportId": 6,
+          "bytes": [9, 128, 5, 90, 5, 0, 0, 9, 44, 0, "{value}"],
+          "transform": { "type": "linear", "inMin": 0, "inMax": 128, "outMin": 0, "outMax": 31, "round": "round", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl writeKey(KEY_SIDETONE_LEVEL 0x2c): message [05 5a 05 00] + body [00 09 2c 00 value] in an output report [06 len 80 ...]. Device scale 0..31 by default (readSidetoneMax). HeadsetControl first toggles parameter 0x07 after reading it; this pack cannot read-modify-write, so only the level key is sent."
+    },
+    {
+      "key": "voicePrompts",
+      "label": "Voice prompts",
+      "group": "Audio",
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "reportId": 6,
+          "bytes": [9, 128, 5, 90, 5, 0, 0, 9, 32, 0, "{value}"],
+          "transform": { "type": "bool", "true": 7, "false": 0 }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setVoicePrompts(): writeKey(KEY_VOICE_PROMPT_LEVEL 0x20), 0x07 = default level (50%), 0x00 = off."
+    },
+    {
+      "key": "noiseFilter",
+      "label": "Microphone noise filter",
+      "group": "Microphone",
+      "kind": "select",
+      "options": [
+        { "value": 0, "label": "Off" },
+        { "value": 1, "label": "Low" },
+        { "value": 2, "label": "High" }
+      ],
+      "default": 0,
+      "write": [
+        {
+          "reportId": 6,
+          "bytes": [9, 128, 5, 90, 5, 0, 0, 9, 36, 0, "{value}"],
+          "transform": { "type": "identity", "clamp": [0, 2] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setNoiseFilter(): writeKey(KEY_NOISE_FILTER 0x24), levels 0/1/2."
+    },
+    {
+      "key": "eqPreset",
+      "label": "EQ preset",
+      "group": "Equalizer",
+      "kind": "select",
+      "options": [
+        { "value": 0, "label": "Audeze" },
+        { "value": 1, "label": "Treble Boost" },
+        { "value": 2, "label": "Bass Boost" },
+        { "value": 3, "label": "Immersive" },
+        { "value": 4, "label": "Competition" },
+        { "value": 5, "label": "Footsteps" },
+        { "value": 6, "label": "Custom 1" },
+        { "value": 7, "label": "Custom 2" },
+        { "value": 8, "label": "Custom 3" },
+        { "value": 9, "label": "Custom 4" }
+      ],
+      "default": 0,
+      "write": [
+        {
+          "reportId": 6,
+          "bytes": [9, 128, 5, 90, 5, 0, 0, 9, 0, 0, "{value}"],
+          "transform": { "type": "scale", "add": 1, "clamp": [1, 10] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setEqualizerPreset(): writeKey(KEY_EQ_PRESET 0x00) with preset+1, device presets 1..10 (6 built-in + 4 custom)."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "reportId": 6,
+          "bytes": [16, 128, 5, 90, 12, 0, 130, 44, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          "when": [0]
+        },
+        {
+          "reportId": 6,
+          "bytes": [16, 128, 5, 90, 12, 0, 130, 44, 1, 0, 1, 0, "{value:u16le}", 1, 0, "{value:u16le}"],
+          "when": [5, 10, 15, 30, 45, 60, 90, 120, 240, 360],
+          "transform": {
+            "type": "map",
+            "map": {
+              "5": 300,
+              "10": 600,
+              "15": 900,
+              "30": 1800,
+              "45": 2700,
+              "60": 3600,
+              "90": 5400,
+              "120": 7200,
+              "240": 14400,
+              "360": 21600
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime(): writeParameter(PARAM_AUTO_POWER_OFF 0x01) with 8 bytes [enabled, 0, secondsLE, enabled, 0, secondsLE]; 0 disables, otherwise the supported minutes 5/10/15/30/45/60/90/120/240 and 360 for anything longer."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): command D6 0C 00; the 5D result frame carries the percentage at message byte 8 (payload offset 10 after the input report ID 0x07)."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [7, 128, 5, 90, 3, 0, 214, 12, 0],
+      "reportId": 6,
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "chatmix",
+      "request": [8, 128, 5, 90, 4, 0, 131, 44, 11, 0],
+      "reportId": 6,
+      "expect": ["chatmix"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    },
+    {
+      "id": "micMute",
+      "request": [8, 128, 5, 90, 4, 0, 1, 9, 34, 0],
+      "reportId": 6,
+      "expect": ["micMute"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 2, "value": 5 },
+        { "offset": 3, "value": 93 },
+        { "offset": 6, "value": 214 },
+        { "offset": 7, "value": 12 }
+      ],
+      "fields": [{ "target": "battery", "offset": 10 }],
+      "inferred": true
+    },
+    {
+      "id": "chatmix",
+      "match": [
+        { "offset": 2, "value": 5 },
+        { "offset": 3, "value": 91 },
+        { "offset": 6, "value": 131 },
+        { "offset": 7, "value": 44 },
+        { "offset": 9, "value": 11 }
+      ],
+      "fields": [
+        { "target": "setting:chatMix", "offset": 11, "transform": { "type": "invert", "max": 20 } },
+        { "target": "extra:chatMixRaw", "offset": 11 }
+      ],
+      "inferred": true
+    },
+    {
+      "id": "micMute",
+      "match": [
+        { "offset": 2, "value": 5 },
+        { "offset": 3, "value": 91 },
+        { "offset": 6, "value": 1 },
+        { "offset": 7, "value": 9 },
+        { "offset": 9, "value": 34 }
+      ],
+      "fields": [
+        { "target": "extra:micMuted", "offset": 11, "map": { "0": true, "*": false } },
+        { "target": "extra:micMuteRaw", "offset": 11 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Report framing: 62-byte reports; output report ID 0x06, input report ID 0x07. Payload bytes after the report ID are [len][route=0x80][message...] and a message is [05][type][lenLE][body]. Parser offsets are counted after the 0x07 input report ID, so message byte N is payload offset N+2.",
+    "Requests use reportId 0x06 per write/query while transport.reportId is 0x07 so replies are stripped before the parsers run.",
+    "Battery percentage is clamped to 0..100 by the engine; an absent reply means the headset is off, and Periphy keeps the last known status.",
+    "ChatMix raw is 0..20 (10 = centre); the parser inverts it so the standard slider is 0 = game, 20 = chat.",
+    "The 10-band parametric EQ update needs several read-modify-write commands (storage keys EF00/E42C) and is not implemented; only the preset selection is mapped."
+  ]
+}

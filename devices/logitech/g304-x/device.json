@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g304-x",
+  "name": "G304 X Lightspeed",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0x40bc",
+      "role": "dongle"
+    },
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc0a7",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {
+      "wireless": true
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "Solaar: PR #3345 and issue #2207 (USB ids, WPIDs)",
+      "url": "https://github.com/pwr-Solaar/Solaar/pull/3345",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and WPIDs for the PRO X Superlight 2 / DEX (409B, C09B, WPID 40A9; issue #2207 logs receiver C54D), G502 X family (409A, C099), G705 (4090) and G304 X (40BC, C0A7). Facts only, no code copied."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 25600,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0,
+        "overrides": {
+          "dpi": {
+            "description": "HID++ keeps one DPI value (feature 0x2201/0x2202); the driver reads the current DPI from the mouse and writes only the value you pick. Up to 25600 DPI."
+          }
+        }
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000,
+          2000
+        ],
+        "default": 2000
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 over the vendor control collection (usage page 0xFF00). Reads (DPI, polling rate, battery, firmware version, name) run on connect; writes need Experimental mode. Not tested on hardware. WPID 40BC, USB id C0A7 (Solaar PR #3345, verified on hardware by its author). HERO 25K: 25600 DPI. No RGB."
+}

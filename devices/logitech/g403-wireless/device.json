@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g403-wireless",
+  "name": "G403 Wireless",
+  "vendor": "Logitech",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0x405d",
+      "role": "dongle",
+      "interface": 2,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {
+      "wireless": true
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "OpenRGB",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0 (facts only)",
+      "note": "USB ids and the vendor HID interface (usage page 0xFF00) used to select the control collection. Facts only."
+    },
+    {
+      "title": "Logitech G403 Prodigy Wireless datasheet",
+      "url": "https://www.logitech.com/assets/64772/g403-prodigy-wireless.pdf",
+      "license": "Proprietary specification (facts only)",
+      "note": "Published DPI range, report rate and connection details; no code or data table copied."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 200,
+        "max": 12000,
+        "step": 50,
+        "minStages": 1,
+        "maxStages": 1,
+        "colors": false,
+        "stages": [
+          {
+            "dpi": 800,
+            "color": "#ffffff"
+          }
+        ],
+        "active": 0,
+        "overrides": {
+          "dpi": {
+            "description": "HID++ keeps one DPI value (feature 0x2201/0x2202); the driver reads the current DPI from the mouse and writes only the value you pick. Declared range 200-12000 DPI from the published specification; the device-reported sensor list replaces it at connect."
+          }
+        }
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ],
+        "default": 1000
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum (cycle)"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#ffffff",
+        "brightness": true,
+        "speed": true
+      }
+    },
+    {
+      "id": "status.battery",
+      "params": {}
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 over the vendor control collection (usage page 0xFF00). Reads (feature discovery, DPI, polling rate, battery, firmware version, name) run on connect; writes need Experimental mode. Not tested on hardware. 0x405d = G403 Wireless receiver id (libratbag, OpenRGB). The shared c082 id is claimed by both the G403 and the G403 Wireless in upstream data, so only the dedicated receiver id is listed here; the cabled G403 is 0xc083 in its own pack. PMW3366: 200-12000 DPI; 1000 Hz. RGB logo zone."
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_gamebuds",
+  "name": "SteelSeries Arctis GameBuds",
+  "model": "arctis_gamebuds",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8970
+  ],
+  "source": "HeadsetControl steelseries_arctis_gamebuds.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      65280
+    ]
+  },
+  "settings": [],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [
+        176
+      ],
+      "reportId": 0,
+      "reportLength": 63,
+      "expect": [
+        "rightBud",
+        "leftBud"
+      ],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "rightBud",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 176
+        },
+        {
+          "offset": 4,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:leftStatus",
+          "offset": 3
+        },
+        {
+          "target": "extra:rightStatus",
+          "offset": 4
+        },
+        {
+          "target": "extra:leftBattery",
+          "offset": 5
+        },
+        {
+          "target": "extra:rightBattery",
+          "offset": 6
+        },
+        {
+          "target": "battery",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "id": "leftBud",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 176
+        },
+        {
+          "offset": 3,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:leftStatus",
+          "offset": 3
+        },
+        {
+          "target": "extra:rightStatus",
+          "offset": 4
+        },
+        {
+          "target": "extra:leftBattery",
+          "offset": 5
+        },
+        {
+          "target": "extra:rightBattery",
+          "offset": 6
+        },
+        {
+          "target": "battery",
+          "offset": 5
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "notes": [
+    "The 0xB0 status reply has the same header as the Nova headsets: data[0] = 0xB0, data[3] = left bud status, data[4] = right bud status, data[5] = left battery %, data[6] = right battery %.",
+    "A bud reports status 3 while it is out of the case; a docked bud reports 2 and 0%, so those replies are not decoded.",
+    "The data format cannot compute the lower of two active buds. The right-bud parser is tried first and the left-bud parser is the fallback, so one active bud is reported; the other bud's raw values stay in status extras.",
+    "The query and both parsers are inferred; experimental mode is required."
+  ]
+}

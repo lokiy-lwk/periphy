@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-95",
+  "name": "Rival 95",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1704",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1706",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1707",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1708",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (rival95.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival95.py",
+      "license": "WTFPL",
+      "note": "Rival 95 sensitivity presets 0x03 0x01/0x02, polling 0x04 0x00, button-6 mode 0x0B; save 0x09 0x00. The same profile also drives the Rival 100 PC Bang (0x1708). Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1704, 0x1706, 0x1707, 0x1708; polling rates 125-1000 Hz."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 250,
+        "max": 4000,
+        "step": 250,
+        "stages": [
+          {
+            "dpi": 250,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 500,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1000,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1500,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Rival 95 profile and has not been checked on hardware. DPI is one of eight documented presets (250/500/1000/1250/1500/1750/2000/4000); the stage editor snaps to 250 DPI, and values without a documented code are not sent."
+}

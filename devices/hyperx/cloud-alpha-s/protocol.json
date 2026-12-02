@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "hyperx_cloud_alpha_s",
+  "name": "HyperX Cloud Alpha S",
+  "model": "hyperx_cloud_alpha_s",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 2385,
+  "productIds": [5869],
+  "source": "HeadsetControl lib/devices/hyperx_cloud_alpha_s.hpp (GPL-3.0), class HyperXCloudAlphaS",
+  "transport": {
+    "interface": 5,
+    "usagePage": 65299,
+    "usage": 1,
+    "reportId": 6,
+    "reportLength": 61,
+    "method": "output",
+    "responseTimeoutMs": 500,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "stubbed": true,
+      "evidence": "HeadsetControl setSidetone(): reads status (kind 0x01, param 0x09), then only when the state differs sends the TOGGLE command (kind 0x01, param 0x07, 62-byte report with report ID 0x06 and module 68 4A 8E at bytes 7-9). The device toggles like the box button, so a blind write would flip the wrong way half the time. The status read now updates the stored value; the toggle is still not sent."
+    },
+    {
+      "key": "chatMix",
+      "stubbed": true,
+      "evidence": "HeadsetControl getChatmix(): status reply bytes 16 and 20 are game and chat attenuation in dB as Q8.8 big-endian; steps: -40 dB -> -8, -30 -> -7, -20 -> -6, -14 -> -5, -10 -> -4, -6 -> -3, -3 -> -2, -1 -> -1, 0 -> 0; level = 64 - (game - chat) * 8. Read-only, and the arithmetic is not expressible as a parser field."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "input": true,
+      "reportId": 6,
+      "reportLength": 61,
+      "request": [],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "match": [
+        { "offset": 3, "value": 155 },
+        { "offset": 4, "mask": 128, "value": 128 }
+      ],
+      "fields": [
+        { "target": "extra:sidetoneOn", "offset": 13, "mask": 1 },
+        { "target": "setting:sidetone", "offset": 13, "mask": 1, "map": { "1": 1, "*": 0 } },
+        { "target": "extra:micMuted", "offset": 13, "mask": 2, "shift": 1 },
+        { "target": "extra:gameAttenuationRaw", "offset": 15, "format": "u16be" },
+        { "target": "extra:chatAttenuationRaw", "offset": 19, "format": "u16be" }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Framing: every command is a 62-byte output report whose first byte is report ID 0x06; the payload is 61 bytes and starts at the source's byte 1. The fixed header is [0x00, kind, 0x00, 0x9b, value, 0x00, 0x68, 0x4a, 0x8e, param].",
+    "The status reply is a GET_INPUT (GET_REPORT) reply for report 6. It is now modelled as an input-report query: input: true, reportId 6, reportLength 61, empty request. The driver matches a pushed/buffered 62-byte report starting with 0x06, strips the report ID and decodes the 61-byte payload. Parser offsets below therefore exclude the report ID.",
+    "Status payload: byte 3 = 0x9b, byte 4 bit 7 = acknowledgement, byte 13 bit 0 = sidetone on, bit 1 = mic muted, bytes 15-16 = game attenuation Q8.8 big-endian, bytes 19-20 = chat attenuation Q8.8 big-endian.",
+    "Nogenuity documents that the box fetches the reply with GET_REPORT and blocks new commands until it is read. This engine only subscribes to input reports (no GET_INPUT control transfer), so the query may time out; it is inferred and Experimental-only. No output command is sent for it.",
+    "Sidetone is ON/OFF only. Chat-mix and mic mute are read-only on this device (the control box buttons change them).",
+    "The device has no battery and no lights controls in HeadsetControl."
+  ]
+}

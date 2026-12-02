@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "model-o",
+  "name": "Model O / O-",
+  "vendor": "Glorious",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x258a",
+      "productId": "0x0036",
+      "role": "device",
+      "interface": 1,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:sinowealth-mouse"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "libratbag (sinowealth driver and glorious-model-o.device)",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "Config report layout (report 0x04, GET_CONFIG 0x11, polling-rate nibble, DPI stage count/active/disabled mask, DPI slots, PMW3360 DPI encoding, config_write = size - 8), the debounce command (report 0x05, command 0x1a, ms / 2), and 258a:0036 as the wired Model O/O- with RBG LEDs. Facts re-expressed in src/main/devices/sinowealth/config.ts; no code copied."
+    },
+    {
+      "title": "OpenRGB Sinowealth controller",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB",
+      "license": "GPL-2.0-only (facts only)",
+      "note": "Confirms 258a:0036 (\"Glorious Model O / O-\") on vendor-defined usage page 0xff00 with the same config read/write path. Only protocol facts (IDs, report sizes) were taken."
+    },
+    {
+      "title": "Linux hid-glorious driver",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-glorious.c",
+      "license": "GPL-2.0-or-later",
+      "note": "USB IDs of the Glorious Model O/O- and D/D- HID interfaces. Facts only."
+    },
+    {
+      "title": "Periphy device report",
+      "url": "local:device-report/sinowealth-wired-gaming-mouse",
+      "license": "n/a",
+      "note": "USB ids, HID collections (config report 0x04 = 520 bytes on Col03, command report 0x05 = 6 bytes on Col05) and a full config read on the user's mouse: sensor 0x06 (PMW3360), 1000 Hz, stages 400/800/1600/3200, lift-off byte at offset 129."
+    },
+    {
+      "title": "Glorious Model O Software 1.0.9 (static disassembly)",
+      "url": "local:vendor-artifacts/glorious-oemdrv",
+      "license": "proprietary (facts only; no code or data copied)",
+      "note": "Report ids/lengths (config 0x04/520 bytes, command 0x05/6 bytes), the 0x1a debounce GET (reply byte 2 = raw 2..8) and SET, and the effect ids confirmed in Cfg.ini/text.xml (0x03 seven-colour breathing, 0x07 rave; 0x08 is not offered for this model). Also confirms the vendor view starts at report byte 8, so its +3/+4 are report bytes 11/12. Facts only."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi"
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "mouse.debounce",
+      "params": {
+        "max": 16
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          "off",
+          "spectrum",
+          "static",
+          "breathing7",
+          "breathingRgb",
+          "tail",
+          "breathing",
+          "rave",
+          "wave"
+        ],
+        "default": "static",
+        "colors": 1,
+        "brightness": true,
+        "speed": true
+      }
+    }
+  ],
+  "model": {
+    "style": "honeycomb",
+    "underglow": true
+  },
+  "notes": "Wired Glorious Model O and Model O- (both enumerate as 258a:0036). The same SinoWealth board is sold under other brands (Machenike, Everest, Mad Dog, ...), so this pack also drives those clones. DPI stages (1-8, 100-12000 DPI), polling rate (125-1000 Hz), lighting and click debounce are read from the mouse; DPI, polling and lighting are written through one 520-byte config report (131 bytes of real config data) and verified by reading it back. Debounce has its own command report (0x1a) and is read back after every write. Vendor-confirmed effects are off, Glorious mode, static, 7-colour breathing, seamless breathing, tail, single-colour breathing, rave and wave; random (0x08) is not offered by this model. All writes need Experimental mode."
+}

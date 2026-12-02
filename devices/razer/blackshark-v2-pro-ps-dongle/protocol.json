@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_blackshark_v2_pro_ps_dongle",
+  "name": "Razer BlackShark V2 Pro (PlayStation) - 2.4 GHz dongle",
+  "model": "razer_blackshark_v2_pro_ps_dongle",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    4116
+  ],
+  "source": "HeadsetControl Airoha dongle facts (via local catalog razer.json)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "padByte": 0,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      1,
+      12
+    ]
+  },
+  "settings": [],
+  "queries": [
+    {
+      "id": "queryBattery",
+      "request": [
+        3,
+        16,
+        20,
+        0,
+        0,
+        0,
+        0
+      ],
+      "method": "feature",
+      "readFeature": true,
+      "poll": true,
+      "inferred": true,
+      "expect": [
+        "queryBatteryReply",
+        "batteryReply"
+      ]
+    }
+  ],
+  "parsers": [
+    {
+      "id": "batteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 9
+        }
+      ],
+      "fields": [
+        {
+          "target": "battery",
+          "offset": 3
+        }
+      ]
+    },
+    {
+      "id": "queryBatteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:batteryReplyTxByte",
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The dongle frames 64-byte reports as a 2-byte header plus payload plus a CRC16-CCITT trailer (HeadsetControl). Periphy's protocol format can only compute xor/sum8 checksums, so no setting writes are defined: an uncorrected report would be dropped. transport.reportLength is 63 only because the schema needs a length.",
+    "When a checksum extension exists, sidetone, microphone mute and lighting can be mapped from HeadsetControl.",
+    "The GET_REPORT may return an uninitialised buffer if the buffer is not refreshed by a SET_REPORT first; no reply just means no status, nothing is written.",
+    "queryBattery: HeadsetControl bfe7376 battery protocol (0x03 request, 0x09 response) with the transaction byte and argument replaced by the low product-id bytes (0x10 0x14). Sent as a feature-report read, so only GET_REPORT travels and no CRC16 is needed.",
+    "batteryReply: byte 3 read as a 0-100 charge level, as in the HeadsetControl battery response; offsets beyond it, and a possible 0-255 to 0-100 scaling, are unverified.",
+    "queryBatteryReply: records only that the dongle answered the battery request."
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "kana_v2",
+  "name": "SteelSeries Kana v2",
+  "model": "kana_v2",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    4986
+  ],
+  "source": "rivalcfg kanav2.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "400": 8,
+              "800": 7,
+              "1200": 6,
+              "1600": 5,
+              "2000": 4,
+              "2400": 3,
+              "3200": 2,
+              "4000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg kanav2.py sensitivity1: 0x03 0x01 then a 1-based preset code (400->8 ... 4000->1). The active stage is written as preset 1."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg kanav2.py polling_rate: 0x04 0x00, codes 4/3/2/1."
+    },
+    {
+      "key": "lighting.brightness",
+      "label": "LED brightness",
+      "group": "Lighting",
+      "kind": "select",
+      "options": [
+        {
+          "value": 1,
+          "label": "Off"
+        },
+        {
+          "value": 2,
+          "label": "Low"
+        },
+        {
+          "value": 3,
+          "label": "Medium"
+        },
+        {
+          "value": 4,
+          "label": "High"
+        }
+      ],
+      "default": 4,
+      "write": [
+        {
+          "bytes": [
+            5,
+            1,
+            "{value}"
+          ]
+        },
+        {
+          "bytes": [
+            5,
+            2,
+            "{value}"
+          ]
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg kanav2.py led_brightness1/2: 0x05 0x01 and 0x05 0x02, 1 off / 2 low / 3 medium / 4 high. The same level is sent to both presets."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg Kana v2 profile; experimental mode is required.",
+    "DPI is one of eight documented presets; the stage editor snaps to 400 DPI and values without a documented code are not sent.",
+    "The write sends the active stage's DPI as preset 1."
+  ]
+}

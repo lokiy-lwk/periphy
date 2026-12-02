@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "bt700-voyager-focus-2",
+  "name": "Voyager Focus 2 (BT700)",
+  "vendor": "Poly",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x047f", "productId": "0x02e6", "role": "dongle", "interface": 3, "usagePage": "0xffa2" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/plantronics_bt700.hpp and protocols/poly_protocol.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/plantronics_bt700.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 047f:02e6, same 0xffa2/0x03 collection as the BT600, but output report 0x07 is 504 bytes including the report ID (payload 503) and the 06 01 nudge is not sent. HELLO to dongle then headset, GET/SET group/item ids and battery layout are shared with the BT600. Verified on Linux and Windows 11 with a Voyager Focus 2. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "min": 0, "max": 2, "default": 1 } },
+    { "id": "headset.volumeLimiter" },
+    { "id": "status.battery" }
+  ],
+  "notes": "Same Poly settings protocol as the BT600. Two dongle differences: output report 0x07 is 504 bytes (payload 503 after the report ID; a shorter SET_REPORT stalls) and the 06 01 nudge is skipped because report 0x06 belongs to another top-level collection. The HELLO session sequence runs on connect. All writes are inferred and Experimental-only."
+}

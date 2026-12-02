@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://periphy.app/schemas/device.schema.json",
+  "title": "Periphy device pack manifest (tonedeck.device/1)",
+  "description": "Manifest of one community device pack, stored as devices/<vendor-slug>/<model-slug>/device.json. A pack is one folder of data files: device.json (this file), protocol.json for data-only devices, optional eq-presets.json, and a README.md with the evidence table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "vendor", "category", "imageKey", "usb", "support", "driver", "maintainers", "sources"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Editor hint: relative path to this schema file, for example ../../../schemas/device.schema.json." },
+    "schema": { "const": "tonedeck.device/1", "description": "Format identifier. Must be exactly tonedeck.device/1." },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Unique pack id: lower-case kebab-case, identical to the model folder name (devices/<vendor>/<id>/)." },
+    "name": { "type": "string", "minLength": 1, "description": "Human-readable product name shown in the app, for example Arctis Nova 3X Wireless." },
+    "vendor": { "type": "string", "minLength": 1, "description": "Vendor display name, for example SteelSeries. The vendor folder is its lower-case kebab-case slug." },
+    "category": { "enum": ["headset", "mouse", "keyboard", "microphone"], "description": "Device category: headset, mouse, keyboard or microphone. Decides which settings groups the UI shows." },
+    "imageKey": { "enum": ["headset-over-ear", "mouse", "keyboard-full", "keyboard-tkl", "mic-usb", "generic"], "description": "Which built-in original illustration to show. Use generic when unsure." },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "description": "Optional 3D shape of the product in the device view. Every field is optional; unknown values fall back to defaults. Models are always original (procedural or a glb you own or that is freely licensed).",
+      "properties": {
+        "style": { "enum": ["classic", "ergo", "ambi", "honeycomb", "mmo", "fingertip", "gaming"], "description": "Body style. Mouse: classic (default), ergo (right-handed ergonomic), ambi (symmetrical), honeycomb (perforated lightweight shell, Blender model), mmo (side button grid), fingertip (small, low). Headset: classic (default) or gaming (oval cups with light rings, metal band, boom mic; Blender model)." },
+        "length": { "type": "number", "minimum": 8, "maximum": 16, "description": "Mouse: body length (arbitrary units, default 12)." },
+        "width": { "type": "number", "minimum": 2.2, "maximum": 4.4, "description": "Mouse: half width (default 3.1)." },
+        "height": { "type": "number", "minimum": 2, "maximum": 5, "description": "Mouse: hump height (default 3.6)." },
+        "humpPosition": { "type": "number", "minimum": 0, "maximum": 1, "description": "Mouse: where the hump peaks, 0 = front, 1 = rear (default 0.68)." },
+        "ambidextrous": { "type": "boolean", "description": "Mouse: symmetric shape with side buttons on both sides." },
+        "sideButtons": { "type": "integer", "minimum": 0, "maximum": 4, "description": "Mouse: number of side buttons on the left (default 2)." },
+        "underglow": { "type": "boolean", "description": "Mouse: lit strip under the body." },
+        "size": { "enum": ["60", "65", "75", "tkl", "full"], "description": "Keyboard: layout size." },
+        "macroKeys": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Keyboard: column of macro keys (G1..Gn) on the left." },
+        "mediaKeys": { "type": "boolean", "description": "Keyboard: media keys and a volume roller above the right block." },
+        "lowProfile": { "type": "boolean", "description": "Keyboard: thin case and flat low-profile caps." },
+        "wristRest": { "type": "boolean", "description": "Keyboard: wrist rest in front of the board." },
+        "caseColor": { "enum": ["black", "white", "grey", "silver"], "description": "Keyboard: case colour (default black)." },
+        "cups": { "enum": ["round", "oval"], "description": "Headset: ear cup shape." },
+        "rings": { "type": "boolean", "description": "Headset: lit ring on each ear cup." },
+        "mic": { "enum": ["boom", "none"], "description": "Headset: boom microphone or none." },
+        "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.(glb|gltf)$", "description": "A glTF binary next to device.json, loaded instead of the procedural model. Needs license and author." },
+        "license": { "type": "string", "description": "License of the glb (for example CC0-1.0, CC-BY-4.0, GPL-3.0-or-later)." },
+        "author": { "type": "string", "description": "Author of the glb." }
+      }
+    },
+    "usb": {
+      "type": "array", "minItems": 1,
+      "description": "USB identities of the device (dongle, device, bootloader). No VID:PID may appear in more than one pack.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["vendorId", "productId"],
+        "properties": {
+          "vendorId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{1,4}$", "description": "USB vendor id as a hex string, for example \"0x1038\"." },
+          "productId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{1,4}$", "description": "USB product id as a hex string, for example \"0x226d\"." },
+          "role": { "enum": ["dongle", "device", "bootloader"], "description": "What this id is: the wireless dongle, the device itself, or its firmware-update (bootloader) mode. Bootloader ids are listed for documentation and are never written to." },
+          "interface": { "type": "integer", "minimum": 0, "description": "USB interface number that carries the control channel, if known." },
+          "usagePage": { "type": "string", "pattern": "^0x[0-9a-fA-F]{1,4}$", "description": "HID usage page of the control channel as a hex string, for example \"0xffc0\"." }
+        }
+      }
+    },
+    "support": { "enum": ["verified", "experimental", "basic"], "description": "verified: tested on real hardware by a maintainer. experimental: opcodes come from third-party sources or inference and are only sent in Experimental mode. basic: detection and Windows audio endpoints only, no vendor commands." },
+    "driver": {
+      "description": "How the device is driven: a data-only protocol file, a driver.js script shipped in the pack (docs/PLUGINS.md), or a built-in code driver.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "file"],
+          "properties": {
+            "type": { "const": "protocol", "description": "Data-only: run protocol.json with the generic JSON HID driver." },
+            "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.json$", "description": "Protocol file inside the pack folder, normally protocol.json." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "file"],
+          "properties": {
+            "type": { "const": "script", "description": "Code shipped in the pack: driver.js runs in a sandbox and reaches hardware only through Periphy's HID broker (vendor pages only; setting writes need Experimental mode unless the pack is verified). See docs/PLUGINS.md and sdk/periphy-driver.d.ts." },
+            "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.js$", "description": "Script inside the pack folder, normally driver.js." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "id"],
+          "properties": {
+            "options": { "type": "object", "description": "Driver-specific settings. builtin:razer-hid: { \"transactionId\": \"0x1f\" (hex byte, required), \"regions\": [\"logo\", \"scrollWheel\", ...] (lighting zones), \"interface\": 0 (Linux hidraw interface), \"matrix\": [6, 22] (LED matrix rows and columns, per-key keyboards), \"matrixFamily\": \"extended\"|\"standard\" (class 0x0F Chroma family, default, vs the class 0x03 standard-matrix family used by Blade/Book laptops), \"polling\": \"basic\"|\"extended\" (0x8060 period bitmap vs 0x8061 HyperPolling) }. builtin:logitech-hidpp: { \"wireless\": true, \"receiver\": \"bolt\"|\"unifying\", \"deviceIndex\": 1-6, \"interface\": 0 (Linux hidraw interface) }. builtin:logitech-hidpp10: { \"wireless\": true, \"deviceIndex\": 0-6 (0 = wired), \"interface\": 0 (Linux hidraw interface) }." },
+            "type": { "const": "builtin", "description": "Code: use a driver that ships inside Periphy. Adding a new builtin driver needs an app code change." },
+            "id": { "enum": ["builtin:razer-kraken-v3-pro", "builtin:usb-audio", "builtin:sinowealth-mouse", "builtin:razer-hid", "builtin:logitech-hidpp", "builtin:logitech-hidpp10"], "description": "Builtin driver id. builtin:razer-hid drives Razer mice and keyboards over the 90-byte feature report (vendor 0x1532 only; needs driver.options.transactionId). builtin:razer-kraken-v3-pro is the Razer serial driver (vendor 0x1532 only); builtin:usb-audio is the vendor-command-free Windows audio endpoint driver; builtin:sinowealth-mouse drives the SinoWealth config report (DPI, polling rate, debounce) for the USB ids listed in SINOWEALTH_MODELS (src/main/devices/drivers/sinowealth-mouse-driver.ts); builtin:logitech-hidpp drives Logitech (0x046d) mice and keyboards over HID++ 2.0 (feature lookup, DPI, polling rate, lighting, battery; optional driver.options { deviceIndex, wireless, interface }). builtin:logitech-hidpp10 drives legacy Logitech (0x046d) mice and keyboards over HID++ 1.0 registers (battery 0x07/0x0D, DPI 0x63, firmware 0xF1; the DPI write needs Experimental mode)." }
+          }
+        }
+      ]
+    },
+    "maintainers": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" }, "description": "GitHub handles of the people who maintain this pack." },
+    "sources": {
+      "type": "array",
+      "description": "Credits and evidence: where the IDs, opcodes and ranges come from. Required (non-empty) unless support is basic.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "description": "Name of the source, for example HeadsetControl or OpenRGB." },
+          "url": { "type": "string", "pattern": "^(https?://|local:)", "description": "Link to the source (http/https). Use local: for a private analysis that has no public URL." },
+          "license": { "type": "string", "description": "SPDX license of the source, for example GPL-3.0-or-later." },
+          "note": { "type": "string", "description": "What was taken from this source and how it was used." }
+        }
+      }
+    },
+    "tested": {
+      "type": "array",
+      "description": "Test log: who verified this pack on which system.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["os", "by", "date"],
+        "properties": {
+          "os": { "type": "string", "minLength": 1, "description": "Operating system, for example Windows 11 23H2." },
+          "firmware": { "type": "string", "description": "Device firmware version tested, if known." },
+          "by": { "type": "string", "minLength": 1, "description": "GitHub handle of the tester." },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Date of the test, YYYY-MM-DD." }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "Feature templates this device opts in to. Each one expands to standard settings (standard keys, labels, groups, limits). protocol.json then only maps the standard keys to bytes; a feature without a mapping is shown as stored only. See docs/FEATURES.md for the template ids and their params. Unknown ids and invalid params are reported by npm run validate:devices.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][A-Za-z]*\\.[A-Za-z][A-Za-z0-9]*$", "description": "Template id such as mouse.dpi, headset.sidetone, lighting.rgb, power.autoOff or status.battery." },
+          "params": { "type": "object", "description": "Template parameters, for example {\"max\": 26000} for mouse.dpi. Every template also accepts overrides, experimental and stubbed." }
+        }
+      }
+    },
+    "notes": { "type": "string", "description": "Free-form notes for humans (quirks, open questions, safety remarks)." }
+  }
+}

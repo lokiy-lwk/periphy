@@ -1,0 +1,235 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_3p_wireless",
+  "name": "SteelSeries Arctis Nova 3P Wireless",
+  "model": "arctis_nova_3p_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8809
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_3p_wireless.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      65280
+    ]
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [
+            57,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              10
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_3p_wireless.hpp setSidetone (GPL-3.0): 0x39 <0-10>, then save 00 09."
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [
+            55,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              15
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setMicVolume (GPL-3.0): 0x37 <0-15>, then save 00 09."
+    },
+    {
+      "key": "inactivityTimer",
+      "write": [
+        {
+          "bytes": [
+            163,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              90
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setInactiveTime (GPL-3.0): 0xA3 <minutes>, rounded by the caller to 0/1/5/10/15/30/45/60/75/90, then save 00 09."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {
+          "bytes": [
+            51,
+            "{eq}"
+          ]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "frequency",
+            "format": "u16le",
+            "transform": {
+              "type": "identity",
+              "clamp": [
+                20,
+                20000
+              ]
+            }
+          },
+          {
+            "field": "type",
+            "format": "u8"
+          },
+          {
+            "field": "gain",
+            "format": "s8",
+            "transform": {
+              "type": "scale",
+              "multiply": 10,
+              "clamp": [
+                -12,
+                12
+              ]
+            }
+          },
+          {
+            "field": "q",
+            "format": "u16le",
+            "transform": {
+              "type": "scale",
+              "multiply": 1000,
+              "clamp": [
+                0.2,
+                10
+              ]
+            }
+          }
+        ],
+        "filterTypeCodes": {
+          "peaking": 1,
+          "lowPass": 2,
+          "highPass": 3,
+          "lowShelf": 4,
+          "highShelf": 5,
+          "notch": 6
+        },
+        "bandCount": 10,
+        "disabledBand": {
+          "frequency": 20001,
+          "gain": 0
+        }
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl setParametricEqualizer (GPL-3.0): 0x33, ten 6-byte bands (frequency u16le, filter type, gain/0.1 dB as s8, Q*1000 u16le), then save 00 09."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [
+        176
+      ],
+      "reportId": 0,
+      "reportLength": 63,
+      "expect": [
+        "status"
+      ],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 176
+        }
+      ],
+      "fields": [
+        {
+          "target": "connected",
+          "offset": 1,
+          "map": {
+            "2": false,
+            "*": true
+          }
+        },
+        {
+          "target": "connection",
+          "offset": 1,
+          "map": {
+            "2": "offline",
+            "*": "wireless"
+          }
+        },
+        {
+          "target": "extra:connectionRaw",
+          "offset": 1
+        },
+        {
+          "target": "battery",
+          "offset": 3
+        },
+        {
+          "target": "charging",
+          "offset": 4,
+          "map": {
+            "1": true,
+            "*": false
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl writes 64-byte reports with report ID 0 on usage page 0xffc0; the transport pads a 63-byte payload.",
+    "Status reply: 0xB0 at offset 0, connection at 1 (2 = off), battery at 3, charging at 4.",
+    "The EQ payload is 02 + 60 bytes and fits the 63-byte report.",
+    "Every write, the save and the status parser are inferred; experimental mode is required."
+  ]
+}

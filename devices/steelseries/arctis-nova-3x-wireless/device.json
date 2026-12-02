@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-3x-wireless",
+  "name": "Arctis Nova 3X Wireless",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x226d",
+      "role": "dongle",
+      "interface": 3,
+      "usagePage": "0xffc0"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x226b",
+      "role": "device"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x226e",
+      "role": "bootloader"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x226c",
+      "role": "bootloader"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Source of the command opcodes (sidetone, mic volume, inactivity timer, parametric EQ, status query, save). Not observed on the wire by Periphy, so every write is marked inferred."
+    },
+    {
+      "title": "SteelSeries GG static analysis",
+      "url": "local:gg-analysis/nova3x-protocol.json",
+      "note": "USB ids, HID usage page and report sizes (from firmware descriptors), parameter ranges, EQ limits and the default settings layout."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "max": 10,
+        "default": 3
+      }
+    },
+    {
+      "id": "headset.micGain",
+      "params": {
+        "max": 15,
+        "default": 15
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 1,
+            "label": "1 minute"
+          },
+          {
+            "value": 5,
+            "label": "5 minutes"
+          },
+          {
+            "value": 10,
+            "label": "10 minutes"
+          },
+          {
+            "value": 15,
+            "label": "15 minutes"
+          },
+          {
+            "value": 30,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 45,
+            "label": "45 minutes"
+          },
+          {
+            "value": 60,
+            "label": "60 minutes"
+          },
+          {
+            "value": 75,
+            "label": "75 minutes"
+          },
+          {
+            "value": 90,
+            "label": "90 minutes"
+          }
+        ],
+        "default": 30,
+        "overrides": {
+          "power.autoOff": {
+            "key": "inactivityTimer"
+          }
+        }
+      }
+    },
+    {
+      "id": "headset.eq"
+    },
+    {
+      "id": "headset.volumeLimiter"
+    },
+    {
+      "id": "headset.extendedRange"
+    }
+  ],
+  "notes": "All writes are inferred, so they are only sent when Experimental mode is on. The second vendor channel (usage page 0xff00) is never opened."
+}

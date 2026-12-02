@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "prime-plus",
+  "name": "Prime+",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x182c",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Prime+ profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/prime_plus.py",
+      "license": "WTFPL",
+      "note": "USB id 0x182C, endpoint 0, sensitivity 0x61, polling rate 0x5D, wheel colour 0x62 0x01, brightness 0x5F (16-bit). Facts re-expressed as data; no rivalcfg code is used."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 50,
+        "max": 18000,
+        "step": 50,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "wheel",
+            "label": "Scroll wheel"
+          }
+        ],
+        "defaultColor": "#ff5200"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI, polling and brightness (16-bit) are sent; the wheel colour cannot be built from a #rrggbb value and stays in the profile."
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "void-wireless-v2",
+  "name": "Void Wireless V2 family (Virtuoso Max / HS80 Max)",
+  "vendor": "Corsair",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x1b1c", "productId": "0x2a08", "role": "dongle", "interface": 4, "usagePage": "0xff42" },
+    { "vendorId": "0x1b1c", "productId": "0x2a02", "role": "dongle", "interface": 4, "usagePage": "0xff42" },
+    { "vendorId": "0x1b1c", "productId": "0x0a97", "role": "dongle", "interface": 4, "usagePage": "0xff42" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/corsair_void_v2w.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/corsair_void_v2w.hpp",
+      "license": "GPL-3.0",
+      "note": "Class CorsairVoidV2W: ids 2a08 (Void Wireless V2), 2a02 (Virtuoso Max Wireless), 0a97 (HS80 Max Wireless); interface 4; 65-byte writes (report ID 0x00) / 64-byte reads; receiver endpoint 0x08, headset endpoint 0x09; handshake (firmware 0x13, heartbeat 0x12, software mode 0x03), battery property 0x0f (u16le at bytes 4-5, 1-1000 = tenths), mic-mute 0xa6, sidetone 0x46/0x47 and ANC 0xd1, sleep timer 0x0d/0x0e. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/corsair.json",
+      "license": "GPL-3.0",
+      "note": "Family corsair-void-wireless-v2: the three dongle ids on interface 4; no usage page recorded there."
+    },
+    {
+      "title": "HaloBattery: docs/protocols.md, Corsair Void v2 / Virtuoso Max / HS80 Max",
+      "url": "https://github.com/HeyOkay/HaloBattery/blob/main/docs/protocols.md",
+      "license": "MIT",
+      "note": "Independent, hardware-confirmed reader: the vendor collection is 1b1c:2a08/2a02/0a97 interface 4, usage page 0xff42 usage 1 (Windows captures #28 and PR #176); the accepted 64-byte write is [02 endpoint 02 0f] with no 0x00 report ID (Windows refuses the 65-byte rid-prefixed form, HeadsetControl #521); the reply is 01 01 02 00 <u16le> with the level in tenths at bytes 4-5. Confirms the report IDs and reply offsets used by this pack."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          { "value": 0, "label": "Never" },
+          { "value": 10, "label": "10 minutes" },
+          { "value": 20, "label": "20 minutes" },
+          { "value": 30, "label": "30 minutes" },
+          { "value": 60, "label": "60 minutes" },
+          { "value": 90, "label": "90 minutes" }
+        ],
+        "default": 30
+      }
+    },
+    { "id": "status.battery" }
+  ],
+  "notes": "The three ids share one dongle protocol (HeadsetControl drives them with one class), so they share one pack and one profile model. The vendor collection is usage page 0xff42 usage 1 on interface 4 (HaloBattery's Windows captures; HeadsetControl records only interface 4). Writes are 64 bytes on the wire: report ID 0x02 plus a 63-byte payload [endpoint, command, property, 0x00, value...]; HeadsetControl's 65-byte 0x00-prefixed form is refused by Windows (issue #521), so this pack uses the accepted 0x02 frame. Replies are 64 bytes with report ID 0x01 and value at byte 4. Battery and mic mute work without software mode; sidetone and the sleep timer use HeadsetControl's software-mode handshake, which the engine approximates with fixed write gaps because it cannot read the heartbeat replies. The auto-off timeout is a u32 in milliseconds; one gated write per offered minute value carries the four bytes."
+}

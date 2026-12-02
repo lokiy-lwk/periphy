@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-110",
+  "name": "Rival 110",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1729",
+      "role": "device",
+      "interface": 0,
+      "usagePage": "0xff00"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 110 profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival110.py",
+      "license": "WTFPL",
+      "note": "USB id 0x1729, endpoint 0, packet length 32, sensitivity 0x03 0x01 with the PMW3326 CPI table, polling rate 0x04 0x00, light effect 0x07 0x00, LED colour 0x05 0x00, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "rivalcfg PMW3326 CPI table",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/dpi/pmw3326.py",
+      "license": "WTFPL",
+      "note": "200-7200 DPI in 100 DPI steps mapped to raw 0x04-0xA7."
+    }
+  ],
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 200,
+        "max": 7200,
+        "step": 100,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "static",
+            "label": "Steady"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "led",
+            "label": "LED"
+          }
+        ],
+        "defaultColor": "#ff1800"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI uses the standard mouse.dpi stage editor (active stage sent to preset 1), polling and the steady/breathing effect are sent; the single LED colour cannot be built from a #rrggbb value and stays in the profile."
+}

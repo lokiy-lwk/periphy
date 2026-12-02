@@ -1,0 +1,100 @@
+// "Add a device": list every connected USB product and export a read-only report that an AI
+// assistant (pull request) or a maintainer (GitHub issue) can turn into a device pack.
+import { useEffect, useState } from 'react';
+import type { DeviceReportResult, UsbDeviceBrief } from '../../../shared/types';
+import { api } from '../api';
+import { useDialogs } from '../components/Dialogs';
+import { Icon } from '../components/icons';
+import { t } from '../i18n';
+
+const hex = (n: number) => n.toString(16).padStart(4, '0').toUpperCase();
+
+export function AddDevicePage() {
+  const dialogs = useDialogs();
+  const [list, setList] = useState<UsbDeviceBrief[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [done, setDone] = useState<Record<string, DeviceReportResult>>({});
+  const [showAll, setShowAll] = useState(false);
+
+  const load = () => { setList(null); void api.invoke('diag:usbDevices').then(setList); };
+  useEffect(load, []);
+
+  const exportOne = async (d: UsbDeviceBrief) => {
+    const k = `${d.vendorId}:${d.productId}`;
+    setBusy(k);
+    try {
+      const r = await api.invoke('diag:exportReport', d.vendorId, d.productId);
+      setDone((cur) => ({ ...cur, [k]: r }));
+      try { await navigator.clipboard.writeText(r.markdown); } catch { /* clipboard optional */ }
+      dialogs.toast('ok', t('add.exported'));
+    } catch (e) {
+      dialogs.toast('err', (e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Keyboards/mice/hubs from every vendor show up; vendor-defined pages (0xFFxx) are the interesting ones.
+  const interesting = (d: UsbDeviceBrief) => d.usagePages.some((p) => p.startsWith('0xff')) || d.usagePages.includes('0x000c') || d.supported;
+  const shown = (list ?? []).filter((d) => showAll || interesting(d));
+
+  return (
+    <div className="page add-page" data-shot="scroll">
+      <div className="page-inner">
+        <header className="add-hero">
+          <span className="add-hero-icon"><Icon name="plus" size={26} /></span>
+          <div>
+            <h1>{t('add.title')}</h1>
+            <p className="lead">{t('add.lead')}</p>
+          </div>
+        </header>
+
+        <ol className="add-steps">
+          <li><span className="step-n">1</span><div><b>{t('add.step1')}</b><p>{t('add.step1d')}</p></div></li>
+          <li><span className="step-n">2</span><div><b>{t('add.step2')}</b><p>{t('add.step2d')}</p></div></li>
+          <li><span className="step-n">3</span><div><b>{t('add.step3')}</b><p>{t('add.step3d')}</p></div></li>
+        </ol>
+
+        <div className="add-list-head">
+          <h2>{t('add.connected')}</h2>
+          <label className="add-all"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> {t('add.showAll')}</label>
+          <button type="button" className="btn ghost small" onClick={load}><Icon name="refresh" size={14} />{t('add.rescan')}</button>
+        </div>
+
+        {list === null && <p className="muted">{t('add.scanning')}</p>}
+        <ul className="usb-list">
+          {shown.map((d) => {
+            const k = `${d.vendorId}:${d.productId}`;
+            const r = done[k];
+            return (
+              <li key={k} className={`usb-row ${d.supported ? 'is-supported' : ''}`}>
+                <span className="usb-icon"><Icon name="usb" size={20} /></span>
+                <div className="usb-text">
+                  <span className="usb-name">{d.manufacturer || t('add.unknownVendor')} {d.product}</span>
+                  <span className="usb-meta num">{hex(d.vendorId)}:{hex(d.productId)} · {t('add.interfaces', { n: d.interfaces })} · {d.usagePages.join(' ')}</span>
+                </div>
+                {d.supported && <span className="chip chip-sim"><Icon name="check" size={12} /> {t('add.supported')}</span>}
+                <div className="usb-actions">
+                  {r && (
+                    <>
+                      <button type="button" className="btn ghost small" onClick={() => void api.invoke('app:openExternal', r.issueUrl)}>
+                        <Icon name="link" size={14} />{t('add.openIssue')}
+                      </button>
+                    </>
+                  )}
+                  <button type="button" className="btn primary small" disabled={busy === k} onClick={() => void exportOne(d)}>
+                    <Icon name="sparkles" size={14} />{busy === k ? t('add.exporting') : r ? t('add.exportAgain') : t('add.export')}
+                  </button>
+                </div>
+                {r && <p className="usb-done"><Icon name="check" size={13} /> {t('add.savedTo')} <code>{r.dir}</code></p>}
+              </li>
+            );
+          })}
+          {list !== null && shown.length === 0 && <li className="muted">{t('add.none')}</li>}
+        </ul>
+
+        <p className="add-safe"><Icon name="lock" size={14} /> {t('add.safe')}</p>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "logitech_g930",
+  "name": "Logitech G930 Wireless",
+  "model": "logitech_g930",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 1133,
+  "productIds": [2591],
+  "source": "HeadsetControl lib/devices/logitech_g930.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 255,
+    "reportLength": 63,
+    "method": "feature",
+    "responseTimeoutMs": 1200,
+    "writeGapMs": 120
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [10, 0, 255, 244, 16, 5, 218, 143, 242, 1, "{value}"],
+          "transform": { "type": "identity", "clamp": [0, 128] }
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl setSidetone(): feature report FF 0a 00 ff f4 10 05 da 8f f2 01 <level>, padded to 64 bytes; level 0..128."
+    },
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): feature request FF 09 00 fd f4 10 05 b1 bf a0 04, then GET_FEATURE; byte 13 of the 64-byte reply is the raw level (44..91), mapped to 0..100%."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [9, 0, 253, 244, 16, 5, 177, 191, 160, 4],
+      "expect": ["battery"],
+      "poll": true,
+      "readFeature": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [{ "offset": 0, "value": 9 }],
+      "fields": [
+        {
+          "target": "battery",
+          "offset": 12,
+          "transform": { "type": "linear", "inMin": 0, "inMax": 100, "outMin": 44, "outMax": 91, "round": "round", "clamp": [0, 100] }
+        },
+        { "target": "extra:batteryRaw", "offset": 12 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets are counted after the 0xFF report ID: report byte 13 is payload offset 12.",
+    "The query uses readFeature, so the engine sends SET_FEATURE then reads the same feature report ID 0xFF and runs the parser on the returned buffer.",
+    "HeadsetControl retries the feature read three times; the single read here is why the battery parser is lenient and inferred."
+  ]
+}

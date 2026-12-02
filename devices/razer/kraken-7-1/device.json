@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-7-1",
+  "name": "Kraken 7.1",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0501",
+      "role": "device",
+      "interface": 3
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer razerkraken_driver.c (37-byte request report)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.c",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Report layout (report id 0x04, destination, length, 16-bit big-endian address, 32 argument bytes), destinations 0x20 read EEPROM / 0x00 read RAM / 0x40 write RAM, reply report id 0x05 followed by the data, the 1-byte LED effect bitfield and the per-device LED addresses. Re-expressed; no code copied."
+    },
+    {
+      "title": "OpenRazer razerkraken_driver.h (address map)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/driver/razerkraken_driver.h",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "LED mode address 0x1008 (Rainie) for this device."
+    },
+    {
+      "title": "OpenRazer headsets.py (RazerKraken71)",
+      "url": "https://github.com/openrazer/openrazer/blob/dac0e0ed67b8d66cc0f9edd9e2e3dd37230b1f84/daemon/openrazer_daemon/hardware/headsets.py",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Product name and the effects the device accepts (static, none)."
+    },
+    {
+      "title": "HeadsetControl razer_blackshark_v2_pro_ps.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/beab03c6f762da875bc312ff2e5d1e667d1ed56e/lib/devices/razer_blackshark_v2_pro_ps.hpp",
+      "license": "GPL-3.0",
+      "note": "Vendor usage page 0xFF00 / usage 1 / interface 3 of a Razer headset control collection (BlackShark dongle) and the battery voltage range 2500-4500 mV; used only as a hint for the transport, nothing is written to this device."
+    },
+    {
+      "title": "Periphy USB id catalog (OpenRazer / OpenRGB PIDs)",
+      "url": "local:D:/vendor-analysis/catalog/razer.json",
+      "license": "compiled from GPL-2.0 projects, facts only",
+      "note": "VID 0x1532, PID 0x0501, interface 3 (OpenRazer USB binding)."
+    }
+  ],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    }
+  ],
+  "tested": [],
+  "notes": "Razer writes are gated: nothing is opened or sent unless Experimental mode and \"Allow Razer device writes\" are both on. Only Chroma lighting is exposed; sidetone, EQ and microphone settings use commands not covered by the sources used, so they are not offered."
+}

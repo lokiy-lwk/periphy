@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "rival_600",
+  "name": "SteelSeries Rival 600",
+  "model": "rival_600",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    5924,
+    5934
+  ],
+  "source": "rivalcfg rival600.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [3, 0, 1, "{value}", 0, 66],
+          "transform": {"type": "linear", "inMin": 100, "inMax": 12000, "outMin": 0, "outMax": 119, "round": "round", "clamp": [100, 12000]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival600.py sensitivity1 (WTFPL): command 0x03 0x00 0x01, range 100..12000 DPI -> raw 0..119, suffix 0x00 0x42."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [4, 0, "{value}"],
+          "transform": {"type": "map", "map": {"125": 4, "250": 3, "500": 2, "1000": 1}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival600.py polling_rate (WTFPL): command 0x04 0x00, codes 4/3/2/1."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg profile; experimental mode is required.",
+    "DPI stages: the write sends the active stage's DPI as preset 1 (count/selected bytes address preset 1).",
+    "The old pack capped DPI at 1000 because it assumed a one-byte raw value above 9 needed several bytes; rivalcfg shows the whole 100..12000 range fits in one byte (0..119).",
+    "Lighting is a feature-report RGB gradient (0x05 0x00) that byte templates cannot build; no lighting feature is declared."
+  ]
+}

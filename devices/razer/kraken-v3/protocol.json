@@ -1,0 +1,352 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_kraken_v3",
+  "name": "Razer Kraken V3",
+  "model": "razer_kraken_v3",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    1353
+  ],
+  "source": "HeadsetControl command facts (via local catalog razer.json)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 35,
+    "padByte": 0,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      1,
+      12
+    ]
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "label": "Sidetone",
+      "group": "Microphone",
+      "order": 20,
+      "kind": "slider",
+      "min": 0,
+      "max": 97,
+      "step": 1,
+      "unit": "%",
+      "default": 0,
+      "description": "How much of your own voice is played back in the ear cups.",
+      "inferred": true,
+      "write": [
+        {
+          "bytes": [
+            5,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              97
+            ]
+          }
+        }
+      ],
+      "evidence": "HeadsetControl: SET_SIDETONE 0x05 with value 0..97. The headset reports its sidetone with 0x03/0x04 (two bytes)."
+    },
+    {
+      "key": "micVolume",
+      "label": "Mic volume",
+      "group": "Microphone",
+      "order": 10,
+      "kind": "slider",
+      "min": 0,
+      "max": 97,
+      "step": 1,
+      "unit": "%",
+      "default": 48,
+      "description": "Input level of the boom microphone.",
+      "inferred": true,
+      "write": [
+        {
+          "bytes": [
+            31,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              97
+            ]
+          }
+        }
+      ],
+      "evidence": "HeadsetControl: cmd 0x1f with 0x01 followed by the microphone brightness (mic gain) level, same 0..97 scale as the rest of the family."
+    },
+    {
+      "key": "input.mute",
+      "label": "Mute",
+      "group": "Microphone",
+      "order": 20,
+      "kind": "toggle",
+      "default": false,
+      "inferred": true,
+      "write": [
+        {
+          "bytes": [
+            7,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "bool",
+            "true": 240,
+            "false": 0
+          }
+        }
+      ],
+      "evidence": "HeadsetControl: SET_MUTE 0x07 with 0xF0 (muted) or 0x00 (unmuted)."
+    },
+    {
+      "key": "lighting",
+      "label": "Lighting",
+      "group": "Lighting",
+      "order": 10,
+      "kind": "toggle",
+      "default": false,
+      "description": "Turn Chroma lighting off. Stored only for now: HeadsetControl uses 0x05 for both sidetone and lights depending on the model, and which one this unit uses is unknown.",
+      "inferred": true,
+      "write": [],
+      "evidence": "HeadsetControl SET_LIGHTS 0x05 with 0x00 off / 0x01 current brightness / 0x02 maximum / 0x03 custom (headset answers 0x0c + brightness). Not mapped: clashes with 0x05 sidetone. Stubbed."
+    },
+    {
+      "key": "chromaEffect",
+      "label": "Chroma effect",
+      "group": "Lighting",
+      "order": 20,
+      "kind": "select",
+      "default": "static",
+      "inferred": true,
+      "noLiveDeploy": true,
+      "description": "Stored only: this headset lights up through a consumer-control collection (usage page 0x0C), which Periphy must never write to.",
+      "options": [
+        {
+          "value": "static",
+          "label": "Static"
+        },
+        {
+          "value": "breathing",
+          "label": "Breathing"
+        },
+        {
+          "value": "spectrum",
+          "label": "Spectrum cycling"
+        },
+        {
+          "value": "wave",
+          "label": "Wave"
+        },
+        {
+          "value": "reactive",
+          "label": "Reactive"
+        },
+        {
+          "value": "off",
+          "label": "Off"
+        }
+      ],
+      "write": [],
+      "evidence": "OpenRazer lists breath_single, breath_triple, custom-frame, none, spectrum and static for PID 0x0549 on the 0x0C interface, which is out of scope for Periphy writes."
+    },
+    {
+      "key": "profile",
+      "label": "Active profile",
+      "group": "Device",
+      "order": 10,
+      "kind": "select",
+      "default": 0,
+      "hidden": true,
+      "inferred": true,
+      "options": [
+        {
+          "value": 0,
+          "label": "Profile 1"
+        },
+        {
+          "value": 1,
+          "label": "Profile 2"
+        },
+        {
+          "value": 2,
+          "label": "Profile 3"
+        },
+        {
+          "value": 3,
+          "label": "Profile 4"
+        },
+        {
+          "value": 4,
+          "label": "Profile 5"
+        }
+      ],
+      "write": [
+        {
+          "bytes": [
+            40,
+            "{value}"
+          ]
+        }
+      ],
+      "evidence": "HeadsetControl: activate profile 0x28; its state query 0x04 returns two bytes."
+    }
+  ],
+  "queries": [
+    {
+      "id": "queryBattery",
+      "request": [
+        3,
+        9,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      "method": "feature",
+      "readFeature": true,
+      "poll": true,
+      "inferred": true,
+      "expect": [
+        "queryBatteryReply",
+        "batteryReply"
+      ]
+    }
+  ],
+  "parsers": [
+    {
+      "id": "batteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 9
+        }
+      ],
+      "fields": [
+        {
+          "target": "battery",
+          "offset": 3
+        }
+      ]
+    },
+    {
+      "id": "queryBatteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:batteryReplyTxByte",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "id": "micBrightness",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 31
+        }
+      ],
+      "fields": [
+        {
+          "target": "setting:micVolume",
+          "offset": 2,
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              97
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lights",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 12
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:lightsBrightness",
+          "offset": 1
+        }
+      ]
+    },
+    {
+      "id": "sidetoneLevel",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "setting:sidetone",
+          "offset": 1,
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              97
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profileState",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 4
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:profileRaw",
+          "offset": 1,
+          "format": "u16le"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Nothing is polled: every response parser is inferred and its layout is unverified. The 0x03 query marker collides with the 0x03 sidetone reply, so parsers are parsed only when the device actually answers.",
+    "Sidetone 0x05 vs lights 0x05: HeadsetControl uses 0x05 for both depending on the model. This pack sends sidetone with 0x05 and leaves the lights toggle stubbed until a capture shows which one this unit accepts.",
+    "Transaction byte: writes send 0x00, the battery read sends 0x09 0x09 (product id). If a command is ignored, the transaction byte is the first thing to change.",
+    "queryBattery: HeadsetControl battery protocol (0x03 request, 0x09 response, 0x0a unsolicited) with the transaction byte and argument replaced by the low product-id bytes. Sent as a feature-report read, so only GET_REPORT travels. The exact request bytes and the reply layout past byte 3 are unverified.",
+    "batteryReply: byte 3 read as a 0-100 charge level; offsets beyond it (and a possible 0-255 to 0-100 scaling) are unverified. queryBatteryReply only records that the headset answered.",
+    "micBrightness: reply layout assumed [0x1f, 0x01, level], not observed. lights: HeadsetControl reads 0x0c + brightness.",
+    "sidetoneLevel: HeadsetControl sidetone reply 0x03/0x04 (two increasing bytes); which byte holds the level is unverified. profileState: HeadsetControl profile state reply 0x04 (two bytes)."
+  ]
+}

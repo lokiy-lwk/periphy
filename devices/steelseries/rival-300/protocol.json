@@ -1,0 +1,139 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "rival_300",
+  "name": "SteelSeries Rival 300",
+  "model": "rival_300",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    5904,
+    5906,
+    5908,
+    5910,
+    5912,
+    5914,
+    5916,
+    5012
+  ],
+  "source": "rivalcfg rival300.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [
+            3,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "linear",
+            "inMin": 50,
+            "inMax": 6500,
+            "outMin": 1,
+            "outMax": 130,
+            "round": "round",
+            "clamp": [
+              50,
+              6500
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival300.py sensitivity1 (WTFPL): command 0x03 0x01, 50-6500 DPI -> raw 0x01-0x82."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [
+            4,
+            0,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "125": 4,
+              "250": 3,
+              "500": 2,
+              "1000": 1
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival300.py polling_rate (WTFPL): command 0x04 0x00, codes 4/3/2/1."
+    },
+    {
+      "key": "lighting.effect",
+      "write": [
+        {
+          "bytes": [
+            7,
+            1,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "static": 1,
+              "breathing": 3
+            }
+          }
+        },
+        {
+          "bytes": [
+            7,
+            2,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "static": 1,
+              "breathing": 3
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival300.py logo_light_effect 0x07 0x01 and wheel_light_effect 0x07 0x02 (WTFPL): 0x01 steady, 0x03 breath. The same effect is sent to both zones."
+    },
+    {
+      "key": "lighting.zones",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "rivalcfg rival300.py logo_color 0x08 0x01 and wheel_color 0x08 0x02 (WTFPL): each is <rr gg bb>; a #rrggbb value cannot be split by the data format."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "commit": [
+    {
+      "bytes": [
+        9,
+        0
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg profile; experimental mode is required.",
+    "DPI uses the standard mouse.dpi stage editor; the active stage's DPI is written to preset 1.",
+    "The pack groups the Rival 300 editions that rivalcfg gives the same protocol. The original Rival / Rival Dota 2 ids 0x1384 and 0x1392 are not bound because their product name differs."
+  ]
+}

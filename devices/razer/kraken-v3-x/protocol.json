@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_kraken_v3_x",
+  "name": "Razer Kraken V3 X",
+  "model": "razer_kraken_v3_x",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    1335
+  ],
+  "source": "HeadsetControl RazerMiceStandalone facts (via local catalog razer.json)",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 35,
+    "padByte": 0,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      1,
+      12
+    ]
+  },
+  "settings": [
+    {
+      "key": "chromaEffect",
+      "label": "Lighting effect",
+      "group": "Lighting",
+      "order": 10,
+      "kind": "select",
+      "default": "static",
+      "inferred": true,
+      "noLiveDeploy": true,
+      "description": "Hardware Chroma effect. Experimental: the effect ids are the generic Razer ids, not confirmed on this headset. Full-range effect: it replaces the device lighting rather than turning it off.",
+      "options": [
+        {
+          "value": "static",
+          "label": "Static"
+        },
+        {
+          "value": "breathing",
+          "label": "Breathing"
+        },
+        {
+          "value": "spectrum",
+          "label": "Spectrum cycling"
+        },
+        {
+          "value": "wave",
+          "label": "Wave"
+        },
+        {
+          "value": "reactive",
+          "label": "Reactive"
+        }
+      ],
+      "write": [
+        {
+          "bytes": [
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "static": 1,
+              "breathing": 2,
+              "spectrum": 3,
+              "wave": 4,
+              "reactive": 5
+            }
+          }
+        }
+      ],
+      "evidence": "HeadsetControl RazerMiceStandalone Chroma: effect id at byte 0x01 (0x01 static, 0x02 breathing, 0x03 spectrum, 0x04 wave, 0x05 reactive, 0x00 none), full-range flag at byte 0x04, no transaction id. OpenRazer uses the same ids."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "notes": [
+    "Only lighting is mapped. This model belongs to HeadsetControl's RazerMiceStandalone family (no transaction id, 36-byte reports on 0xFF00), whose only headset-relevant command is the Chroma effect id.",
+    "No status call exists for that family, so no battery polling.",
+    "The effect list is shared across the family and inferred for this model; a wrong id is simply ignored by the headset."
+  ]
+}

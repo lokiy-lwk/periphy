@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-310",
+  "name": "Rival 310",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1720",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x171e",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1736",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (SteelSeries Rival 310 profile)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival310.py",
+      "license": "WTFPL",
+      "note": "USB ids 0x1720/0x171E/0x1736, endpoint 0, sensitivity 0x53 0x00, polling rate 0x54 0x00, logo/wheel gradient 0x5B 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 100,
+        "max": 12000,
+        "step": 100,
+        "stages": [
+          { "dpi": 400, "color": "#ff1800" },
+          { "dpi": 800, "color": "#ff1800" },
+          { "dpi": 1600, "color": "#ff1800" },
+          { "dpi": 3200, "color": "#ff1800" }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.zones",
+      "params": {
+        "zones": [
+          {
+            "id": "logo",
+            "label": "Logo"
+          },
+          {
+            "id": "wheel",
+            "label": "Scroll wheel"
+          }
+        ],
+        "defaultColor": "#ff0000"
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg profile and has not been checked on hardware. DPI stages: the write sends the active stage's DPI as preset 1."
+}

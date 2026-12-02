@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "arctis-nova-pro-wireless",
+  "name": "Arctis Nova Pro Wireless",
+  "vendor": "SteelSeries",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x12e0",
+      "role": "dongle",
+      "interface": 4,
+      "usagePage": "0xff43"
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x12e5",
+      "role": "dongle",
+      "interface": 4,
+      "usagePage": "0xff43"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "HeadsetControl",
+      "url": "https://github.com/Sapd/HeadsetControl",
+      "license": "GPL-3.0",
+      "note": "Device class steelseries_arctis_nova_pro_wireless (0x12E0 base station, 0x12E5 Xbox base station): interface 4, report ID 0x06, 31-byte packets; battery 06 B0, sidetone 0x39, lights 0xBF, inactive time 0xC1, EQ preset 0x2E, EQ 0x33, save 06 09. Facts re-expressed as JSON; no HeadsetControl code is included."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "min": 0,
+        "max": 3,
+        "default": 0
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 1,
+            "label": "1 minute"
+          },
+          {
+            "value": 2,
+            "label": "5 minutes"
+          },
+          {
+            "value": 3,
+            "label": "10 minutes"
+          },
+          {
+            "value": 4,
+            "label": "15 minutes"
+          },
+          {
+            "value": 5,
+            "label": "30 minutes (default)"
+          },
+          {
+            "value": 6,
+            "label": "60 minutes"
+          }
+        ],
+        "default": 5
+      }
+    },
+    {
+      "id": "status.battery"
+    },
+    {
+      "id": "headset.eq",
+      "params": {
+        "bandCount": 10,
+        "minGain": -10,
+        "maxGain": 10,
+        "gainStep": 0.5,
+        "parametric": false
+      }
+    }
+  ],
+  "notes": "Experimental: the opcodes and reply layout come from HeadsetControl (GPL-3.0) and have not been re-confirmed on hardware. Sidetone (0-3), a seven-step auto power-off, the headset LEDs and the 10-band gain EQ are sent (the EQ selects the custom preset first); every write is followed by save 06 09. Battery is polled from the 06 B0 status reply (0-8 level, status byte 0x01 off / 0x02 charging)."
+}

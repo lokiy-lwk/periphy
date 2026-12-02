@@ -1,0 +1,64 @@
+# --- Dependencies ---
+node_modules/
+
+# --- Build output ---
+out/
+out.*/
+dist/
+release/
+*.tsbuildinfo
+
+# --- Tests and coverage ---
+coverage/
+.nyc_output/
+
+# --- Logs and debug ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Environment and secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Local agent / AI tooling (personal setup, not project files) ---
+# AGENTS.md and CLAUDE.md are project docs and stay tracked.
+.omp/
+WATCHDOG.yml
+.claude/
+.cursor/
+.aider*
+.codex/
+
+# --- Scratch work ---
+# May hold third-party sources studied for interoperability (some GPL-2.0-only): never commit it.
+.scratchpad/
+scratch/
+tmp/
+
+# --- Exported device reports (can contain hardware details of one machine) ---
+device-report*/
+*Tonedeck reports*/
+*Periphy reports*/
+
+# --- 3D source backups (Blender keeps .blend1, .blend2 ...) ---
+*.blend[0-9]
+
+# --- Editors ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*~
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db

@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_kraken_v4",
+  "name": "Razer Kraken V4 (Wired)",
+  "model": "razer_kraken_v4",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    1387
+  ],
+  "source": "OpenRGB ids (via local catalog) + HeadsetControl battery facts",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65280,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 35,
+    "padByte": 0,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      1,
+      12,
+      65300
+    ]
+  },
+  "settings": [
+    {
+      "key": "chromaEffect",
+      "label": "Chroma effect",
+      "group": "Lighting",
+      "order": 10,
+      "kind": "select",
+      "default": "static",
+      "inferred": true,
+      "noLiveDeploy": true,
+      "description": "Stored only: this headset lights up on usage page 0xFF14 (interface 5), which Periphy does not open, so the effect is kept in the profile.",
+      "options": [
+        {
+          "value": "static",
+          "label": "Static"
+        },
+        {
+          "value": "breathing",
+          "label": "Breathing"
+        },
+        {
+          "value": "spectrum",
+          "label": "Spectrum cycling"
+        },
+        {
+          "value": "off",
+          "label": "Off"
+        }
+      ],
+      "write": [],
+      "evidence": "OpenRGB: lighting on usage page 0xFF14, interface 5 (via catalog). Effects themselves are not documented for this model, so only generic ones are offered and none is sent."
+    }
+  ],
+  "queries": [
+    {
+      "id": "queryBattery",
+      "request": [
+        3,
+        107,
+        107,
+        0,
+        0,
+        0,
+        0
+      ],
+      "method": "feature",
+      "readFeature": true,
+      "poll": true,
+      "inferred": true,
+      "expect": [
+        "queryBatteryReply",
+        "batteryReply"
+      ]
+    }
+  ],
+  "parsers": [
+    {
+      "id": "batteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 9
+        }
+      ],
+      "fields": [
+        {
+          "target": "battery",
+          "offset": 3
+        }
+      ]
+    },
+    {
+      "id": "queryBatteryReply",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 3
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:batteryReplyTxByte",
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The documented lighting interface is usage page 0xFF14, interface 5; it is listed in denyUsagePages so the transport can never be pointed at it by mistake.",
+    "The audio control interface of this model is not confirmed in any source used here; if no 0xFF00 collection is present, the pack does not claim the device and the vendor-neutral audio driver keeps it.",
+    "queryBattery: HeadsetControl battery protocol (0x03 request, 0x09 response) with the transaction byte and argument replaced by the low product-id bytes. Sent as a feature-report read, so only GET_REPORT travels. Not confirmed for this model.",
+    "batteryReply: byte 3 read as a 0-100 charge level, offsets beyond it unverified. queryBatteryReply only records that the headset answered."
+  ]
+}

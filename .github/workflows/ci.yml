@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Linux USB headers (node-hid)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libudev-dev libusb-1.0-0-dev
+      - run: npm ci
+      - run: npm run validate:devices
+      - name: Device index is up to date
+        run: npm run validate:devices -- --index && git diff --exit-code -- devices/README.md
+      - name: Pack catalog is up to date
+        run: npm run catalog:packs -- --check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "ht6",
+  "name": "HT6 Wireless",
+  "vendor": "FIFINE",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x3142", "productId": "0x00c3", "role": "dongle", "interface": 0, "usagePage": "0xff90" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/fifine_ht6.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/fifine_ht6.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 3142:00c3, vendor usage page 0xff90 usage 0x01, 64-byte report 0x55. State query 55 65 01 00 (battery at reply[2], charging at reply[3]); inactive time 55 23 01 <minutes>, 0xff disables; LED enable/off 55 0c <1|0>; static colour sequence 55 02, 55 03 mode/count, 55 04 table, 55 05 save, 55 01 start. Protocol recovered from a USB capture of SoundLink and verified on hardware by HeadsetControl. Reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "power.autoOff", "params": {
+      "options": [
+        { "value": 0, "label": "Never" },
+        { "value": 5, "label": "5 minutes" },
+        { "value": 10, "label": "10 minutes" },
+        { "value": 15, "label": "15 minutes" },
+        { "value": 30, "label": "30 minutes" },
+        { "value": 45, "label": "45 minutes" },
+        { "value": 60, "label": "1 hour" },
+        { "value": 90, "label": "1.5 hours" }
+      ],
+      "default": 30
+    } },
+    { "id": "lighting.rgb", "params": {
+      "effects": [
+        { "value": "off", "label": "Off" },
+        { "value": "static", "label": "Static" }
+      ],
+      "default": "static",
+      "colors": 1,
+      "brightness": false,
+      "defaultColor": "#ffffff"
+    } },
+    { "id": "status.battery" }
+  ],
+  "notes": "The protocol is documented and was verified on real hardware by HeadsetControl, but not by a Periphy maintainer, so the pack stays experimental. Colour changes use the vendor's static-mode sequence (stop, configure, upload an 8-entry colour table, save, start); the effect choice only enables or disables the RGB engine. The dongle has no controllable LED of its own."
+}

@@ -1,0 +1,376 @@
+{
+  "schema": "kraken-v3-pro-protocol/1",
+  "device": {
+    "name": "Razer Kraken V3 Pro",
+    "vendorId": 5426,
+    "vendorIdHex": "0x1532",
+    "endpoints": [
+      {
+        "role": "dongle",
+        "productId": 1324,
+        "productIdHex": "0x052c",
+        "synapseRole": "dongleId",
+        "confidence": "observed",
+        "evidence": "download/apps/p1325/mw/main.a4476e7e5979162e6f92.js: {productId:1325,dongleId:1324,vendorId:5426,deviceName:\"Razer Kraken V3 Pro\",category:\"AUDIO\",claimInterface:3}"
+      },
+      {
+        "role": "headset (Synapse product id / probably the wired-USB PID)",
+        "productId": 1325,
+        "productIdHex": "0x052d",
+        "synapseProductId": 1325,
+        "confidence": "observed id / inferred role"
+      }
+    ],
+    "synapseModule": {
+      "synapseVersion": "Synapse 4 (Synapse 3 is discontinued; its installer is no longer served)",
+      "ui": "https://apps.razer.com/synapse/products/1325/ui/ (manifest short_name Krystalt1_UI, family HOPE)",
+      "middleware": "https://apps.razer.com/synapse/products/1325/mw/ (Krystalt1_MW)",
+      "rzDeviceType": "AudioNXPDevice",
+      "features": {
+        "useTHXDeviceInterface": "yes",
+        "thxVersion": "thxv3",
+        "skipFilterDriver": "yes",
+        "useSeperateChromaInterface": "yes",
+        "isUsingSystemMute": "yes",
+        "powerSavingUnit": "second",
+        "isBattery": "yes (shouldQueryBatteryStatus)"
+      },
+      "confidence": "observed",
+      "evidence": "download/apps/p1325/mw/main.a4476e7e5979162e6f92.js (useFeature(...) calls); download/apps/p1325/mw/AudioNXPDevice.251982d47b333d499bbf.js"
+    },
+    "controlInterface": {
+      "kind": "serial (USB CDC virtual COM port), NOT HID",
+      "openWith": "RazerAppEngine main process: require('serialport-rz').SerialPort({path, baudRate:115200}); the port is matched to the device by Windows ContainerID (SetupDi + SYSTEM\\CurrentControlSet\\Enum\\USB\\VID_%s&PID_%s)",
+      "baudRate": 115200,
+      "framing": "8N1 (serialport defaults, not overridden)",
+      "usbInterface": "probably MI_04 of 1532:052C (the CDC function); the Detect Manager special-cases \\\\?\\usb#vid_1532&pid_052c&mi_04",
+      "usbInterfaceConfidence": "inferred",
+      "write": "raw bytes via port.write(dataSend), no extra framing",
+      "read": "every 'data' chunk is forwarded to the renderer unchanged and parsed as a single frame (byte 0 must be 0x04)",
+      "requestResponse": "each request waits up to 2000 ms for the matching parsed reply; calls are serialised with navigator.locks (lock 'AudioNXPDevice-<containerId>')",
+      "confidence": "observed",
+      "evidence": [
+        "extracted/appengine/win-unpacked/resources/app.asar: Serial module, v.set('serial.connect'...) baudRate:115200; 'serial.write' -> a.write(e)",
+        "AudioNXPDevice.251982d47b333d499bbf.js module 35869 (rzSerial: serial.devices/connect/write/close)",
+        "extracted/appengine/win-unpacked/resources/app.asar.unpacked/node_modules/@serialport/bindings-cpp/build/Release/bindings.node strings: ContainerID, SetupDiGetDevicePropertyW",
+        "extracted/stub_s4/rzS3detmgr.dll string \\\\?\\usb#vid_1532&pid_052c&mi_04#..."
+      ]
+    },
+    "hidInterface": {
+      "interfaceNumber": 3,
+      "purpose": "Consumer Control media keys only. Synapse lists HID report ids 4=razerKeyReportID, 5=hardwareEventReportID for this product; media events are PLAY_PAUSE=1, NEXT_SONG=8, PRE_SONG=16",
+      "confidence": "observed (config) / matches user's HID diagnostic",
+      "evidence": "mw main.js product config (claimInterface:3, reportIDs); chunks/3487.37432d70dbea45a015e6.js module 89846 enum w"
+    },
+    "transport": {
+      "requestFrame": "28 bytes: [0x01, 0xF3, 0xFF, 0x18, target, dir, cmd, p7..p26, checksum]",
+      "requestFrameNotes": "0x18 = 24 = number of bytes after the 4-byte header. Inferred: this is a Bluetooth HCI command packet (0x01 = HCI command, opcode 0xFFF3 little-endian = vendor OGF 0x3F, param length 24) sent over an HCI-UART-style CDC link to the NXP radio.",
+      "target": {
+        "2": "headset",
+        "4": "dock / dongle ('Dock' commands)"
+      },
+      "dir": {
+        "32": "get (0x20)",
+        "33": "set (0x21)"
+      },
+      "checksum": {
+        "offset": 27,
+        "algorithm": "(256 - sum(bytes[7..26])) & 0xFF",
+        "appliedTo": "every set command and every MCU (cmd 0x40) command. Plain gets 0x20-0x26 leave byte 27 = 0."
+      },
+      "responseFrame": "byte0 = 0x04; byte7 = target, byte8 = dir echo, byte9 = cmd, data from byte10. For link status, byte4 = 0x9A and the state is in byte7.",
+      "responseFrameNotes": "Inferred: this is an HCI event (0x04): byte1 = event code, byte2 = length, byte3 = number of packets, bytes4-5 = opcode (F3 FF or 9A FC), byte6 = status. Synapse does not parse bytes 1-6 except byte4.",
+      "confidence": "observed bytes / inferred HCI interpretation",
+      "evidence": "AudioNXPDevice.251982d47b333d499bbf.js module 46255: function L(cmd,dir,target=2), function G (checksum), X._parseNotify"
+    }
+  },
+  "sources": {
+    "observed": "Official Razer artifacts: RazerSynapseInstaller.exe (Synapse 4 stub, from dl.razerzone.com), RazerAppEngineSetup-v4.0.896.exe (from manifest-assets.razersynapse.com), and the per-device web module for product 1325 served from apps.razer.com/synapse/products/1325/ (ui + mw + chunks)",
+    "external": "none used. openrazer and HeadsetControl were not consulted for the bytes."
+  },
+  "commands": [
+    {
+      "name": "getLinkStatus",
+      "kind": "query",
+      "reportId": null,
+      "reportType": "serial",
+      "bytes": [1, 154, 252, 0],
+      "bytesHex": "01 9a fc 00",
+      "params": [],
+      "response": {
+        "match": "byte0 == 0x04 && byte4 == 0x9a",
+        "fields": [
+          {"name": "linkState", "offset": 7, "type": "u8", "map": {"0": "NOT_CONNECTED", "1": "CONNECTED", "2": "STREAMING"}}
+        ]
+      },
+      "notes": "Also arrives unsolicited ('Link Status' event). Synapse treats CONNECTED or STREAMING as headset powered on.",
+      "confidence": "observed",
+      "evidence": ["AudioNXPDevice.*.js J.set('getLinkStatus'), _parseNotify 154 branch, getPowerOnStatusCommon"],
+      "verified": false
+    },
+    {
+      "name": "getFirmwareVersion",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 20 00*20 00",
+      "params": [],
+      "response": {"cmd": 32, "fields": [{"name": "version", "offset": 10, "length": 3, "format": "b10.b11.b12"}]},
+      "variants": {"dock": "target byte4 = 0x04 (getDockFirmwareVersion)"},
+      "confidence": "observed",
+      "evidence": ["AudioNXPDevice.*.js L(32,32)"],
+      "verified": false
+    },
+    {
+      "name": "getSerialNumber",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 21 00*20 00",
+      "response": {"cmd": 33, "fields": [{"name": "serial", "offset": 10, "type": "ascii, NUL-terminated"}]},
+      "variants": {"dock": "target 0x04"},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "getEdition",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 22 00*20 00",
+      "response": {"cmd": 34, "fields": [{"name": "edition", "offset": 10, "type": "u8"}]},
+      "variants": {"dock": "target 0x04"},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "getHardwareId",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 23 00*20 00",
+      "response": {"cmd": 35, "fields": [{"name": "id", "offset": 10, "type": "u8"}]},
+      "variants": {"dock": "target 0x04"},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "getBatteryStatus",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 24 00*20 00",
+      "params": [],
+      "response": {
+        "cmd": 36,
+        "fields": [
+          {"name": "state", "offset": 10, "type": "u8", "map": {"0": "Invalid", "1": "Healthy", "2": "Low", "3": "Critical", "4": "Shutdown", "5": "Charging", "6": "Complete", "7": "Error"}},
+          {"name": "voltage", "offset": 11, "type": "u16be", "encoding": "(b11<<8)|b12, unit not stated (probably mV)"},
+          {"name": "batteryPercent", "offset": 13, "type": "u8", "range": [0, 100]}
+        ]
+      },
+      "notes": "Charging state comes from the same field (5 = Charging, 6 = Complete). Also emitted unsolicited as a 'Battery Status' event.",
+      "confidence": "observed (voltage unit inferred)",
+      "evidence": ["AudioNXPDevice.*.js _parseNotify 36 branch; r.Jz(a,b) = (a&255)<<8|(b&255) in mw main module 97829"],
+      "verified": false
+    },
+    {
+      "name": "getSidetone",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 25 00*20 00",
+      "response": {"cmd": 37, "fields": [{"name": "enabled", "offset": 10, "type": "u8"}, {"name": "step", "offset": 11, "type": "u8", "range": [0, 4], "toPercent": "20*step+20"}]},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setSidetone",
+      "kind": "set",
+      "reportType": "serial",
+      "bytes": [1, 243, 255, 24, 2, 33, 37, "{enabled}", "{step}", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "{checksum}"],
+      "bytesHex": "01 f3 ff 18 02 21 25 EN ST 00*18 KK",
+      "params": [
+        {"name": "enabled", "type": "u8", "enum": [0, 1]},
+        {"name": "step", "type": "u8", "min": 0, "max": 4, "fromPercent": "<=20 -> 0, <=40 -> 1, <=60 -> 2, <=80 -> 3, <=100 -> 4"}
+      ],
+      "notes": "Hardware sidetone in the headset. In current Synapse the sidetone slider is routed through the THX interface instead (thxDevice.setSidetoneVolume / ThxV3Native SetCaptureSidetone*), because useTHXDeviceInterface=yes. Which path changes the audible sidetone on this headset is unverified.",
+      "confidence": "observed bytes / path-in-use uncertain",
+      "evidence": ["AudioNXPDevice.*.js J.set('setSidetone'), X.setSidetone level mapping", "chunks/3487.*.js taskRunnerSetMicSideToneValue"],
+      "verified": false
+    },
+    {
+      "name": "getSilenceDetection",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 26 00*20 00",
+      "response": {"cmd": 38, "fields": [{"name": "enabled", "offset": 10, "type": "u8"}, {"name": "periodSec", "offset": 11, "type": "u16le"}]},
+      "ggEquivalent": "Synapse 'powerSaving' (auto-off when no audio is detected)",
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setSilenceDetection",
+      "kind": "set",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 21 26 EN PL PH 00*17 KK",
+      "params": [
+        {"name": "enabled", "type": "u8", "enum": [0, 1]},
+        {"name": "periodSec", "type": "u16le", "offsets": [8, 9], "notes": "seconds (powerSavingUnit=second). The UI default is powerSaving {isEnabled:true, value:15}. The unit of the UI value is not confirmed."}
+      ],
+      "notes": "Synapse's setPowerSaving calls rzDevice.setSilenceDetectionControl(isEnabled ? value : 0) with ONE argument, so as shipped it sends enabled = (value != 0) and period = 0. A correct client should send both fields.",
+      "confidence": "observed bytes / period semantics inferred",
+      "evidence": ["AudioNXPDevice.*.js J.set('setSilenceDetectionControl') (l7 = low byte, E4 = high byte)", "chunks/5844.046f534d25d6c9a96ad8.js setPowerSaving"],
+      "verified": false
+    },
+    {
+      "name": "mcuGetBootloaderVersion",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 40 80 00*19 KK",
+      "response": {"cmd": 64, "sub": 128, "fields": [{"name": "sub", "offset": 10}, {"name": "ok", "offset": 11}, {"name": "version", "offset": 12, "length": 4, "format": "a.b.c.d"}]},
+      "notes": "cmd 0x40 = external (STM32) MCU control. Byte7 = sub-command. Checksum is applied.",
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "mcuGetFirmwareVersion",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 40 81 00*19 KK",
+      "response": {"cmd": 64, "sub": 129, "fields": [{"name": "version", "offset": 12, "length": 4}]},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "getHaptics",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 40 8b 00*19 KK",
+      "response": {"cmd": 64, "sub": 139, "fields": [{"name": "ok", "offset": 11, "type": "u8", "expect": "nonzero"}, {"name": "enabled", "offset": 13, "type": "u8"}, {"name": "intensity", "offset": 14, "type": "u8"}]},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setHaptics",
+      "kind": "set",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 21 40 8a 00 EN IN 00*16 KK",
+      "params": [
+        {"name": "enabled", "type": "u8", "offset": 9, "enum": [0, 1]},
+        {"name": "intensity", "type": "u8", "offset": 10, "default": 1, "notes": "Product default profile hapticIntensity {isEnabled:true, value:1}. The UI has a 3-option selector with values 1/2/3 (probably low/medium/high; labels unconfirmed)."}
+      ],
+      "response": {"cmd": 64, "sub": 138, "fields": [{"name": "ok", "offset": 11}]},
+      "ggSetting": "hapticIntensity (HyperSense)",
+      "confidence": "observed bytes / intensity range inferred",
+      "evidence": ["AudioNXPDevice.*.js J.set('setHapticsControl')", "chunks/3487.*.js e.setHapticsControl(isEnabled, value)", "ui main.30a92927.js option list Wy=[1,2,3]"],
+      "verified": false
+    },
+    {
+      "name": "getChromaEffect",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 40 8d 00*19 KK",
+      "response": {"cmd": 64, "sub": 141, "fields": [{"name": "effectId", "offset": 14}, {"name": "colorCount", "offset": 15}, {"name": "colors", "offset": 16, "length": 6, "format": "R1 G1 B1 R2 G2 B2"}, {"name": "audioMeter", "offset": 22}]},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setChromaEffect",
+      "kind": "set",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 21 40 8c 00 00 EF NC R1 G1 B1 R2 G2 B2 AM 00*8 KK",
+      "params": [
+        {"name": "effectId", "offset": 10, "type": "u8", "enum": {"0": "Off", "1": "Static", "2": "Breathing", "3": "Spectrum", "4": "AudioMeter", "8": "CustomFrame"}},
+        {"name": "colorCount", "offset": 11, "type": "u8", "notes": "colors.length/3 (0, 1 or 2)"},
+        {"name": "colors", "offset": 12, "length": 6, "type": "u8[6]"},
+        {"name": "audioMeterLevel", "offset": 18, "type": "u8", "encoding": "round(x/0.25) when effect = AudioMeter (setChromaEffectAudioMeter puts the effect in byte 10 and 0 in byte 11); otherwise 0"}
+      ],
+      "notes": "Synapse does not wait for a reply to setChromaEffect. A custom frame is sent as effect 8 with up to 6 colour bytes (2 LEDs).",
+      "ggSetting": "quickEffects / Chroma",
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "getBrightness",
+      "kind": "query",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 20 40 8f 00*19 KK",
+      "response": {"cmd": 64, "sub": 143, "fields": [{"name": "brightness", "offset": 14, "type": "u8", "toPercent": "round(100*b/255)"}]},
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setBrightness",
+      "kind": "set",
+      "reportType": "serial",
+      "bytesHex": "01 f3 ff 18 02 21 40 8e 00 00 BR 00*16 KK",
+      "params": [{"name": "brightness", "offset": 10, "type": "u8", "encoding": "255*percent/100 (truncated by Uint8Array)"}],
+      "confidence": "observed",
+      "verified": false
+    },
+    {
+      "name": "setMicVolume",
+      "kind": "set",
+      "reportType": "windows-audio",
+      "bytes": null,
+      "params": [{"name": "level", "type": "int", "min": 0, "max": 100}],
+      "notes": "Not a device command. Synapse sets the Windows capture-endpoint volume (ThxV3Native SetCaptureVolumeBySystem / simpleSetMicrophoneVolume). Use IAudioEndpointVolume on the headset's capture endpoint.",
+      "confidence": "observed",
+      "evidence": ["chunks/3487.*.js mic volume handler"],
+      "bytesStatus": "not-applicable"
+    },
+    {
+      "name": "setMicMute",
+      "kind": "set",
+      "reportType": "windows-audio",
+      "bytes": null,
+      "notes": "isUsingSystemMute = yes, so Synapse uses the Windows endpoint mute (SetCaptureMuteBySystem). No device mute command or mute-state event appears for this product.",
+      "confidence": "observed",
+      "bytesStatus": "not-applicable"
+    },
+    {
+      "name": "setEqualizer",
+      "kind": "set",
+      "reportType": "thx-apo",
+      "bytes": null,
+      "params": [{"name": "bands", "type": "array", "length": 10, "frequencies": [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], "unit": "dB", "uiRange": "-12..+12"}],
+      "presets": {
+        "default": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "game": [3, 4, 5, 0, 0, 0, 4, 3, 4, 2],
+        "movie": [3, 3, 3, 1, 4, 3, 3, 1, 3, 3],
+        "music": [4, 4, 4, 0, 0, 1, 2, 3, 4, 0]
+      },
+      "micPresets": {
+        "default": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "micboost": [0, 2, 3, 4, 5, 5, 5, 4, 3, 1],
+        "broadcast": [4, 4, 4, 3, -2, -7, -4, -2, -3, -5],
+        "conference": [-8, -7, -5, -3, -1, 1, 3, 2, 1, 0]
+      },
+      "notes": "Software EQ in the THX Spatial Audio APO (THX-052C-RazerKrakenV3Pro APO + ThxV3Native.dll, SetRenderEQGains / SetCaptureEQGains). Not sent to the headset.",
+      "confidence": "observed (frequencies, presets, API names) / APO internals not analysed",
+      "bytesStatus": "not-applicable"
+    },
+    {
+      "name": "setThxSpatial",
+      "kind": "set",
+      "reportType": "thx-apo",
+      "bytes": null,
+      "params": [{"name": "enabled", "type": "bool"}, {"name": "mode", "type": "string", "default": "auto"}],
+      "notes": "Software (THX APO, SetRenderSpatialProcessing etc.). Default profile thxSpatialAudio {isEnabled:true, mode:'auto'}; outputs Surround_Sound / Stereo.",
+      "confidence": "observed",
+      "bytesStatus": "not-applicable"
+    }
+  ],
+  "events": [
+    {"name": "Link Status", "match": "byte4 == 0x9a", "fields": ["status (0/1/2)"], "confidence": "observed"},
+    {"name": "Battery Status", "match": "cmd byte9 == 0x24", "fields": ["state", "voltage", "level"], "confidence": "observed"},
+    {"name": "Haptic Status", "match": "cmd 0x40, sub byte10 == 0x90", "fields": ["enable (b13)", "intensity (b14)"], "confidence": "observed"},
+    {"name": "Chroma Effect", "match": "cmd 0x40, sub byte10 == 0x91", "fields": ["effectId", "colorNum", "colorArray", "audioMeter"], "confidence": "observed"},
+    {"name": "HID media keys", "match": "HID MI_03 consumer report", "values": {"1": "PLAY_PAUSE", "8": "NEXT_SONG", "16": "PRE_SONG"}, "confidence": "observed (enum) / report layout inferred"}
+  ],
+  "legacyNotUsed": {
+    "name": "AudioKrakenDevice (HID class control transfers)",
+    "description": "A generic Kraken class in the Synapse dashboard bundle uses SET_REPORT (bmRequestType class/interface, bRequest 9, wValue 0x0240 = output report 0x40, 37 bytes) and GET_REPORT (bRequest 1, wValue 0x0105/0x0141, 33 bytes). It has haptics 0x60 0x8A/0x8B and sidetone 0x70 0x01/0x81. Product 1325 does NOT use it: its rzDeviceType is AudioNXPDevice. Listed only because it shares the 0x8A/0x8B haptic sub-commands.",
+    "confidence": "observed",
+    "evidence": "download/apps/dash/static/js/5342.915f77f3.chunk.js module 85437"
+  },
+  "byteLayoutStatus": {
+    "observedFromModule": "frame layout, command ids, sub-commands, payload offsets, checksum, response offsets, enums",
+    "unverified": "No USB capture yet. That the COM port is MI_04, that bytes 1-6 of replies are HCI event headers, the battery voltage unit, the haptic intensity range, and which sidetone path is audible are all unverified."
+  }
+}

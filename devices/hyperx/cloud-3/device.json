@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-3",
+  "name": "Cloud 3",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x03f0", "productId": "0x089d", "role": "device" },
+    { "vendorId": "0x03f0", "productId": "0x03cc", "role": "device" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_3.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_3.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloud3: ids 03f0:089d (Cloud 3 Wired) and 03f0:03cc (Cloud 3 Wired 2026), single capability (sidetone on/off), 62-byte feature report [20 86 <on>]. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Ids and per-id names, family hyperx-cloud-3."
+    },
+    {
+      "title": "Nogenuity: docs/PROTOCOL.md, Cloud III (wired) feature report 20",
+      "url": "https://github.com/esdedev/nogenuity/blob/main/docs/PROTOCOL.md",
+      "license": "GPL-3.0",
+      "note": "Independent implementation: 03f0:089d / 03f0:03cc on interface 3, usage page 0x01c0 usage 1; SET_FEATURE report ID 0x20 with command 0x86 and the on/off value, GET_FEATURE 0x20 for reads. Confirms that 0x20 is the HID report ID and that the payload starts with 0x86."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 1, "default": 0 } }
+  ],
+  "notes": "Wired headset with a single documented control, sidetone on/off. HeadsetControl records no battery for it. The control report is SET_FEATURE with report ID 0x20 (61 payload bytes). Nogenuity records the collection as usage page 0x01c0, which is below Periphy's required vendor range 0xff00-0xffff, so the driver cannot open it under the current safety rule; protocol.json keeps 0xff00 as a placeholder and the pack will not attach until a vendor collection is found. This is the wired Cloud 3 only; the Cloud III Wireless is a different protocol."
+}

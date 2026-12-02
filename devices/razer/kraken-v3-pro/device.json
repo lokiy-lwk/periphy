@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "kraken-v3-pro",
+  "name": "Kraken V3 Pro",
+  "vendor": "Razer",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x052c",
+      "role": "dongle",
+      "interface": 4
+    },
+    {
+      "vendorId": "0x1532",
+      "productId": "0x052d",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-kraken-v3-pro"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Razer Synapse 4 static analysis",
+      "url": "local:razer-analysis/kraken-v3-pro-protocol.json",
+      "note": "USB ids, the serial (CDC COM port) control channel, command framing and parameter ranges, taken from the Synapse 4 installer and the per-device web module for product 1325. No third-party project was used for the bytes."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "headset.sidetone",
+      "params": {
+        "max": 5,
+        "default": 0,
+        "experimental": true,
+        "overrides": {
+          "sidetone": {
+            "label": "Sidetone (hardware)",
+            "description": "0 = off, 1–5 = 20–100 %. Synapse may route sidetone through its THX driver instead; whether this hardware setting is audible is unverified."
+          }
+        }
+      }
+    },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "experimental": true,
+        "default": 900,
+        "options": [
+          {
+            "value": 0,
+            "label": "Never"
+          },
+          {
+            "value": 300,
+            "label": "5 minutes"
+          },
+          {
+            "value": 600,
+            "label": "10 minutes"
+          },
+          {
+            "value": 900,
+            "label": "15 minutes"
+          },
+          {
+            "value": 1800,
+            "label": "30 minutes"
+          },
+          {
+            "value": 3600,
+            "label": "60 minutes"
+          }
+        ],
+        "overrides": {
+          "power.autoOff": {
+            "key": "autoOff",
+            "label": "Power off after silence",
+            "description": "Needs testing: the period unit (seconds) is inferred from Synapse."
+          }
+        }
+      }
+    },
+    {
+      "id": "headset.haptics",
+      "params": {
+        "experimental": true
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "experimental": true,
+        "colors": 2,
+        "default": "spectrum",
+        "defaultColor": "#00ff66",
+        "defaultColor2": "#0066ff",
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "audioMeter",
+            "label": "Audio meter"
+          }
+        ],
+        "overrides": {
+          "lighting.effect": {
+            "key": "chromaEffect",
+            "label": "Lighting effect"
+          },
+          "lighting.color1": {
+            "key": "chromaColor1"
+          },
+          "lighting.color2": {
+            "key": "chromaColor2"
+          },
+          "lighting.brightness": {
+            "key": "chromaBrightness",
+            "default": 100
+          }
+        }
+      }
+    },
+    {
+      "id": "headset.spatialAudio",
+      "params": {
+        "stubbed": true,
+        "overrides": {
+          "spatialAudio": {
+            "key": "thxSpatial",
+            "group": "Equalizer",
+            "order": 30,
+            "description": "Software virtual surround. Needs a virtual audio driver / APO; saved in the profile only."
+          }
+        }
+      }
+    }
+  ],
+  "notes": "Controlled over a virtual COM port, not HID, so it needs the dedicated code driver. Writes stay behind Experimental mode and the separate 'Allow Razer device writes' setting.",
+  "model": {
+    "style": "gaming"
+  }
+}

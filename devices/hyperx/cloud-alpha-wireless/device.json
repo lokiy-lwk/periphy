@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "cloud-alpha-wireless",
+  "name": "Cloud Alpha Wireless",
+  "vendor": "HyperX",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x03f0", "productId": "0x098d", "role": "dongle" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/hyperx_cloud_alpha_wireless.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/hyperx_cloud_alpha_wireless.hpp",
+      "license": "GPL-3.0",
+      "note": "Class HyperXCloudAlphaWireless: id 03f0:098d, 31-byte reports [21 BB cmd value]; 0x03 connection (reply[3] == 1 means not connected), 0x0c charging (reply[3] == 1), 0x0b battery level (reply[3]), 0x10 sidetone on/off, 0x11 sidetone level (0-128), 0x12 inactive minutes, 0x13 voice prompts. Reused under GPL-3.0."
+    },
+    {
+      "title": "Periphy device catalog (extract of HeadsetControl)",
+      "url": "local:D:/vendor-analysis/catalog/hyperx.json",
+      "license": "GPL-3.0",
+      "note": "Id and family hyperx-cloud-alpha-wireless."
+    },
+    {
+      "title": "Nogenuity: docs/PROTOCOL.md, wireless control set (Cloud Alpha Wireless)",
+      "url": "https://github.com/esdedev/nogenuity/blob/main/docs/PROTOCOL.md",
+      "license": "GPL-3.0",
+      "note": "Independent implementation: report ID 0x21, header 21 BB, command byte 2, value byte 3; requests and replies both carry the header. Confirms that 0x21 is the HID report ID and that the reply repeats it."
+    },
+    {
+      "title": "HyperHeadset: old_cloud_2_doc/Headset_protocol.md, Cloud Alpha Wireless",
+      "url": "https://github.com/LennardKittner/HyperHeadset/blob/main/old_cloud_2_doc/Headset_protocol.md",
+      "license": "GPL-3.0",
+      "note": "Packet template [21 BB cmd value] with report ID 0x21 and the same IDs; lists a 20-byte buffer, while HeadsetControl sends 31 bytes. Recorded for the disagreement on the report size; no code copied."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    {
+      "id": "power.autoOff",
+      "params": {
+        "options": [
+          { "value": 0, "label": "Never" },
+          { "value": 5, "label": "5 minutes" },
+          { "value": 10, "label": "10 minutes" },
+          { "value": 15, "label": "15 minutes" },
+          { "value": 30, "label": "30 minutes" },
+          { "value": 60, "label": "60 minutes" },
+          { "value": 120, "label": "120 minutes" }
+        ],
+        "default": 15
+      }
+    },
+    { "id": "status.battery" }
+  ],
+  "notes": "Voice prompts (HeadsetControl command 0x13, on/off) have no Periphy template and are not offered. The connection reply decides whether a reading is shown as connected (value 1 = headset not on). Wire reports are 31 bytes: report ID 0x21, then payload [BB, command, value]; the reply repeats 21 BB <cmd> <value>, so the engine strips the 0x21 and the parsers start at 0xBB. Battery, charging and the auto-off timer are implemented; sidetone volume is sent only for nonzero levels because the engine cannot express \"not zero\" in a when-list."
+}

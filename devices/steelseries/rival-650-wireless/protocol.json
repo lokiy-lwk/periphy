@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "rival_650",
+  "name": "SteelSeries Rival 650 Wireless",
+  "model": "rival_650_wireless",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    5926,
+    5927
+  ],
+  "source": "rivalcfg rival650.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [21, 1, "{value}"],
+          "transform": {"type": "linear", "inMin": 100, "inMax": 12000, "outMin": 0, "outMax": 119, "round": "round", "clamp": [100, 12000]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival650.py sensitivity1 (WTFPL): command 0x15 0x01, 100..12000 DPI -> raw 0..119 in one byte."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [23, "{value}"],
+          "transform": {"type": "map", "map": {"125": 4, "250": 3, "500": 2, "1000": 1}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival650.py polling_rate (WTFPL): command 0x17, codes 4/3/2/1."
+    },
+    {
+      "key": "liftOff",
+      "write": [
+        {
+          "bytes": [32, 1, "{value:u16le}"],
+          "transform": {
+            "type": "map",
+            "map": {"1": 30836, "2": 29551, "3": 28266, "4": 26981, "5": 25696, "6": 24411, "7": 23126, "8": 21841}
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival650.py lift_off_distance (WTFPL): command 0x20 0x01, range_choice 1..8 written as two little-endian bytes: 0x7874, 0x736F, 0x6E6A, 0x6965, 0x6460, 0x5F5B, 0x5A56, 0x5551."
+    },
+    {
+      "key": "power.sleep",
+      "write": [
+        {
+          "bytes": [43, 1, 1, 0, 0, 0, "{value:u16le}"],
+          "transform": {"type": "identity", "clamp": [60, 1200]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg rival650.py sleep_timer (WTFPL): command 0x2B 0x01 0x01 0x00 0x00 0x00, value in seconds (range_length_byte 2, little endian). The feature stores seconds, so the value is written as-is with a 60..1200 s clamp."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getBattery",
+      "request": [170, 1],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "inferred": true,
+      "match": [],
+      "fields": [
+        {"target": "battery", "offset": 0},
+        {"target": "charging", "offset": 2, "map": {"0": false, "*": true}}
+      ]
+    }
+  ],
+  "actions": [],
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg profile; experimental mode is required.",
+    "DPI stages: the write sends the active stage's DPI as preset 1 (count/selected bytes address preset 1). The old pack capped DPI at 1000 although the whole range fits in one byte.",
+    "The lift-off value is a 16-bit little-endian code, not the level number: 1 -> 0x7874 ... 8 -> 0x5551.",
+    "The sleep timer is written in seconds, not minutes.",
+    "Battery reply (0xAA 0x01, 3 bytes): data[0] = level %, data[2] = charging flag."
+  ]
+}

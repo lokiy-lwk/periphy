@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "blade-stealth-late-2020",
+  "name": "Blade Stealth (Late 2020)",
+  "vendor": "Razer",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x1532",
+      "productId": "0x0259",
+      "role": "device"
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:razer-hid",
+    "options": {
+      "transactionId": "0xff",
+      "regions": [
+        "backlight"
+      ],
+      "matrixFamily": "standard"
+    }
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "OpenRazer",
+      "url": "https://github.com/openrazer/openrazer",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Standard-matrix command family (class 0x03 id 0x0A effects/0x0B frames), transaction id 0xff, and the per-model effect availability come from razerchromacommon.c and the razerkbd_driver.c case tables. Facts re-expressed; no code copied."
+    },
+    {
+      "title": "OpenRGB Razer devices table",
+      "url": "https://gitlab.com/CalcProgrammer1/OpenRGB/-/blob/master/Controllers/RazerController/RazerDevices.cpp",
+      "license": "GPL-2.0-or-later (facts only)",
+      "note": "Laptop keyboard matrix confirmation: 1x16 LEDs, standard matrix type, PID 0x0259. Facts only."
+    }
+  ],
+  "tested": [],
+  "notes": "Laptop keyboard lighting. Standard-matrix family (class 0x03 id 0x0A/0x0B). Not tested on hardware: commands are sent only with Experimental mode and \"Allow Razer device writes\" on, and only when you change a setting. OpenRazer macro BLADE_STEALTH_LATE_2020. OpenRGB lists transaction id 0x3f while this pack follows OpenRazer's standard-matrix transaction id 0xff. Blade/Book brightness uses a different command (class 0x0E) and is not exposed.",
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum cycling"
+          },
+          {
+            "value": "reactive",
+            "label": "Reactive"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#00ff00",
+        "brightness": false
+      }
+    }
+  ]
+}

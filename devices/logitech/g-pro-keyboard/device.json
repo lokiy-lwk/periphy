@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "g-pro-keyboard",
+  "name": "G Pro Keyboard",
+  "vendor": "Logitech",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    {
+      "vendorId": "0x046d",
+      "productId": "0xc339",
+      "role": "device",
+      "interface": 1
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "builtin",
+    "id": "builtin:logitech-hidpp",
+    "options": {}
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "USB ids and product names (lib/logitech_receiver/base_usb.py, descriptors.py; commit e7304c4); HID++ 2.0 feature ids, report layout and parameter encodings (lib/logitech_receiver/hidpp20.py), adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "USB ids, device names and HID++ feature ids (data/devices/*.device, src/hidpp20.c, src/logitech.c; commit 1aec93b)."
+    },
+    {
+      "title": "Logitech Pro Gaming Keyboard technical specifications",
+      "url": "https://support.logi.com/hc/en-001/articles/360023463033-Pro-Gaming-Keyboard-Technical-Specifications",
+      "license": "Proprietary specification (facts only)",
+      "note": "Published DPI range, report rate and connection details; no code or data table copied."
+    },
+    {
+      "title": "Periphy device catalog",
+      "url": "local:D:/vendor-analysis/catalog/logitech.json",
+      "note": "Aggregated USB ids with the source name for each (Solaar / libratbag / OpenRGB)."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "keyboard.pollingRate",
+      "params": {
+        "rates": [
+          1000
+        ],
+        "default": 1000
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "static",
+            "label": "Static"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          },
+          {
+            "value": "spectrum",
+            "label": "Spectrum (cycle)"
+          },
+          {
+            "value": "wave",
+            "label": "Wave"
+          }
+        ],
+        "default": "static",
+        "colors": 1,
+        "defaultColor": "#ffffff",
+        "brightness": true,
+        "speed": true
+      }
+    },
+    {
+      "id": "status.firmware",
+      "params": {}
+    },
+    {
+      "id": "device.name",
+      "params": {}
+    }
+  ],
+  "notes": "HID++ 2.0 over the vendor control collection (usage page 0xFF00). The driver reads polling rate, firmware version and the device name at connect and writes only what the board reports. Not tested on hardware. 0xc339 = G Pro Gaming Keyboard (libratbag, Solaar). 1000 Hz USB report rate; RGB through 0x8071 or 0x8070. Per-key colour painting is not sent."
+}

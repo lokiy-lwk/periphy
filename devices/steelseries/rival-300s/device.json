@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-300s",
+  "name": "Rival 300S",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1810",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (rival300s.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival300s.py",
+      "license": "WTFPL",
+      "note": "Rival 300S reuses the Rival 110 command set: sensitivity 0x03 0x01/0x02, polling 0x04 0x00, LED colour 0x05 0x00, light effect 0x07 0x00, save 0x09 0x00; 32-byte packets. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB id 0x1810; same hardware family as the Rival 110."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 200,
+        "max": 7200,
+        "step": 100,
+        "stages": [
+          {
+            "dpi": 400,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 800,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1600,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 3200,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "static",
+            "label": "Steady"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Rival 300S profile (which reuses the Rival 110 settings) and has not been checked on hardware. The single LED colour is not exposed: the data format cannot split a #rrggbb value into three bytes."
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "periphy.eqpresets/1",
+  "model": "arctis_7_plus",
+  "source": "HeadsetControl steelseries_arctis_7_plus.hpp getEqualizerPresets (GPL-3.0), re-expressed as data",
+  "limits": { "minGain": -12, "maxGain": 12, "gainStep": 0.5, "minFreq": 20, "maxFreq": 20000, "minQ": 0.2, "maxQ": 10, "qStep": 0.001 },
+  "builtIn": [
+    {
+      "id": "flat", "name": "Flat", "category": "Built-in", "builtIn": true,
+      "bands": [
+        { "enabled": true, "type": "peaking", "frequency": 32, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 64, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 125, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 250, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 500, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 1000, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 2000, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 4000, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 8000, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 16000, "gain": 0, "q": 1.414 }
+      ]
+    },
+    {
+      "id": "bass-boost", "name": "Bass Boost", "category": "Built-in", "builtIn": true,
+      "bands": [
+        { "enabled": true, "type": "peaking", "frequency": 32, "gain": 3.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 64, "gain": 4, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 125, "gain": 1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 250, "gain": -1.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 500, "gain": -1.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 1000, "gain": -1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 2000, "gain": -1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 4000, "gain": -1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 8000, "gain": -1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 16000, "gain": 5.5, "q": 1.414 }
+      ]
+    },
+    {
+      "id": "smiley", "name": "Smiley", "category": "Built-in", "builtIn": true,
+      "bands": [
+        { "enabled": true, "type": "peaking", "frequency": 32, "gain": 3, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 64, "gain": 1.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 125, "gain": -1.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 250, "gain": -4, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 500, "gain": -4, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 1000, "gain": -2.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 2000, "gain": 1.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 4000, "gain": 3, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 8000, "gain": 4, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 16000, "gain": 3.5, "q": 1.414 }
+      ]
+    },
+    {
+      "id": "focus", "name": "Focus", "category": "Built-in", "builtIn": true,
+      "bands": [
+        { "enabled": true, "type": "peaking", "frequency": 32, "gain": -5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 64, "gain": -1, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 125, "gain": -3.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 250, "gain": -2.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 500, "gain": 4, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 1000, "gain": 6, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 2000, "gain": 3.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 4000, "gain": -3.5, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 8000, "gain": 0, "q": 1.414 },
+        { "enabled": true, "type": "peaking", "frequency": 16000, "gain": -3.5, "q": 1.414 }
+      ]
+    }
+  ]
+}

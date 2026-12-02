@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rival-100",
+  "name": "Rival 100",
+  "vendor": "SteelSeries",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "usb": [
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1702",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x170a",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x170b",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x170c",
+      "role": "device",
+      "interface": 0
+    },
+    {
+      "vendorId": "0x1038",
+      "productId": "0x1814",
+      "role": "device",
+      "interface": 0
+    }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "protocol",
+    "file": "protocol.json"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "rivalcfg (rival100.py)",
+      "url": "https://github.com/flozz/rivalcfg/blob/master/rivalcfg/devices/rival100.py",
+      "license": "WTFPL",
+      "note": "Rival 100 / Rival 105 sensitivity presets 0x03 0x01/0x02, polling 0x04 0x00, LED colour 0x05 0x00, light effect 0x07 0x00, button-6 mode 0x0B, save 0x09 0x00. Facts re-expressed as data; no rivalcfg code is used."
+    },
+    {
+      "title": "SteelSeries device catalog",
+      "url": "local:D:\\vendor-analysis\\catalog\\steelseries.json",
+      "license": "n/a (facts only)",
+      "note": "USB ids 0x1702, 0x170A, 0x170B, 0x170C, 0x1814; DPI 250-4000, polling 125-1000 Hz, single LED."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "mouse.dpi",
+      "params": {
+        "min": 250,
+        "max": 4000,
+        "step": 250,
+        "stages": [
+          {
+            "dpi": 250,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 500,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1000,
+            "color": "#ff1800"
+          },
+          {
+            "dpi": 1500,
+            "color": "#ff1800"
+          }
+        ],
+        "active": 1,
+        "colors": false
+      }
+    },
+    {
+      "id": "mouse.pollingRate",
+      "params": {
+        "rates": [
+          125,
+          250,
+          500,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          {
+            "value": "static",
+            "label": "Steady"
+          },
+          {
+            "value": "breathing",
+            "label": "Breathing"
+          }
+        ],
+        "colors": 0,
+        "brightness": false
+      }
+    }
+  ],
+  "notes": "Experimental: every command comes from the WTFPL rivalcfg Rival 100 profile and has not been checked on hardware. DPI is one of eight documented presets (250/500/1000/1250/1500/1750/2000/4000). The single LED colour is not exposed: the data format cannot split a #rrggbb value into three bytes."
+}

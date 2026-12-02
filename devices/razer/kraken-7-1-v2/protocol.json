@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "razer_kraken_7_1_v2",
+  "name": "Razer Kraken 7.1 V2",
+  "model": "razer_kraken_7_1_v2",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 5426,
+  "productIds": [
+    1296
+  ],
+  "source": "devices/razer/kraken-7-1-v2 (OpenRazer razerkraken_driver.c/.h, facts only); not confirmed on hardware",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 4,
+    "reportLength": 36,
+    "method": "feature",
+    "responseTimeoutMs": 400,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "lighting.effect",
+      "description": "Single zone (headset logo). Breathing uses one colour.",
+      "write": [
+        {
+          "bytes": [
+            0,
+            64,
+            1,
+            23,
+            45,
+            0
+          ]
+        },
+        {
+          "bytes": [
+            0,
+            64,
+            1,
+            23,
+            45,
+            "{value}"
+          ],
+          "transform": {
+            "type": "map",
+            "map": {
+              "off": 0,
+              "static": 1,
+              "spectrum": 4,
+              "breathing": 11
+            }
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "OpenRazer razerkraken_driver.c matrix_effect_none/spectrum/static/breath for the Kylie devices: LED mode address 0x172D (razerkraken_driver.h), effect byte bit0 = on/static, bit1 = single-colour breathing, bit2 = spectrum, bit3 = sync"
+    },
+    {
+      "key": "lighting.color",
+      "write": [
+        {
+          "bytes": [
+            0,
+            64,
+            3,
+            23,
+            65,
+            "{rgb}"
+          ]
+        },
+        {
+          "bytes": [
+            0,
+            64,
+            1,
+            23,
+            45,
+            "{param:effect}"
+          ],
+          "params": {
+            "effect": 1
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "OpenRazer razerkraken_driver.c matrix_effect_static / matrix_effect_breath: R,G,B to Kylie static/breathing1 colour 0x1741, then the LED mode byte with static on"
+    }
+  ],
+  "queries": [
+    {
+      "id": "readFirmware",
+      "request": [
+        0,
+        32,
+        2,
+        0,
+        48
+      ],
+      "method": "feature",
+      "readFeature": true,
+      "expect": [
+        "firmware"
+      ],
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "firmware",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 5
+        }
+      ],
+      "fields": [
+        {
+          "target": "extra:firmwareMajor",
+          "offset": 1
+        },
+        {
+          "target": "extra:firmwareMinor",
+          "offset": 2
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Report: [report id 0x04, destination, length, address hi, address lo, 32 argument bytes] = 37 bytes; addresses big-endian. Replies are input report 0x05 (33 bytes), payload seen by parsers starts at offset 0.",
+    "Changing the effect alone does not resend the colour; pick the colour to apply both.",
+    "Labels, groups and defaults come from the lighting.rgb feature in device.json. Not verified on hardware."
+  ]
+}

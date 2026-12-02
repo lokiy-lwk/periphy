@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "astro-a50-gen5",
+  "name": "ASTRO A50 Gen 5",
+  "vendor": "Logitech",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0x0b1c", "role": "device", "interface": 8, "usagePage": "0xff32" }
+  ],
+  "support": "experimental",
+  "driver": { "type": "protocol", "file": "protocol.json" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "HeadsetControl: lib/devices/logitech_astro_a50.hpp",
+      "url": "https://github.com/Sapd/HeadsetControl/blob/master/lib/devices/logitech_astro_a50.hpp",
+      "license": "GPL-3.0",
+      "note": "USB id 046d:0b1c, usage page 0xff32 usage 0x74 interface 8, 64-byte report 0x02. Frame [02 0c LEN 00 CMD HANDLE payload]. Battery 0x06 (percent at byte 6, dock/charging at byte 8), chatmix 0x0a (raw 0..12), sidetone 0x09, master volume 0x08, dock LED 0x0f, parametric EQ 0x0d (10 x [freqBE16][Q LE16][gain byte]), noise gate 0x14. Verified on hardware by HeadsetControl; reused under GPL-3.0."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "headset.sidetone", "params": { "max": 128, "default": 0 } },
+    { "id": "headset.chatMix", "params": { "min": 0, "max": 12, "default": 6 } },
+    { "id": "headset.eq", "params": {
+      "bandCount": 10,
+      "minGain": -6,
+      "maxGain": 6,
+      "gainStep": 0.05,
+      "minFreq": 20,
+      "maxFreq": 20000,
+      "minQ": 0.05,
+      "maxQ": 7.969,
+      "parametric": true,
+      "defaultFrequencies": [20, 50, 125, 250, 500, 1000, 2500, 5000, 10000, 20000],
+      "defaultQ": 0.6875
+    } },
+    { "id": "status.battery" }
+  ],
+  "notes": "Direct vendor protocol, not HID++ and not Centurion. The frame handle byte is an echo token (any value works). ChatMix is read from the base and the slider is a display of that read value; the pack does not send it back because no setter is documented. Custom settings not in the standard templates: dock LED on/off, master volume (0..21 device steps), mic noise gate (Off/Night/Tournament). All writes are inferred and Experimental-only."
+}

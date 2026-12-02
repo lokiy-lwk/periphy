@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_pro_wireless",
+  "name": "SteelSeries Arctis Nova Pro Wireless",
+  "model": "arctis_nova_pro_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    4832,
+    4837
+  ],
+  "source": "HeadsetControl steelseries_arctis_nova_pro_wireless.hpp (GPL-3.0), re-expressed as data",
+  "transport": {
+    "interface": 4,
+    "usagePage": 65347,
+    "usage": 514,
+    "reportId": 6,
+    "reportLength": 30,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [57, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 3]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_pro_wireless.hpp setSidetone (GPL-3.0): command 06 39 <0..3>."
+    },
+    {
+      "key": "power.autoOff",
+      "write": [
+        {
+          "bytes": [193, "{value}"],
+          "transform": {"type": "identity", "clamp": [0, 6]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_pro_wireless.hpp setInactiveTime (GPL-3.0): command 06 C1 <level>, levels 0=off, 1=1 min, 2=5 min, 3=10 min, 4=15 min, 5=30 min, 6=60 min."
+    },
+    {
+      "key": "headsetLights",
+      "label": "Headset LEDs",
+      "group": "Lighting",
+      "order": 10,
+      "kind": "toggle",
+      "default": true,
+      "write": [
+        {
+          "bytes": [191, "{value}"],
+          "transform": {"type": "bool", "true": 10, "false": 1}
+        }
+      ],
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_pro_wireless.hpp setLights (GPL-3.0): command 06 BF <strength>, on = 10, off = 1 (the base station has no 0 strength)."
+    },
+    {
+      "key": "eq",
+      "write": [
+        {"bytes": [46, 4]},
+        {
+          "bytes": [51, "{eq}", 0]
+        }
+      ],
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "gain",
+            "format": "u8",
+            "transform": {"type": "scale", "multiply": 2, "add": 20, "round": "round", "clamp": [-10, 10]}
+          }
+        ],
+        "bandCount": 10
+      },
+      "inferred": true,
+      "evidence": "HeadsetControl steelseries_arctis_nova_pro_wireless.hpp setEqualizer (GPL-3.0): it first selects the custom preset with 06 2E 04, then writes 06 33, ten gains (0x14 = 0 dB, +2 per dB) and a 0x00 terminator."
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [176],
+      "expect": ["status"],
+      "poll": true,
+      "inferred": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "status",
+      "inferred": true,
+      "match": [
+        {"offset": 0, "value": 176}
+      ],
+      "fields": [
+        {"target": "connected", "offset": 14, "map": {"1": false, "*": true}},
+        {"target": "connection", "offset": 14, "map": {"1": "offline", "*": "wireless"}},
+        {"target": "extra:connectionRaw", "offset": 14},
+        {"target": "battery", "offset": 5, "transform": {"type": "linear", "inMin": 0, "inMax": 100, "outMin": 0, "outMax": 8}},
+        {"target": "charging", "offset": 14, "map": {"2": true, "*": false}}
+      ]
+    }
+  ],
+  "actions": [],
+  "commit": [
+    {"bytes": [9]}
+  ],
+  "commitInferred": true,
+  "notes": [
+    "HeadsetControl writes 31-byte packets whose first byte is the report ID 0x06; the transport keeps it as reportId and pads a 30-byte payload.",
+    "Status reply: data[1] = 0xB0, data[6] = battery level 0..8 (mapped to 0..100), data[15] = status (0x01 off, 0x02 cable charging, 0x08 online). Offsets in the parser are those indices minus the report ID byte.",
+    "Every setter is followed by save 06 09 in HeadsetControl, so the commit is sent after each change; it is marked inferred and only sent in Experimental mode."
+  ]
+}

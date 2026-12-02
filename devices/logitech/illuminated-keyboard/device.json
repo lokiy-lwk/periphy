@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "illuminated-keyboard",
+  "name": "Illuminated Keyboard",
+  "vendor": "Logitech",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    { "vendorId": "0x046d", "productId": "0xc318", "role": "device", "interface": 1 }
+  ],
+  "support": "experimental",
+  "driver": { "type": "builtin", "id": "builtin:logitech-hidpp10", "options": {} },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "Solaar",
+      "url": "https://github.com/pwr-Solaar/Solaar",
+      "license": "GPL-2.0-or-later",
+      "note": "HID++ 1.0 register framing, request ids and the firmware register encoding (lib/logitech_receiver/hidpp10.py, hidpp10_constants.py, base.py); the Illuminated Keyboard USB id, protocol 1.0 and interface 1 (descriptors.py). Facts adapted with attribution."
+    },
+    {
+      "title": "libratbag",
+      "url": "https://github.com/libratbag/libratbag",
+      "license": "MIT",
+      "note": "HID++ 1.0 short-report framing and request ids (src/hidpp10.c, src/driver-hidpp10.c). No keyboard data file exists in libratbag."
+    }
+  ],
+  "tested": [],
+  "features": [
+    { "id": "status.firmware", "params": {} }
+  ],
+  "notes": "HID++ 1.0 over register framing (report 0x10, request id 0x8100|register). Solaar lists this keyboard as protocol 1.0, USB id 0xc318, interface 1; the only register this driver uses on it is firmware 0xF1 (read only). HID++ 1.0 has no device-name, polling-rate or user-lighting register: register 0x17 is only an illumination notification id and 0x51 is a battery-indicator LED. No battery register is claimed because Solaar's descriptor lists none for this wired keyboard."
+}

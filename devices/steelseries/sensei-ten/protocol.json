@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "sensei_ten",
+  "name": "SteelSeries Sensei TEN",
+  "model": "sensei_ten",
+  "category": "mouse",
+  "imageKey": "mouse",
+  "vendorId": 4152,
+  "productIds": [
+    6194,
+    6196
+  ],
+  "source": "rivalcfg sensei_ten.py (WTFPL), re-expressed as data",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65280,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "dpi",
+      "write": [
+        {
+          "bytes": [85, 0, 1, 1, "{value:u16le}"],
+          "transform": {"type": "linear", "inMin": 50, "inMax": 18000, "outMin": 1, "outMax": 360, "round": "round", "clamp": [50, 18000]}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_ten.py sensitivity (WTFPL): command 0x55 0x00, multidpi_range count_mode flag (one preset -> count 0x01), first_preset 1, dpi_length_byte 2; raw = 1..360 for 50..18000 DPI."
+    },
+    {
+      "key": "pollingRate",
+      "write": [
+        {
+          "bytes": [84, 0, "{value}"],
+          "transform": {"type": "map", "map": {"125": 4, "250": 3, "500": 2, "1000": 1}}
+        }
+      ],
+      "inferred": true,
+      "evidence": "rivalcfg sensei_ten.py polling_rate (WTFPL): command 0x54 0x00, codes 4/3/2/1."
+    },
+    {
+      "key": "lighting.zones",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "rivalcfg sensei_ten.py logo/wheel colour (WTFPL): feature report 0x5B 0x00 with an RGB gradient payload; byte templates cannot build the gradient or split a colour."
+    }
+  ],
+  "queries": [],
+  "parsers": [],
+  "actions": [],
+  "notes": [
+    "Every write is inferred from the WTFPL rivalcfg profile; experimental mode is required.",
+    "DPI stages: the write sends the active stage's DPI as preset 1 (count/selected bytes address preset 1).",
+    "Button remapping (0x31 0x00) is documented by rivalcfg but needs a per-button layout, not a byte template."
+  ]
+}

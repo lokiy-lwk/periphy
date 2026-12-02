@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "mchose_v9_pro",
+  "name": "MCHOSE V9 Pro Wireless",
+  "model": "mchose_v9_pro",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 10525,
+  "productIds": [14429],
+  "source": "HeadsetControl lib/devices/mchose_v9_pro.hpp (GPL-3.0)",
+  "transport": {
+    "interface": 0,
+    "usagePage": 65424,
+    "usage": 1,
+    "reportId": 85,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 1200,
+    "writeGapMs": 20
+  },
+  "settings": [
+    {
+      "key": "status.battery",
+      "inferred": true,
+      "evidence": "HeadsetControl getBattery(): request 55 65 01; reply 55 65 <percent> <field 0x02>, verified on the real dongle."
+    }
+  ],
+  "queries": [
+    {
+      "id": "battery",
+      "request": [101, 1],
+      "expect": ["battery"],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "battery",
+      "match": [
+        { "offset": 0, "value": 101 },
+        { "offset": 2, "value": 2 }
+      ],
+      "fields": [
+        { "target": "battery", "offset": 1 },
+        { "target": "extra:batteryField", "offset": 2 }
+      ],
+      "inferred": true
+    }
+  ],
+  "notes": [
+    "Offsets are counted after the 0x55 report ID; the wire report is 64 bytes.",
+    "Same protocol as the X9 under a different USB vendor id."
+  ]
+}

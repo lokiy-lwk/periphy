@@ -1,0 +1,452 @@
+{
+  "$schema": "../../../schemas/protocol.schema.json",
+  "schema": "tonedeck.protocol/1",
+  "id": "arctis_nova_3x_wireless_tx",
+  "name": "Arctis Nova 3X Wireless",
+  "model": "arctis_nova_3x_wireless",
+  "category": "headset",
+  "imageKey": "headset-over-ear",
+  "vendorId": 4152,
+  "productIds": [
+    8813,
+    8811
+  ],
+  "source": "arctis-nova-3x-wireless.spec.json",
+  "transport": {
+    "interface": 3,
+    "usagePage": 65472,
+    "usage": 1,
+    "reportId": 0,
+    "reportLength": 63,
+    "method": "output",
+    "responseTimeoutMs": 600,
+    "writeGapMs": 15,
+    "denyUsagePages": [
+      65280
+    ]
+  },
+  "settings": [
+    {
+      "key": "sidetone",
+      "write": [
+        {
+          "bytes": [
+            57,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              10
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "external-unverified-bytes/observed-range | db/migrations gg-85.0.0 20250422104143_squash.sql:213 default level 3; nova3x_ui_modules.js module 44361 maxSidetoneLevel 10; HeadsetControl 0x39"
+    },
+    {
+      "key": "micVolume",
+      "write": [
+        {
+          "bytes": [
+            55,
+            "{value}"
+          ],
+          "transform": {
+            "type": "identity",
+            "clamp": [
+              0,
+              15
+            ]
+          }
+        }
+      ],
+      "inferred": true,
+      "evidence": "external-unverified-bytes/observed-range | gg-85.0.0 squash default 15; module 44361 maxMicrophoneVolume 15; HeadsetControl 0x37"
+    },
+    {
+      "key": "inactivityTimer",
+      "description": "The headset switches itself off after this long without audio.",
+      "write": [
+        {
+          "bytes": [
+            163,
+            "{value}"
+          ]
+        }
+      ],
+      "inferred": true,
+      "evidence": "external-unverified-bytes/observed-values | module 44361 inactivityTimerValues; gg-85.0.0 squash default 30; HeadsetControl 0xa3"
+    },
+    {
+      "key": "eq",
+      "label": "2.4 GHz",
+      "write": [
+        {
+          "bytes": [
+            51,
+            "{eq}"
+          ]
+        }
+      ],
+      "inferred": true,
+      "evidence": "external-unverified-bytes/observed-ranges | gg-85.0.0 squash parametric_eq defaults; module 44361 dbMin -12/dbMax 12, qMin 0.2, granularity, disabled band 20001; module 69373 filter types 1..6; HeadsetControl 0x33",
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "frequency",
+            "format": "u16le",
+            "transform": {
+              "type": "identity",
+              "clamp": [
+                20,
+                20000
+              ]
+            }
+          },
+          {
+            "field": "type",
+            "format": "u8"
+          },
+          {
+            "field": "gain",
+            "format": "s8",
+            "transform": {
+              "type": "scale",
+              "multiply": 10,
+              "clamp": [
+                -12,
+                12
+              ]
+            }
+          },
+          {
+            "field": "q",
+            "format": "u16le",
+            "transform": {
+              "type": "scale",
+              "multiply": 1000,
+              "clamp": [
+                0.2,
+                10
+              ]
+            }
+          }
+        ],
+        "filterTypeCodes": {
+          "peaking": 1,
+          "lowPass": 2,
+          "highPass": 3,
+          "lowShelf": 4,
+          "highShelf": 5,
+          "notch": 6
+        },
+        "bandCount": 10,
+        "disabledBand": {
+          "frequency": 20001,
+          "gain": 0
+        }
+      }
+    },
+    {
+      "key": "volumeLimiter",
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "observed-setting/bytes-unknown | gg-85.0.0 squash; module 44361 volumeLimiterProps"
+    },
+    {
+      "key": "audioMode",
+      "label": "Active EQ slot",
+      "group": "Equalizer",
+      "order": 5,
+      "stubbed": true,
+      "inferred": true,
+      "evidence": "observed-api/bytes-unknown | module 91284 fn l; module 44361",
+      "hidden": true,
+      "kind": "select",
+      "options": [
+        {
+          "value": 0,
+          "label": "DONGLE (2.4 GHz)"
+        },
+        {
+          "value": 1,
+          "label": "BLUETOOTH"
+        }
+      ],
+      "default": 0
+    },
+    {
+      "key": "extendedRange",
+      "stubbed": true,
+      "description": "Trades microphone quality for less interference and a longer wireless range. Shared by all profiles.",
+      "inferred": true,
+      "evidence": "observed-setting/bytes-unknown | gg-85.0.0 squash global_device_settings; module 57571",
+      "scope": "global",
+      "noLiveDeploy": true,
+      "confirmOnSave": "Changing extended range restarts the headset. It will power-cycle after the settings are saved."
+    },
+    {
+      "key": "eqBluetooth",
+      "label": "Bluetooth",
+      "group": "Equalizer",
+      "order": 20,
+      "stubbed": true,
+      "description": "Bluetooth EQ slot (parametric_eq_bt). How it is addressed over HID is unknown, so it is saved in the profile only.",
+      "inferred": true,
+      "evidence": "external-unverified-bytes/observed-ranges | gg-85.0.0 squash parametric_eq defaults; module 44361 dbMin -12/dbMax 12, qMin 0.2, granularity, disabled band 20001; module 69373 filter types 1..6; HeadsetControl 0x33",
+      "kind": "eq",
+      "eq": {
+        "bandCount": 10,
+        "minGain": -12,
+        "maxGain": 12,
+        "gainStep": 0.1,
+        "minFreq": 20,
+        "maxFreq": 20000,
+        "minQ": 0.2,
+        "maxQ": 10,
+        "parametric": true,
+        "filterTypes": [
+          "peaking",
+          "lowPass",
+          "highPass",
+          "lowShelf",
+          "highShelf",
+          "notch"
+        ],
+        "defaultFrequencies": [
+          32,
+          64,
+          125,
+          250,
+          500,
+          1000,
+          2000,
+          4000,
+          8000,
+          16000
+        ],
+        "defaultQ": 1.414
+      },
+      "eqEncoding": {
+        "band": [
+          {
+            "field": "frequency",
+            "format": "u16le",
+            "transform": {
+              "type": "identity",
+              "clamp": [
+                20,
+                20000
+              ]
+            }
+          },
+          {
+            "field": "type",
+            "format": "u8"
+          },
+          {
+            "field": "gain",
+            "format": "s8",
+            "transform": {
+              "type": "scale",
+              "multiply": 10,
+              "clamp": [
+                -12,
+                12
+              ]
+            }
+          },
+          {
+            "field": "q",
+            "format": "u16le",
+            "transform": {
+              "type": "scale",
+              "multiply": 1000,
+              "clamp": [
+                0.2,
+                10
+              ]
+            }
+          }
+        ],
+        "filterTypeCodes": {
+          "peaking": 1,
+          "lowPass": 2,
+          "highPass": 3,
+          "lowShelf": 4,
+          "highShelf": 5,
+          "notch": 6
+        },
+        "bandCount": 10,
+        "disabledBand": {
+          "frequency": 20001,
+          "gain": 0
+        }
+      },
+      "default": {
+        "presetId": "flat",
+        "name": "Flat",
+        "bands": [
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 32,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 64,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 125,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 250,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 500,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 1000,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 2000,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 4000,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 8000,
+            "gain": 0,
+            "q": 1.414
+          },
+          {
+            "enabled": true,
+            "type": "peaking",
+            "frequency": 16000,
+            "gain": 0,
+            "q": 1.414
+          }
+        ]
+      }
+    }
+  ],
+  "queries": [
+    {
+      "id": "getStatus",
+      "request": [
+        176
+      ],
+      "expect": [
+        "getStatus"
+      ],
+      "poll": true,
+      "inferred": true,
+      "lenient": true
+    }
+  ],
+  "parsers": [
+    {
+      "id": "getStatus",
+      "inferred": true,
+      "match": [
+        {
+          "offset": 0,
+          "value": 176
+        }
+      ],
+      "fields": [
+        {
+          "target": "connected",
+          "offset": 1,
+          "map": {
+            "2": false,
+            "*": true
+          }
+        },
+        {
+          "target": "connection",
+          "offset": 1,
+          "map": {
+            "2": "offline",
+            "*": "wireless"
+          }
+        },
+        {
+          "target": "extra:connectionRaw",
+          "offset": 1
+        },
+        {
+          "target": "battery",
+          "offset": 3
+        },
+        {
+          "target": "charging",
+          "offset": 4,
+          "map": {
+            "1": true,
+            "*": false
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "restoreFactorySettings",
+      "label": "Factory reset",
+      "group": "Device",
+      "write": [],
+      "inferred": true,
+      "description": "Command bytes unknown (observed-api/bytes-unknown); not available yet."
+    }
+  ],
+  "commit": [
+    {
+      "bytes": [
+        9
+      ]
+    }
+  ],
+  "commitInferred": true,
+  "notes": [
+    "query readAudioMode: bytes unknown, not polled",
+    "query readMicStatus: bytes unknown, not polled",
+    "0x226B is the headset's own USB port (no dongle); it is claimed with the same vendor channel and interface, inferred from the dongle's descriptor.",
+    "The volume limiter, extended range, audio mode and Bluetooth EQ have no confirmed command bytes and are stored only (stubbed).",
+    "HeadsetControl's steelseries_arctis_nova_3p_wireless.hpp covers 0x226D with the same opcodes (0x39 sidetone, 0x37 mic volume, 0xA3 timer, 0x33 EQ, 0xB0 status), independently confirming them."
+  ]
+}
