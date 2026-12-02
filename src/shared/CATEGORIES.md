@@ -8,8 +8,8 @@ The renderer may import both. Nothing here changes IPC channels: everything arri
 ## 1. DeviceSummary additions
 
 ```ts
-type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone';
-type DeviceImageKey = 'headset-over-ear' | 'mouse' | 'keyboard-full' | 'keyboard-tkl' | 'mic-usb' | 'generic';
+type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone' | 'controller';
+type DeviceImageKey = 'headset-over-ear' | 'mouse' | 'keyboard-full' | 'keyboard-tkl' | 'mic-usb' | 'gamepad' | 'generic';
 
 interface DeviceSummary {
   // ...existing fields...
@@ -22,7 +22,7 @@ interface DeviceSummary {
 - Treat an unknown `imageKey` string as `'generic'` (new keys may be added later).
 - `CATEGORY_LABELS[category]` gives "Headset", "Mouse", "Keyboard", "Microphone";
   `CATEGORY_LABELS_PLURAL` gives "Headsets", "Mice", ... for list sections.
-- `CATEGORY_ORDER` = `['headset', 'mouse', 'keyboard', 'microphone']` for grouping the device list.
+- `CATEGORY_ORDER` = `['headset', 'mouse', 'keyboard', 'microphone', 'controller']` for grouping the device list.
 
 ## 2. Groups (sections on the device page)
 
@@ -36,6 +36,7 @@ sort by `order` (missing = 0), then by array order.
 | mouse      | Performance, Buttons, Lighting, Power |
 | keyboard   | Lighting, Keys, Performance, Power |
 | microphone | Input, Filters, Lighting |
+| controller | Lighting, Haptics, Power |
 
 Generic trailing groups that any category can have: `Device`, `Factory reset` (actions).
 `Audio` is the Windows endpoint volume/mute group that USB-audio headsets already had.

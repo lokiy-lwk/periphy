@@ -31,8 +31,8 @@
     "notes": { "type": "array", "items": { "type": "string" }, "description": "Free-form notes for humans (open questions, caveats)." }
   },
   "$defs": {
-    "category": { "enum": ["headset", "mouse", "keyboard", "microphone"], "description": "Device category: headset, mouse, keyboard or microphone." },
-    "imageKey": { "enum": ["headset-over-ear", "mouse", "keyboard-full", "keyboard-tkl", "mic-usb", "generic"], "description": "Key of a built-in original illustration." },
+    "category": { "enum": ["headset", "mouse", "keyboard", "microphone", "controller"], "description": "Device category: headset, mouse, keyboard, microphone or controller (gamepad)." },
+    "imageKey": { "enum": ["headset-over-ear", "mouse", "keyboard-full", "keyboard-tkl", "mic-usb", "gamepad", "generic"], "description": "Key of a built-in original illustration." },
     "byteToken": {
       "description": "One byte of a report template: an integer 0..255, a hex string like \"0x06\", a decimal string, or a placeholder: \"{value}\" (setting value after transform; a dpiStages value contributes its active stage DPI, 1 byte), \"{value:u8|s8|u16le|u16be|s16le|s16be}\", \"{rgb}\" (a #rrggbb colour as three bytes), \"{eq}\" (the encoded EQ band list, needs eqEncoding) or \"{param:NAME}\" (a number from the write's params).",
       "oneOf": [

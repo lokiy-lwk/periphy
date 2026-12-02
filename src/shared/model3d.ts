@@ -12,7 +12,8 @@ export const MODEL3D_PARAMS: Record<DeviceCategory, Record<string, Spec>> = {
   mouse: { style: en('classic', 'ergo', 'ambi', 'honeycomb', 'mmo', 'fingertip'), length: num(8, 16), width: num(2.2, 4.4), height: num(2, 5), humpPosition: num(0, 1), ambidextrous: bool, sideButtons: num(0, 4), underglow: bool },
   keyboard: { size: en('60', '65', '75', 'tkl', 'full'), macroKeys: num(0, 6), mediaKeys: bool, lowProfile: bool, wristRest: bool, caseColor: en('black', 'white', 'grey', 'silver') },
   headset: { style: en('classic', 'gaming'), cups: en('round', 'oval'), rings: bool, mic: en('boom', 'none') },
-  microphone: {}
+  microphone: {},
+  controller: {}
 };
 
 /** Keep only valid params for the category. Returns the cleaned model and human-readable problems. */

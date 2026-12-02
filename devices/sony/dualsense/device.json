@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "dualsense",
+  "name": "DualSense Wireless Controller",
+  "vendor": "Sony",
+  "category": "controller",
+  "imageKey": "gamepad",
+  "usb": [
+    { "vendorId": "0x054c", "productId": "0x0ce6", "role": "device" },
+    { "vendorId": "0x054c", "productId": "0x0df2", "role": "device" }
+  ],
+  "support": "basic",
+  "driver": { "type": "builtin", "id": "builtin:usb-audio" },
+  "maintainers": ["periphy-contributors"],
+  "sources": [
+    {
+      "title": "Linux kernel drivers/hid/hid-playstation.c (hid-playstation)",
+      "url": "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-playstation.c",
+      "license": "GPL-2.0",
+      "note": "Facts only (IDs 054c:0ce6 DualSense and 054c:0df2 DualSense Edge, output report 0x02 USB / 0x31 Bluetooth, valid-flag bytes, lightbar, player LEDs, mic LED, battery nibbles). No code copied."
+    },
+    {
+      "title": "pydualsense: output and input report layout",
+      "url": "https://github.com/flok/pydualsense",
+      "license": "MIT",
+      "note": "USB report 0x02 / Bluetooth report 0x31 field offsets, lightbar RGB, player LED, mic LED, rumble and trigger bytes, battery decoding."
+    },
+    {
+      "title": "dualsensectl",
+      "url": "https://github.com/nowrep/dualsensectl",
+      "license": "GPL-2.0",
+      "note": "Cross-check of lightbar, player LED and battery commands. Facts only; no code copied."
+    }
+  ],
+  "tested": [],
+  "features": [],
+  "notes": "Detection and Windows audio endpoints only. DualSense lighting, player LEDs, mic LED, rumble and battery all live on the generic-desktop gamepad collection (usage page 0x01, usage 0x05), which Periphy never opens or writes (AGENTS.md hard safety rules). Output reports 0x02/0x31 are therefore NOT implemented. See README.md for what a reviewed exception would need."
+}

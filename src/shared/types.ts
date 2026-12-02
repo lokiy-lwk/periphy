@@ -21,12 +21,12 @@ export interface EqState {
   preamp?: number;
 }
 
-export type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone';
+export type DeviceCategory = 'headset' | 'mouse' | 'keyboard' | 'microphone' | 'controller';
 
 /** Key of the original illustration the UI shows for a device. Treat unknown keys as 'generic'. */
 /** Optional per-product 3D shape params from device.json "model" (see src/shared/model3d.ts, docs in schemas/device.schema.json). */
 export interface Model3D { file?: string; license?: string; author?: string; [param: string]: string | number | boolean | undefined }
-export type DeviceImageKey = 'headset-over-ear' | 'mouse' | 'keyboard-full' | 'keyboard-tkl' | 'mic-usb' | 'generic';
+export type DeviceImageKey = 'headset-over-ear' | 'mouse' | 'keyboard-full' | 'keyboard-tkl' | 'mic-usb' | 'gamepad' | 'generic';
 
 export interface SettingOption {
   value: string | number;

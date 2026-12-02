@@ -1,7 +1,7 @@
 {
   "schema": "tonedeck.pack-catalog/1",
   "version": 1,
-  "generatedAt": "2026-12-02T18:38:53.292Z",
+  "generatedAt": "2026-12-02T18:58:04.824Z",
   "packs": [
     {
       "path": "astro/a50-gen4",
@@ -12482,6 +12482,45 @@
         }
       ],
       "contentHash": "52af40d506037e3d1f174220312ce299dd164dcf8d6cf132ed466ffb54d5e530"
+    },
+    {
+      "path": "sony/dualsense",
+      "id": "dualsense",
+      "vendor": "Sony",
+      "name": "DualSense Wireless Controller",
+      "category": "controller",
+      "imageKey": "gamepad",
+      "support": "basic",
+      "usb": [
+        {
+          "vendorId": "0x054c",
+          "productId": "0x0ce6",
+          "role": "device"
+        },
+        {
+          "vendorId": "0x054c",
+          "productId": "0x0df2",
+          "role": "device"
+        }
+      ],
+      "driver": {
+        "type": "builtin",
+        "id": "builtin:usb-audio"
+      },
+      "tested": 0,
+      "files": [
+        {
+          "name": "README.md",
+          "sha256": "948b11558ccb59d06aba8a7b7d5041293b09679b43b4e3d6131f782dc24606ae",
+          "size": 2854
+        },
+        {
+          "name": "device.json",
+          "sha256": "35818d61bba5cc7aaac3c7ad8e80b7a26b87af2041373db9092189b8485654cc",
+          "size": 1891
+        }
+      ],
+      "contentHash": "43e89a42f4f1e5f910c850a3f82c76772733d7006854cfd0d47312c3ba33a20c"
     },
     {
       "path": "sony/inzone-h5",

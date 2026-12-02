@@ -22,7 +22,7 @@ interface Props {
 const W = 480, H = 360, FLOOR = 316;
 
 export function normalizeArtKind(k: unknown): ArtKind {
-  const known: ArtKind[] = ['headset-over-ear', 'mouse', 'keyboard-full', 'keyboard-tkl', 'mic-usb', 'generic'];
+  const known: ArtKind[] = ['headset-over-ear', 'mouse', 'keyboard-full', 'keyboard-tkl', 'mic-usb', 'gamepad', 'generic'];
   return known.includes(k as ArtKind) ? (k as ArtKind) : 'generic';
 }
 
@@ -40,6 +40,7 @@ export function DeviceArt({ kind, glow = 'var(--accent)', zoneColors, variant = 
     case 'keyboard-tkl': body = <Keyboard id={id} glow={glow} lit={lit} hero={hero} keys={TKL_KEYS} zoneColors={zoneColors} />; break;
     case 'keyboard-full': body = <Keyboard id={id} glow={glow} lit={lit} hero={hero} keys={FULL_KEYS} zoneColors={zoneColors} full />; break;
     case 'mic-usb': body = <Mic id={id} glow={glow} lit={lit} hero={hero} />; break;
+    case 'gamepad': body = <Gamepad id={id} glow={glow} lit={lit} hero={hero} />; break;
     default: body = <Generic id={id} glow={glow} lit={lit} />;
   }
 
@@ -300,6 +301,37 @@ function Mic({ id, glow, lit, hero }: PartProps) {
       {hero && <circle cx="240" cy="218" r="10" fill={glow} opacity={0.4 * lit} filter={u(id, 'blurS')} />}
       <rect x="190" y="40" width="100" height="200" rx="50" fill="none" stroke={u(id, 'rim')} strokeWidth="1.6" />
       <rect x="190" y="40" width="100" height="200" rx="50" fill={u(id, 'sheen')} opacity="0.25" />
+    </g>
+  );
+}
+
+/* --------------------------------- gamepad --------------------------------- */
+
+function Gamepad({ id, glow, lit, hero }: PartProps) {
+  const body = 'M120 150 C150 120 200 116 240 116 C280 116 330 120 360 150 C392 180 410 250 392 268 C374 284 346 262 328 238 C312 222 290 218 240 218 C190 218 168 222 152 238 C134 262 106 284 88 268 C70 250 88 180 120 150 Z';
+  return (
+    <g>
+      <ellipse cx="240" cy="296" rx="150" ry="18" fill="#06070a" opacity="0.7" />
+      <path d={body} transform="translate(0 6)" fill="#06070a" />
+      <path d={body} fill={u(id, 'shell')} />
+      <path d={body} fill="none" stroke={u(id, 'rim')} strokeWidth="1.6" />
+      {/* touchpad and lightbar */}
+      <rect x="200" y="132" width="80" height="38" rx="10" fill="#0a0c11" stroke="#ffffff" strokeOpacity="0.1" />
+      <rect x="196" y="176" width="88" height="5" rx="2.5" fill={glow} opacity={lit} className="art-led" />
+      {hero && <rect x="196" y="176" width="88" height="5" rx="2.5" fill={glow} opacity={0.5 * lit} filter={u(id, 'blurS')} />}
+      {/* sticks */}
+      {[205, 275].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="208" r="20" fill="#0a0c11" />
+          <circle cx={x} cy="206" r="15" fill={u(id, 'plate')} />
+        </g>
+      ))}
+      {/* d-pad and face buttons */}
+      <path d="M142 168 h10 v-10 h10 v10 h10 v10 h-10 v10 h-10 v-10 h-10 z" fill="#0a0c11" stroke="#ffffff" strokeOpacity="0.18" />
+      {[[338, 154], [338, 182], [324, 168], [352, 168]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="7" fill={u(id, 'plate')} stroke="#ffffff" strokeOpacity="0.2" />
+      ))}
+      <path d="M130 140 C150 120 190 114 230 114" fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.4" strokeLinecap="round" />
     </g>
   );
 }
