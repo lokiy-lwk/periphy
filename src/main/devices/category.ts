@@ -6,6 +6,8 @@ import type { DeviceCategory } from '../../shared/types';
 export const USAGE = {
   GENERIC_DESKTOP: 0x01,
   MOUSE: 0x02,
+  JOYSTICK: 0x04,
+  GAMEPAD: 0x05,
   KEYBOARD: 0x06,
   TELEPHONY: 0x0b
 } as const;
@@ -31,9 +33,11 @@ export function detectCategory(interfaces: UsageInfo[], product = ''): DeviceCat
   const mice = interfaces.filter((i) => isGd(i, USAGE.MOUSE));
   const keyboards = interfaces.filter((i) => isGd(i, USAGE.KEYBOARD));
   const telephony = interfaces.some((i) => i.usagePage === USAGE.TELEPHONY);
+  const gamepads = interfaces.some((i) => isGd(i, USAGE.GAMEPAD) || isGd(i, USAGE.JOYSTICK));
 
   if (/headset|headphone|earbud/.test(name) || (telephony && !mice.length && !keyboards.length)) return 'headset';
   if (/\b(mic|microphone)\b/.test(name)) return 'microphone';
+  if (gamepads && !mice.length && !keyboards.length) return 'controller';
   if (mice.length && keyboards.length) {
     if (/mouse|mice/.test(name)) return 'mouse';
     if (/keyboard|keeb|\bkb\b/.test(name)) return 'keyboard';

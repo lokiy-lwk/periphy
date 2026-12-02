@@ -9,10 +9,12 @@ export const en = {
   'cat.mouse': 'Mice',
   'cat.keyboard': 'Keyboards',
   'cat.microphone': 'Mics',
+  'cat.controller': 'Controllers',
   'cat1.headset': 'headset',
   'cat1.mouse': 'mouse',
   'cat1.keyboard': 'keyboard',
   'cat1.microphone': 'microphone',
+  'cat1.controller': 'controller',
 
   'empty.looking': 'Looking for devices…',
   'empty.title': 'No {cat} connected',

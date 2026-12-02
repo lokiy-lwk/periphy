@@ -2,6 +2,7 @@
 import type { ArtKind } from '../DeviceArt';
 import type { KeySpec } from '../keyboard-layout';
 import { FULL_KEYS, TKL_KEYS } from '../keyboard-layout';
+import { gamepadModel } from './gamepad';
 import { genericModel } from './generic';
 import { headsetModel } from './headset';
 import { keyboardModel } from './keyboard';
@@ -29,6 +30,7 @@ export function buildModel(kind: ArtKind, shape: Shape, keys?: KeySpec[]): Model
     case 'keyboard-tkl': return keyboardModel(keys ?? TKL_KEYS, shape);
     case 'headset-over-ear': return headsetModel(shape);
     case 'mic-usb': return micModel();
+    case 'gamepad': return gamepadModel();
     default: return genericModel();
   }
 }

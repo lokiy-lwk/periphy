@@ -251,7 +251,7 @@ add(T({
 }));
 
 add(T({
-  id: 'mic.led', area: 'microphone', categories: ['microphone', 'headset'], title: 'Mute LED', keys: ['micLed'],
+  id: 'mic.led', area: 'microphone', categories: ['microphone', 'headset', 'controller'], title: 'Mute LED', keys: ['micLed'],
   params: { options: optsParam('LED behaviours.'), default: strP('Default behaviour.') },
   build(p, c) {
     const options = toOptions(p.options, [['off', 'Off'], ['muted', 'Lit when muted'], ['live', 'Lit when live']]);

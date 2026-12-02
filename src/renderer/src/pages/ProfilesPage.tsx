@@ -10,7 +10,7 @@ import { fmtDate, t, useLang } from '../i18n';
 
 const NAME_MAX = 50;
 
-const CAT_ICON: Record<string, IconName> = { headset: 'headset', mouse: 'mouse', keyboard: 'keyboard', microphone: 'mic' };
+const CAT_ICON: Record<string, IconName> = { headset: 'headset', mouse: 'mouse', keyboard: 'keyboard', microphone: 'mic', controller: 'gamepad' };
 const modelIcon = (m: string, devices: DeviceSummary[]): IconName => CAT_ICON[devices.find((d) => d.model === m)?.category ?? ''] ?? 'sliders';
 
 interface Props { profiles: ProfileStoreData; devices: DeviceSummary[]; foreground: ForegroundInfo | null; settings: AppSettings; onOpenSettings: () => void }

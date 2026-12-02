@@ -22,7 +22,7 @@ import { fr } from '../src/renderer/src/i18n/fr';
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const root = process.cwd();
 const NOVA = join(root, 'devices', 'steelseries', 'arctis-nova-3x-wireless');
-const CATS: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone'];
+const CATS: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'controller'];
 const KINDS = ['slider', 'toggle', 'select', 'eq', 'action', 'readonly', 'color', 'dpiStages', 'colorZones', 'keymap'];
 const tmps: string[] = [];
 after(() => { for (const t of tmps) rmSync(t, { recursive: true, force: true }); });

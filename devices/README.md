@@ -356,6 +356,7 @@ Each device is one folder of data files (`device.json`, `protocol.json`, `README
 | [Razer Viper V3 Pro SE (Wireless)](razer/viper-v3-pro-se-wireless/README.md) | mouse | experimental | 1532:00df | builtin:razer-hid |
 | [Razer Viper V4 Pro (Wired)](razer/viper-v4-pro-wired/README.md) | mouse | experimental | 1532:00e5 | builtin:razer-hid |
 | [Razer Viper V4 Pro (Wireless)](razer/viper-v4-pro-wireless/README.md) | mouse | experimental | 1532:00e6 | builtin:razer-hid |
+| [Sony DualSense Wireless Controller](sony/dualsense/README.md) | controller | basic | 054c:0ce6, 054c:0df2 | builtin:usb-audio |
 | [Sony INZONE H5](sony/inzone-h5/README.md) | headset | experimental | 054c:0ebf | protocol (data only) |
 | [Sony INZONE H9 II](sony/inzone-h9-ii/README.md) | headset | experimental | 054c:0fa8 | protocol (data only) |
 | [SteelSeries Aerox 3](steelseries/aerox-3/README.md) | mouse | experimental | 1038:1836 | protocol (data only) |
