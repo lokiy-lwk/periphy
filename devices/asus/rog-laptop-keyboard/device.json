@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../schemas/device.schema.json",
+  "schema": "tonedeck.device/1",
+  "id": "rog-laptop-keyboard",
+  "name": "ROG Laptop Keyboard (Aura)",
+  "vendor": "ASUS",
+  "category": "keyboard",
+  "imageKey": "keyboard-full",
+  "usb": [
+    { "vendorId": "0x0b05", "productId": "0x1866", "role": "device", "usagePage": "0xff31" },
+    { "vendorId": "0x0b05", "productId": "0x1869", "role": "device", "usagePage": "0xff31" },
+    { "vendorId": "0x0b05", "productId": "0x19b6", "role": "device", "usagePage": "0xff31" }
+  ],
+  "support": "experimental",
+  "driver": {
+    "type": "script",
+    "file": "driver.js"
+  },
+  "maintainers": [
+    "periphy-contributors"
+  ],
+  "sources": [
+    {
+      "title": "G-Helper: app/USB/Aura.cs and app/USB/AsusHid.cs",
+      "url": "https://github.com/seerge/g-helper",
+      "license": "GPL-3.0",
+      "note": "Code reused. Report 0x5D, init primers, AuraMessage layout (0xB3), apply (0xB4) and set (0xB5) messages, mode numbers (static 0, breathing 1, colour cycle 2), speed bytes E1/EB/F5, product ids 0x1866 / 0x1869 / 0x19B6 in MAIN_AURA_PIDS."
+    },
+    {
+      "title": "asusctl: rog-aura (apply/set packets)",
+      "url": "https://gitlab.com/asus-linux/asusctl",
+      "license": "MPL-2.0 (facts only)",
+      "note": "Cross-check of the 0x5D 0xB4 and 0xB5 17-byte packets."
+    }
+  ],
+  "tested": [],
+  "features": [
+    {
+      "id": "lighting.rgb",
+      "params": {
+        "effects": [
+          { "value": "off", "label": "Off" },
+          { "value": "static", "label": "Static" },
+          { "value": "breathing", "label": "Breathing" },
+          { "value": "spectrum", "label": "Colour cycle" }
+        ],
+        "default": "static",
+        "colors": 2,
+        "brightness": true,
+        "defaultColor": "#ffffff",
+        "defaultColor2": "#000000"
+      }
+    }
+  ],
+  "notes": "Feature report 0x5D (64 bytes, length unconfirmed) on the vendor collection 0xFF31 (G-Helper does not check the usage page, so 0xFF31 is inferred; verify with npm run probe). Whole-keyboard effects only; no per-key lighting, no hardware brightness (report 0x5A), no power-state messages. Not yet confirmed on hardware."
+}

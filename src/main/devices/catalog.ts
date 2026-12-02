@@ -38,7 +38,7 @@ export const ALLOWED_PACK_EXTENSIONS: readonly string[] = [
   'json', 'md', 'markdown', 'txt', 'js', 'glb', 'gltf', 'bin', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'wav', 'ogg', 'mp3', 'csv', 'yml', 'yaml'
 ];
 
-const CATEGORIES: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone'];
+const CATEGORIES: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'lighting'];
 const SUPPORT_LEVELS: PackSupport[] = ['verified', 'experimental', 'basic'];
 const PACK_SEG = /^[a-z0-9][a-z0-9._-]*$/;
 const FILE_SEG = /^[A-Za-z0-9._-]+$/;

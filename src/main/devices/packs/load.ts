@@ -16,7 +16,7 @@ import { instantiate, type PluginShape } from '../plugins/sandbox';
 export const DEVICE_SCHEMA = 'tonedeck.device/1';
 export const BUILTIN_DRIVER_IDS = ['builtin:razer-kraken-v3-pro', 'builtin:usb-audio', 'builtin:sinowealth-mouse', 'builtin:razer-hid', 'builtin:logitech-hidpp', 'builtin:logitech-hidpp10'] as const;
 export type BuiltinDriverId = (typeof BUILTIN_DRIVER_IDS)[number];
-const CATEGORIES: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone'];
+const CATEGORIES: DeviceCategory[] = ['headset', 'mouse', 'keyboard', 'microphone', 'lighting'];
 export { FORBIDDEN_WRITE_PAGES } from '../driver';
 
 export interface PackUsb { vendorId: number; productId: number; role?: 'dongle' | 'device' | 'bootloader'; interface?: number; usagePage?: number }
