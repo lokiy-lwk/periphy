@@ -1,7 +1,7 @@
 {
   "name": "periphy",
   "productName": "Periphy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Periphy - an independent desktop control center for USB/wireless gaming headsets.",
   "main": "out/main/index.js",
   "author": "Periphy contributors",
