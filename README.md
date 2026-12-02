@@ -14,6 +14,8 @@
   <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" />
   <img alt="Device packs" src="https://img.shields.io/badge/device%20packs-400%2B-ff4d6d" />
   <img alt="Status" src="https://img.shields.io/badge/status-alpha-orange" />
+  <a href="https://github.com/lokiy-lwk/periphy/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lokiy-lwk/periphy?style=flat&color=ff4d6d" /></a>
+  <a href="https://github.com/lokiy-lwk/periphy/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/lokiy-lwk/periphy" /></a>
 </p>
 
 <p align="center">
@@ -145,6 +147,16 @@ Code map: [`AGENTS.md`](AGENTS.md#code-map). Architecture and feature notes are 
 
 Pull requests are welcome, device packs most of all. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the
 [code of conduct](CODE_OF_CONDUCT.md). Security issues: [`SECURITY.md`](SECURITY.md).
+
+## Star history
+
+<a href="https://star-history.com/#lokiy-lwk/periphy&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lokiy-lwk/periphy&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lokiy-lwk/periphy&type=Date" />
+    <img alt="Star history chart of lokiy-lwk/periphy" src="https://api.star-history.com/svg?repos=lokiy-lwk/periphy&type=Date" width="640" />
+  </picture>
+</a>
 
 ## Credits and license
 
