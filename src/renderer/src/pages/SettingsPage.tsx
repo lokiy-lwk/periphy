@@ -27,7 +27,7 @@ const OSD_ICON: Record<'profile' | 'dpi' | 'battery' | 'charged' | 'mic', IconNa
   profile: 'layers', dpi: 'crosshair', battery: 'battery', charged: 'charging', mic: 'mic'
 };
 
-export type SettingsPageTarget = 'lighting' | 'batteries' | 'integrations' | 'diagnostics';
+export type SettingsPageTarget = 'lighting' | 'batteries' | 'integrations' | 'diagnostics' | 'protocol';
 
 export function SettingsPage({ settings, onNavigate }: {
   settings: AppSettings;
@@ -157,6 +157,11 @@ export function SettingsPage({ settings, onNavigate }: {
             {onNavigate && (
               <Row icon="rec" label={t('set.diagnostics')} desc={t('set.diagnosticsDesc')}>
                 <button type="button" className="btn" onClick={() => onNavigate('diagnostics')}>{t('set.openDiagnostics')}</button>
+              </Row>
+            )}
+            {onNavigate && (
+              <Row icon="sliders" label={t('set.protocolEditor')} desc={t('set.protocolEditorDesc')}>
+                <button type="button" className="btn" onClick={() => onNavigate('protocol')}>{t('set.openProtocolEditor')}</button>
               </Row>
             )}
           </Section>

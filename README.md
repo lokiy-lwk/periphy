@@ -28,6 +28,11 @@ Every brand ships its own heavy app (and its own account, telemetry and tray ico
 lightweight app, and lets anyone add a device in an afternoon: with an AI assistant, a JSON file or a small script,
 then a pull request.
 
+<p align="center">
+  <a href="https://xkcd.com/927/"><img src="https://imgs.xkcd.com/comics/standards.png" width="500" alt="xkcd 927: Standards. 14 competing standards; someone makes one to cover everyone's use cases; now there are 15 competing standards." /></a><br />
+  <sub>Yes, we know. <a href="https://xkcd.com/927/">xkcd 927 "Standards"</a> by Randall Munroe, <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a>.</sub>
+</p>
+
 ## Features
 
 - **All your devices on one page.** Battery, connection, live 3D model with its real lighting, and every setting

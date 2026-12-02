@@ -530,7 +530,8 @@ async function runScreenshots(manager: DeviceManager, profiles: ProfileStore, se
 
     type Step = { name?: string; js?: string; main?: () => void | Promise<void>; settle?: number; optional?: boolean };
     const device = (t: string) => `__shot.click('[data-testid="device-item"]', ${JSON.stringify(t)})`;
-    const cat = (c: string) => `__shot.click('[data-nav="cat-${c}"]')`;
+    // No category tabs any more: open the first device of that kind in the device list.
+    const cat = (c: string) => `__shot.click('[data-testid="device-item"][data-category="${c}"]')`;
     const tile = (id: string) => `__shot.click('[data-tile="${id}"]')`;
     // Settings are inline now: nothing to close; kept as a no-op step so the sequence reads the same.
     const close = 'true';
