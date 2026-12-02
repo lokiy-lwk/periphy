@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/device-page.png" width="860" alt="Periphy device page: a mouse with its 3D model, DPI stages and settings" />
+  <img src="docs/images/device-page.png" width="860" alt="Periphy device page: a headset with its 3D model, output, equalizer and settings" />
 </p>
 
 ---

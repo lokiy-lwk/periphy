@@ -1,5 +1,5 @@
-name: "New device / Nouvel appareil"
-description: "Ask for support for a device you own. Demander la prise en charge d'un appareil."
+name: "New device"
+description: "Ask for support for a device you own."
 title: "[Device] <Brand> <Model>"
 labels: ["device-request"]
 body:
@@ -8,25 +8,24 @@ body:
       value: |
         Thanks! In Periphy open **Add a device → Export for AI** and paste the report below
         (it is already in your clipboard). The export is read-only and contains no serial numbers.
-        Merci ! Dans Periphy, ouvrez **Ajouter un appareil → Exporter pour l'IA** et collez le rapport ci-dessous.
   - type: input
     id: model
     attributes:
-      label: "Brand and model / Marque et modèle"
+      label: "Brand and model"
       placeholder: "Logitech G Pro X Superlight 2"
     validations:
       required: true
   - type: dropdown
     id: category
     attributes:
-      label: "Category / Catégorie"
-      options: ["Headset / Casque", "Mouse / Souris", "Keyboard / Clavier", "Microphone / Micro", "Other / Autre"]
+      label: "Category"
+      options: ["Headset", "Mouse", "Keyboard", "Microphone", "Other"]
     validations:
       required: true
   - type: dropdown
     id: connection
     attributes:
-      label: "Connection / Connexion"
+      label: "Connection"
       multiple: true
       options: ["USB cable", "2.4 GHz dongle", "Bluetooth", "Dock / base station"]
   - type: textarea
@@ -40,7 +39,7 @@ body:
   - type: textarea
     id: features
     attributes:
-      label: "Features you want / Fonctions voulues"
+      label: "Features you want"
       description: "What does the official app let you change? (DPI, RGB, sidetone, EQ, battery, macros…)"
       placeholder: "- DPI stages\n- RGB per zone\n- Battery level"
     validations:
@@ -48,22 +47,22 @@ body:
   - type: input
     id: official-app
     attributes:
-      label: "Official software and version / Logiciel officiel et version"
+      label: "Official software and version"
       placeholder: "Logitech G HUB 2025.9"
   - type: textarea
     id: knowledge
     attributes:
-      label: "Known open-source support / Support open source connu"
+      label: "Known open-source support"
       description: "Links to OpenRGB, OpenRazer, Solaar, libratbag, HeadsetControl… pages for this device, if any."
   - type: dropdown
     id: captures
     attributes:
-      label: "Can you record USB captures? / Pouvez-vous faire des captures USB ?"
+      label: "Can you record USB captures?"
       description: "See docs/CAPTURE.md. Captures make support much faster and safer."
-      options: ["Yes / Oui", "With help / Avec de l'aide", "No / Non"]
+      options: ["Yes", "With help", "No"]
   - type: checkboxes
     id: test
     attributes:
-      label: "Testing / Tests"
+      label: "Testing"
       options:
-        - label: "I can test experimental builds on my device / Je peux tester des versions expérimentales"
+        - label: "I can test experimental builds on my device"

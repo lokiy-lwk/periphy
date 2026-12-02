@@ -10,16 +10,15 @@ import { buildMouse } from './mice';
 import type { ModelResult, Shape } from './types';
 
 export type { ModelResult, Shape } from './types';
-export { glbModel, GLB_LIGHT_NAME } from './glb';
+export { glbModel, GLB_LIGHT_NAME, BUNDLED_VIEW } from './glb';
 
-import gamingHeadsetGlb from '../models/headsets/assets/gaming.glb?inline';
 import { MOUSE_STYLE_GLB, styleOf } from './mice';
 
-/** Blender-made model bundled for this kind + shape (art-src/<category>/<style>.blend), or undefined. */
-export function bundledGlb(kind: ArtKind, shape: Shape): string | undefined {
+/** Loader of the Blender-made model bundled for this kind + shape (art-src/<category>/<style>.blend), or undefined. */
+export function bundledGlb(kind: ArtKind, shape: Shape): (() => Promise<{ default: string }>) | undefined {
   if (shape?.file) return undefined;
   if (kind === 'mouse') return MOUSE_STYLE_GLB[styleOf(shape)];
-  if (kind === 'headset-over-ear' && shape?.style === 'gaming') return gamingHeadsetGlb;
+  if (kind === 'headset-over-ear' && shape?.style === 'gaming') return () => import('./headsets/assets/gaming.glb?inline');
   return undefined;
 }
 

@@ -43,7 +43,7 @@ if (GALLERY_OUT) { app.setPath('userData', join(tmpdir(), `periphy-gallery-${pro
 if (SHOTS_DIR) {
   app.setPath('userData', join(tmpdir(), `periphy-shots-${process.pid}`));
   app.commandLine.appendSwitch('force-device-scale-factor', '1');
-  app.commandLine.appendSwitch('lang', 'fr'); // screenshots are reviewed in French
+  app.commandLine.appendSwitch('lang', 'en'); // screenshots (README, reviews) are in English
 }
 app.setName(APP_NAME);
 // The app was called Tonedeck before: carry its settings, profiles and presets over once.
@@ -392,7 +392,14 @@ async function captureGallery(w: BrowserWindow, out: string): Promise<void> {
     w.setContentSize(GALLERY_STYLE ? 900 : 1600, GALLERY_STYLE ? 720 : 700);
     w.showInactive();
     await new Promise<void>((r) => (w.webContents.isLoading() ? w.webContents.once('did-finish-load', () => r()) : r()));
-    await new Promise((r) => setTimeout(r, 3500));
+    // Wait until every model on the page reports it is in place (data-model-ready), at most 30 s, then two frames.
+    const t0 = Date.now();
+    while (Date.now() - t0 < 30000) {
+      const ready = await w.webContents.executeJavaScript(`(() => { const m = [...document.querySelectorAll('.device-model')]; return m.length > 0 && m.every((e) => e.dataset.modelReady === '1'); })()`);
+      if (ready) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    await w.webContents.executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))))');
     const img = await w.webContents.capturePage();
     writeFileSync(out, img.toPNG());
     console.log(`GALLERY ${out}`);
@@ -466,6 +473,8 @@ async function runScreenshots(manager: DeviceManager, profiles: ProfileStore, se
   const w = win!;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const js = (code: string) => w.webContents.executeJavaScript(code, true);
+  // PERIPHY_SHOTS_EXPERIMENTAL=1: capture with Experimental mode on (no held-back notices; README shots).
+  if (process.env.PERIPHY_SHOTS_EXPERIMENTAL === '1') settings.set({ experimental: true });
   try {
     mkdirSync(dir, { recursive: true });
     await new Promise<void>((r) => (w.webContents.isLoading() ? w.webContents.once('did-finish-load', () => r()) : r()));

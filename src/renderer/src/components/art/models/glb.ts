@@ -19,7 +19,12 @@ const VIEW: Record<DeviceCategory, ModelResult['view']> = {
   microphone: { azimuth: -0.5, elevation: 0.16, fill: 0.95 }
 };
 
-export async function glbModel(data: ArrayBuffer, category: DeviceCategory): Promise<ModelResult> {
+/** View for the bundled Blender models (art-src/): their nose points to +z, so look from the front left. */
+export const BUNDLED_VIEW: Partial<Record<DeviceCategory, ModelResult['view']>> = {
+  mouse: { azimuth: -0.75, elevation: 0.55, fill: 1.0 }
+};
+
+export async function glbModel(data: ArrayBuffer, category: DeviceCategory, view?: ModelResult['view']): Promise<ModelResult> {
   const gltf = await new GLTFLoader().parseAsync(data, '');
   const scene = gltf.scene;
   const box = new THREE.Box3().setFromObject(scene);
@@ -52,5 +57,5 @@ export async function glbModel(data: ArrayBuffer, category: DeviceCategory): Pro
   });
   const group = new THREE.Group();
   group.add(scene);
-  return { root: group, lights, zoneLights, view: VIEW[category] ?? VIEW.mouse, sway: 0.2, floorGlow: 0.5 };
+  return { root: group, lights, zoneLights, view: view ?? VIEW[category] ?? VIEW.mouse, sway: 0.2, floorGlow: 0.5 };
 }

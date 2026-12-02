@@ -12,7 +12,7 @@ import { api } from '../../api';
 import { DeviceArt, normalizeArtKind } from './DeviceArt';
 import type { KeySpec } from './keyboard-layout';
 import { zoneColor } from './keyboard-sizes';
-import { buildModel, bundledGlb, glbModel, type ModelResult } from './models';
+import { BUNDLED_VIEW, buildModel, bundledGlb, glbModel, type ModelResult } from './models';
 
 interface Props {
   kind: string;
@@ -166,12 +166,17 @@ export function DeviceModel({ kind, shape, keys, deviceId, category, glow, zoneC
     place(model);
     // A pack's own glb (or the bundled Blender model of a mouse style) replaces the procedural model once loaded.
     const styleGlb = bundledGlb(k, shape);
-    const glbSource = shape?.file && deviceId ? fetchGlb(deviceId) : styleGlb ? Promise.resolve(dataUrlBytes(styleGlb)) : null;
+    const glbSource = shape?.file && deviceId ? fetchGlb(deviceId)
+      : styleGlb ? styleGlb().then((m) => dataUrlBytes(m.default)).catch(() => null) : null;
+    const glbView = !shape?.file && styleGlb ? BUNDLED_VIEW[category ?? 'mouse'] : undefined;
+    // 4) readiness for tooling (gallery capture): the final model is in place.
+    const markReady = () => { el.dataset.modelReady = '1'; };
+    el.dataset.modelReady = glbSource ? '0' : '1';
     if (glbSource) {
       void glbSource.then(async (buf) => {
-        if (!buf || disposed) return;
+        if (!buf || disposed) { markReady(); return; }
         try {
-          const next = await glbModel(buf, category ?? 'mouse');
+          const next = await glbModel(buf, category ?? 'mouse', glbView);
           if (disposed) { disposeTree(next.root); return; }
           scene.remove(model.root);
           disposeTree(model.root);
@@ -179,6 +184,7 @@ export function DeviceModel({ kind, shape, keys, deviceId, category, glow, zoneC
           place(model);
           resize();
         } catch { /* keep the procedural model */ }
+        markReady();
       });
     }
 

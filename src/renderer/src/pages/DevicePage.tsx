@@ -328,7 +328,7 @@ export function DevicePage({ device, settings, profiles, onOpenSettings, onOpenP
               <div className="dp-meta">
                 <span className="dp-cat">{t(`cat1.${category}` as MsgKey)}</span>
                 {device.mock && <span>{t('dev.simulated')}</span>}
-                {device.experimental && <span title={device.protocolSource}>{t('dev.expProtocol')}</span>}
+                {device.experimental && !settings.experimental && <span title={device.protocolSource}>{t('dev.expProtocol')}</span>}
               </div>
               <h1 className="dp-name">{deviceDisplayName(device)}</h1>
               <div className="hero-ids">

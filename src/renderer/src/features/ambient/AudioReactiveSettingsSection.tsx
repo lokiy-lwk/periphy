@@ -13,13 +13,14 @@ import { AudioCaptureError, type AudioCaptureErrorCode } from './audioCapture';
 
 const SOURCES: AmbientAudioSource[] = ['system', 'mic'];
 
-function errorText(code: AudioCaptureErrorCode, source: AmbientAudioSource): string {
+/** User-facing text for a capture error; `detail` (the raw error message) is appended to the generic case. */
+function errorText(code: AudioCaptureErrorCode, detail: string | null | undefined, source: AmbientAudioSource): string {
   switch (code) {
     case 'denied': return t('aud.err.denied');
     case 'unsupported': return t('aud.err.unsupported');
     case 'no-audio': return source === 'system' ? t('aud.err.noLoopback') : t('aud.err.noAudio');
     case 'no-device': return t('aud.err.noDevice');
-    default: return t('aud.err.failed');
+    default: return detail ? `${t('aud.err.failed')} (${detail})` : t('aud.err.failed');
   }
 }
 

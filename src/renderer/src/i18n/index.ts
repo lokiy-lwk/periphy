@@ -17,7 +17,7 @@ export function systemLang(): Lang {
   return langs.some((l) => /^fr\b/i.test(l ?? '')) ? 'fr' : 'en';
 }
 
-let pref: LangPref = loadPref<LangPref>('lang', 'auto');
+let pref: LangPref = loadPref<LangPref>('lang', 'en');
 if (pref !== 'fr' && pref !== 'en') pref = 'auto';
 let lang: Lang = pref === 'auto' ? systemLang() : pref;
 const listeners = new Set<() => void>();
