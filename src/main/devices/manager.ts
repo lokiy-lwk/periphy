@@ -121,11 +121,12 @@ export class DeviceManager {
     this.rejectedPacks = [];
     clearPackEq();
     for (const { dir, origin } of this.packDirs) {
-      const { packs, rejected } = loadPacks(dir, origin);
+      const { packs, rejected } = loadPacks(dir, origin, { runUserScripts: this.settings.get().allowUserScripts });
       for (const r of rejected) { this.rejectedPacks.push(r); this.log(`device pack ${r.dir} rejected: ${r.reason}`); }
       for (const pack of packs) {
         try {
           const m = pack.manifest;
+          if (pack.scriptBlocked) throw new Error('scripts from user packs are off (Settings > Devices > "Allow device scripts from user packs")');
           if (pack.protocol) this.registerProtocol(pack.protocol, join(pack.dir, (m.driver as { file: string }).file), pack.problems);
           else if (pack.script) {
             // Scripts from user packs are code the user installed: they run only after an explicit opt-in.

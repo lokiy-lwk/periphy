@@ -316,7 +316,7 @@ export interface FetchResponseLike {
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 /** The subset of the fetch API the library uses (tests pass a fake). */
-export type FetchLike = (url: string, init: { signal: AbortSignal; headers?: Record<string, string> }) => Promise<FetchResponseLike>;
+export type FetchLike = (url: string, init: { signal: AbortSignal; redirect?: 'error' | 'follow' | 'manual'; headers?: Record<string, string> }) => Promise<FetchResponseLike>;
 
 const defaultFetch = (): FetchLike => {
   const f = (globalThis as { fetch?: unknown }).fetch;
@@ -328,7 +328,8 @@ async function download(fetchImpl: FetchLike, url: string, opts: { timeoutMs?: n
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), Math.max(1000, opts.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS));
   try {
-    const res = await fetchImpl(url, { signal: ctrl.signal, headers: { accept: opts.accept ?? 'application/octet-stream' } });
+    // No redirects: a redirect could downgrade the catalogue (the only trust anchor for the file hashes) to http.
+    const res = await fetchImpl(url, { signal: ctrl.signal, redirect: 'error', headers: { accept: opts.accept ?? 'application/octet-stream' } });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     const declared = Number(res.headers?.get('content-length') ?? '');
     if (Number.isFinite(declared) && declared > opts.maxBytes) throw new Error(`${url} is larger than the ${opts.maxBytes} byte limit`);
@@ -433,7 +434,14 @@ export async function installPack(opts: InstallPackOptions): Promise<InstallPack
 
     // The real loader is the final authority: it parses device.json, protocol safety
     // (vendor pages only), features and script shape exactly like the app will.
-    const loaded = loadPacks(stagingRoot, 'user');
+    // The catalogue entry is not trusted on its own: the downloaded device.json decides whether this is a script pack.
+    const staged = JSON.parse(readFileSync(join(packRoot, 'device.json'), 'utf8').replace(/^﻿/, '')) as { driver?: { type?: unknown; file?: unknown } };
+    const realType = staged.driver?.type;
+    if (realType !== pack.driver.type || (pack.driver.file !== undefined && staged.driver?.file !== pack.driver.file)) {
+      throw new Error(`the downloaded device.json uses driver "${String(realType)}", but the catalogue said "${pack.driver.type}"`);
+    }
+    if (realType === 'script' && !opts.allowScripts) throw new Error('this pack ships a driver script; installing it needs the explicit "allow scripts" confirmation');
+    const loaded = loadPacks(stagingRoot, 'user', { runUserScripts: realType === 'script' && opts.allowScripts === true });
     if (loaded.rejected.length) throw new Error(loaded.rejected[0].reason);
     if (loaded.packs.length !== 1) throw new Error(`expected one pack, the download contains ${loaded.packs.length}`);
     if (loaded.packs[0].manifest.id !== pack.id) throw new Error(`the downloaded pack calls itself "${loaded.packs[0].manifest.id}", expected "${pack.id}"`);

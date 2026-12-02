@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pluginUtil, PLUGIN_HOOKS } from '../src/main/devices/plugins/api';
-import { checkShape, instantiate } from '../src/main/devices/plugins/sandbox';
+import { NO_DEVICE, checkShape, instantiate } from '../src/main/devices/plugins/sandbox';
+import { loadPacks } from '../src/main/devices/packs/load';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { HidBroker, pickPluginInterface, type RawHid } from '../src/main/devices/plugins/hid-broker';
 import { ScriptDriver } from '../src/main/devices/drivers/script-driver';
 import type { PackManifest } from '../src/main/devices/packs/load';
@@ -143,4 +146,50 @@ test('broker refuses non-byte values and oversize reports', async () => {
   await b.open({ usagePage: 0xff00 }, [iface(0xff00, 0)]);
   await assert.rejects(b.write([0, 256]), /not a byte/);
   await assert.rejects(b.write(new Array(2000).fill(0)), /bytes/);
+});
+
+test('sandbox: no path from the script back to the host realm (process stays unreachable)', async () => {
+  const probes = `
+    const tries = {
+      thisCtor: () => this.constructor.constructor('return process')(),
+      moduleCtor: () => module.constructor.constructor('return process')(),
+      consoleCtor: () => console.log.constructor('return process')(),
+      devCtor: (dev) => dev.hid.write.constructor('return process')(),
+      utilCtor: (dev) => dev.util.hex.constructor('return process')(),
+      protoOfDev: (dev) => Object.getPrototypeOf(dev).constructor.constructor('return process')()
+    };
+    module.exports = {
+      transport: { usagePage: 0xff00 },
+      async read(dev) {
+        const out = {};
+        for (const [k, f] of Object.entries(tries)) { try { const p = f(dev); out[k] = typeof p === 'object' && p && typeof p.pid === 'number' ? 'ESCAPED' : 'blocked'; } catch (e) { out[k] = 'blocked'; } }
+        try { await dev.hid.write([0, 1]); } catch (e) { try { out.errCtor = typeof e.constructor.constructor('return process')() === 'object' ? 'ESCAPED' : 'blocked'; } catch (x) { out.errCtor = 'blocked'; } }
+        const got = await dev.hid.getFeature(1, 4);
+        try { out.bufCtor = typeof got.constructor.constructor('return process')() === 'object' ? 'ESCAPED' : 'blocked'; } catch (x) { out.bufCtor = 'blocked'; }
+        out.typeofProcess = typeof process; out.typeofRequire = typeof require;
+        return JSON.stringify(out);
+      }
+    };`;
+  const host = { ...NO_DEVICE, getFeature: async () => [1, 2, 3, 4] };
+  const p = instantiate(probes, 'probe.js', host);
+  const out = JSON.parse(String(await p.call('read')));
+  for (const [k, v] of Object.entries(out)) if (k !== 'typeofProcess' && k !== 'typeofRequire') assert.equal(v, 'blocked', k);
+  assert.equal(out.typeofProcess, 'undefined');
+  assert.equal(out.typeofRequire, 'undefined');
+});
+
+test('loader: a user script pack is not evaluated unless user scripts are allowed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'td-script-'));
+  const pack = join(dir, 'acme', 'boom');
+  mkdirSync(pack, { recursive: true });
+  writeFileSync(join(pack, 'device.json'), JSON.stringify({ schema: 'tonedeck.device/1', id: 'boom', name: 'Boom', vendor: 'Acme', category: 'mouse', imageKey: 'mouse',
+    usb: [{ vendorId: '0x1234', productId: '0x0001' }], support: 'experimental', driver: { type: 'script', file: 'driver.js' }, maintainers: ['x'], sources: [] }));
+  // Top-level code that would run on evaluation.
+  writeFileSync(join(pack, 'driver.js'), "globalThis.__ran = true; throw new Error('EVALUATED');");
+  const off = loadPacks(dir, 'user');
+  assert.equal(off.rejected.length, 0, 'not evaluated, so not rejected for throwing');
+  assert.equal(off.packs[0].scriptBlocked, true);
+  const on = loadPacks(dir, 'user', { runUserScripts: true });
+  assert.match(on.rejected[0].reason, /EVALUATED/);
+  rmSync(dir, { recursive: true, force: true });
 });

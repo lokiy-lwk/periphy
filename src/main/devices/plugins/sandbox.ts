@@ -92,15 +92,139 @@ export function checkShape(raw: unknown): { shape: PluginShape | null; problems:
   return { shape: { transport, settings, actions, pollMs: poll, hooks }, problems };
 }
 
-/** Evaluate driver.js in a fresh context. `log` receives console output. Throws with a readable message. */
-export function instantiate(code: string, filename: string, log: (msg: string) => void = () => undefined): PluginInstance {
-  const fmt = (parts: unknown[]) => parts.map((p) => (typeof p === 'string' ? p : safeJson(p))).join(' ');
-  const sandbox: Record<string, unknown> = {
-    module: { exports: {} },
-    console: Object.freeze({ log: (...a: unknown[]) => log(fmt(a)), warn: (...a: unknown[]) => log(`warn: ${fmt(a)}`), error: (...a: unknown[]) => log(`error: ${fmt(a)}`) })
+/**
+ * Host side of the sandbox bridge. Only primitives and JSON text cross the boundary: the script never receives a
+ * host-realm object (whose `.constructor.constructor` would be the host Function and reach `process`).
+ */
+export interface HostBridge {
+  info: { vendorId: number; productId: number; name: string };
+  experimental(): boolean;
+  write(bytes: number[]): Promise<void>;
+  sendFeature(bytes: number[]): Promise<void>;
+  getFeature(reportId: number, length: number): Promise<number[]>;
+  request(bytes: number[], opts: { match: number[] | null; timeoutMs?: number; feature?: boolean }, match: ((hex: string) => boolean) | null): Promise<number[] | null>;
+  emitSetting(key: string, value: unknown): void;
+  emitStatus(patch: unknown): void;
+  emitButton(name: string, value: unknown): void;
+  log(msg: string): void;
+  sleep(ms: number): Promise<void>;
+  storeGet(key: string): unknown;
+  storeSet(key: string, value: unknown): void;
+}
+
+/** A bridge for load-time validation: no device, every I/O call fails. */
+export const NO_DEVICE: HostBridge = {
+  info: { vendorId: 0, productId: 0, name: '' }, experimental: () => false,
+  write: async () => { throw new Error('no device'); }, sendFeature: async () => { throw new Error('no device'); },
+  getFeature: async () => { throw new Error('no device'); }, request: async () => { throw new Error('no device'); },
+  emitSetting: () => undefined, emitStatus: () => undefined, emitButton: () => undefined, log: () => undefined,
+  sleep: async () => undefined, storeGet: () => undefined, storeSet: () => undefined
+};
+
+// Runs inside the context before the plugin: builds module, console and the `dev` object out of context-realm
+// objects only, around one host function (__bridge) that it captures in a closure and removes from the global.
+const PRELUDE = String.raw`(function () {
+  'use strict';
+  var B = globalThis.__bridge; delete globalThis.__bridge;
+  var freeze = Object.freeze;
+  function err(e) { return new Error(String(e && e.message ? e.message : e)); }
+  function call(op, args) { try { return B(op, JSON.stringify(args === undefined ? null : args)); } catch (e) { throw err(e); } }
+  async function acall(op, args) { var r; try { r = await call(op, args); } catch (e) { throw err(e); } return r == null ? undefined : JSON.parse(r); }
+  function u8(a) { return new Uint8Array(a || []); }
+  function arr(b) { return Array.prototype.slice.call(b || []); }
+  function text(x) { if (typeof x === 'string') return x; try { return JSON.stringify(x, function (k, y) { return y instanceof Uint8Array ? arr(y) : y; }); } catch (e) { return String(x); } }
+  var util = freeze({
+    hex: function (b) { return arr(b).map(function (x) { return (x & 255).toString(16).padStart(2, '0'); }).join(' '); },
+    bytes: function (n, fill) { return new Array(Math.max(0, Math.min(4096, Math.trunc(n)))).fill((fill || 0) & 255); },
+    clamp: function (n, lo, hi) { return Math.min(hi, Math.max(lo, Number.isFinite(n) ? n : lo)); },
+    u16le: function (n) { return [n & 255, (n >> 8) & 255]; },
+    u16be: function (n) { return [(n >> 8) & 255, n & 255]; },
+    s16le: function (n) { var u = n < 0 ? 65536 + n : n; return [u & 255, (u >> 8) & 255]; },
+    readU16le: function (b, at) { return (b[at] | (b[at + 1] << 8)) & 65535; },
+    readU16be: function (b, at) { return ((b[at] << 8) | b[at + 1]) & 65535; },
+    rgb: function (h) { var m = /^#?([0-9a-f]{6})$/i.exec(String(h).trim()); if (!m) throw new Error('bad colour "' + h + '"'); var v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; },
+    toHexColor: function (r, g, b) { return '#' + [r, g, b].map(function (x) { return (x & 255).toString(16).padStart(2, '0'); }).join(''); },
+    xor: function (b, from, to) { from = from || 0; to = to === undefined ? b.length - 1 : to; var x = 0; for (var i = from; i <= to; i++) x ^= b[i]; return x & 255; },
+    sum8: function (b, from, to) { from = from || 0; to = to === undefined ? b.length - 1 : to; var x = 0; for (var i = from; i <= to; i++) x = (x + b[i]) & 255; return x; },
+    crc8: function (b, poly, init) { poly = poly === undefined ? 7 : poly; var c = (init || 0) & 255; for (var i = 0; i < b.length; i++) { c ^= b[i] & 255; for (var k = 0; k < 8; k++) c = c & 128 ? ((c << 1) ^ poly) & 255 : (c << 1) & 255; } return c; },
+    crc16ccitt: function (b, init) { var c = (init === undefined ? 65535 : init) & 65535; for (var i = 0; i < b.length; i++) { c ^= (b[i] & 255) << 8; for (var k = 0; k < 8; k++) c = c & 32768 ? ((c << 1) ^ 4129) & 65535 : (c << 1) & 65535; } return c; },
+    crc32: function (b) { var c = 0xffffffff; for (var i = 0; i < b.length; i++) { c ^= b[i] & 255; for (var k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return (c ^ 0xffffffff) >>> 0; }
+  });
+  var info = JSON.parse(call('info'));
+  var log = function () { call('log', Array.prototype.map.call(arguments, text).join(' ')); };
+  var dev = freeze({
+    vendorId: info.vendorId, productId: info.productId, name: info.name,
+    get experimental() { return call('experimental') === 'true'; },
+    hid: freeze({
+      write: function (b) { return acall('write', arr(b)); },
+      sendFeature: function (b) { return acall('sendFeature', arr(b)); },
+      getFeature: async function (id, len) { return u8(await acall('getFeature', [id, len])); },
+      request: async function (b, o) {
+        o = o || {}; var m = o.match;
+        var fn = typeof m === 'function' ? function (s) { return !!m(u8(JSON.parse(s))); } : null;
+        var r; try { r = await B('request', JSON.stringify({ bytes: arr(b), match: Array.isArray(m) ? arr(m) : null, timeoutMs: o.timeoutMs, feature: !!o.feature }), fn); } catch (e) { throw err(e); }
+        return r == null ? null : u8(JSON.parse(r));
+      }
+    }),
+    emit: freeze({
+      setting: function (k, v) { call('emitSetting', [String(k), v]); },
+      status: function (p) { call('emitStatus', p); },
+      button: function (n, v) { call('emitButton', [String(n), v === undefined ? null : v]); }
+    }),
+    log: log,
+    sleep: function (ms) { return acall('sleep', Number(ms) || 0); },
+    store: freeze({
+      get: function (k) { var r = call('storeGet', String(k)); return r == null ? undefined : JSON.parse(r); },
+      set: function (k, v) { call('storeSet', [String(k), v === undefined ? null : v]); }
+    }),
+    util: util
+  });
+  globalThis.console = freeze({ log: log, info: log, warn: function () { log.apply(null, ['warn:'].concat(arr(arguments))); }, error: function () { log.apply(null, ['error:'].concat(arr(arguments))); } });
+  globalThis.module = { exports: {} };
+  globalThis.exports = globalThis.module.exports;
+  var mod = globalThis.module;
+  globalThis.__td_invoke = function (hook, argsJson) {
+    var f = mod.exports[hook];
+    if (typeof f !== 'function') return undefined;
+    var args = JSON.parse(argsJson);
+    if (hook === 'onReport') args[0] = u8(args[0]);
+    return f.apply(mod.exports, [dev].concat(args));
   };
+})();`;
+
+/** Evaluate driver.js in a fresh context wired to `host`. Throws with a readable message. */
+export function instantiate(code: string, filename: string, host: HostBridge = NO_DEVICE): PluginInstance {
+  const json = (v: unknown) => (v === undefined ? null : JSON.stringify(v));
+  const bridge = (op: string, argJson: string, fn?: unknown): unknown => {
+    const a = JSON.parse(argJson) as never;
+    switch (op) {
+      case 'info': return JSON.stringify(host.info);
+      case 'experimental': return String(host.experimental());
+      case 'write': return host.write(a).then(() => null);
+      case 'sendFeature': return host.sendFeature(a).then(() => null);
+      case 'getFeature': return host.getFeature((a as number[])[0], (a as number[])[1]).then(json);
+      case 'request': {
+        const o = a as { bytes: number[]; match: number[] | null; timeoutMs?: number; feature?: boolean };
+        // The predicate is a context function: call it only with a string.
+        const m = typeof fn === 'function' ? (hex: string) => Boolean((fn as (s: string) => unknown)(hex)) : null;
+        return host.request(o.bytes, { match: o.match, timeoutMs: o.timeoutMs, feature: o.feature }, m).then(json);
+      }
+      case 'emitSetting': host.emitSetting((a as [string, unknown])[0], (a as [string, unknown])[1]); return undefined;
+      case 'emitStatus': host.emitStatus(a); return undefined;
+      case 'emitButton': host.emitButton((a as [string, unknown])[0], (a as [string, unknown])[1]); return undefined;
+      case 'log': host.log(String(a)); return undefined;
+      case 'sleep': return host.sleep(Number(a)).then(() => null);
+      case 'storeGet': return json(host.storeGet(String(a)));
+      case 'storeSet': host.storeSet((a as [string, unknown])[0], (a as [string, unknown])[1]); return undefined;
+      default: throw new Error(`unknown bridge call ${op}`);
+    }
+  };
+  // Null-prototype global: `this.constructor` inside the context cannot reach the host Object/Function.
+  const sandbox = Object.create(null) as Record<string, unknown>;
+  sandbox.__bridge = bridge;
   const ctx = vm.createContext(sandbox, { name: filename, codeGeneration: { strings: false, wasm: false } });
-  vm.runInContext('var exports = module.exports;', ctx);
+  vm.runInContext(PRELUDE, ctx, { timeout: SYNC_BUDGET_MS });
+  const invoke = vm.runInContext('__td_invoke', ctx) as (hook: string, argsJson: string) => unknown;
   try {
     new vm.Script(code, { filename }).runInContext(ctx, { timeout: SYNC_BUDGET_MS, displayErrors: true });
   } catch (e) {
@@ -109,16 +233,17 @@ export function instantiate(code: string, filename: string, log: (msg: string) =
   const exported = vm.runInContext('module.exports', ctx) as unknown;
   const { shape, problems } = checkShape(exported);
   if (!shape) throw new Error(`${filename}: ${problems.join('; ')}`);
-  const invoker = new vm.Script('(function () { var f = module.exports[__td_hook]; return typeof f === "function" ? f.apply(module.exports, __td_args) : undefined; })()', { filename: `${filename}#call` });
+  const runner = new vm.Script('__td_run(__td_hook, __td_args)', { filename: `${filename}#call` });
+  sandbox.__td_run = invoke;
   return {
     shape,
     async call(hook, ...args) {
       if (!shape.hooks.includes(hook)) return undefined;
       sandbox.__td_hook = hook;
-      sandbox.__td_args = args;
+      sandbox.__td_args = JSON.stringify(args, (_k, x) => (x instanceof Uint8Array ? Array.from(x) : x));
       let out: unknown;
       try {
-        out = invoker.runInContext(ctx, { timeout: SYNC_BUDGET_MS });
+        out = runner.runInContext(ctx, { timeout: SYNC_BUDGET_MS });
       } finally {
         delete sandbox.__td_args;
       }
@@ -132,6 +257,3 @@ export function instantiate(code: string, filename: string, log: (msg: string) =
   };
 }
 
-function safeJson(v: unknown): string {
-  try { return JSON.stringify(v, (_k, x) => (x instanceof Uint8Array ? Array.from(x) : x)) ?? String(v); } catch { return String(v); }
-}

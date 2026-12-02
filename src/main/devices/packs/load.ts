@@ -48,6 +48,8 @@ export interface LoadedPack {
   protocol?: ProtocolDefinition;
   /** driver.js of a script pack (see docs/PLUGINS.md), checked at load time. */
   script?: { code: string; file: string; shape: PluginShape };
+  /** A user script pack that was not evaluated because user scripts are off. */
+  scriptBlocked?: boolean;
   /** Absolute path of eq-presets.json when present. */
   eqFile?: string;
   /** Non-fatal warnings. */
@@ -128,7 +130,11 @@ function readJson(file: string): unknown {
 }
 
 /** Load every pack under `<root>/<vendor>/<model>/device.json`. Bad packs are reported, never thrown. */
-export function loadPacks(root: string, origin: 'bundled' | 'user'): { packs: LoadedPack[]; rejected: RejectedPack[] } {
+/**
+ * `runUserScripts`: evaluate driver.js of user packs (only after the user's opt-in). Bundled packs are reviewed and
+ * always evaluated. A user script pack that is not evaluated is returned with `scriptBlocked` and no `script`.
+ */
+export function loadPacks(root: string, origin: 'bundled' | 'user', opts: { runUserScripts?: boolean } = {}): { packs: LoadedPack[]; rejected: RejectedPack[] } {
   const packs: LoadedPack[] = [];
   const rejected: RejectedPack[] = [];
   if (!existsSync(root)) return { packs, rejected };
@@ -155,7 +161,12 @@ export function loadPacks(root: string, origin: 'bundled' | 'user'): { packs: Lo
           problems.push(...validateDefinition(protocol));
         }
         let script: LoadedPack['script'];
-        if (manifest.driver.type === 'script') {
+        let scriptBlocked = false;
+        if (manifest.driver.type === 'script' && origin === 'user' && !opts.runUserScripts) {
+          // Never evaluate code the user has not allowed: only check that the file is there.
+          if (!existsSync(join(dir, manifest.driver.file))) throw new Error(`driver file ${manifest.driver.file} not found`);
+          scriptBlocked = true;
+        } else if (manifest.driver.type === 'script') {
           const file = join(dir, manifest.driver.file);
           if (!existsSync(file)) throw new Error(`driver file ${manifest.driver.file} not found`);
           const code = readFileSync(file, 'utf8');
@@ -168,7 +179,7 @@ export function loadPacks(root: string, origin: 'bundled' | 'user'): { packs: Lo
         }
         if (manifest.model?.file && !existsSync(join(dir, manifest.model.file))) { problems.push(`model file ${manifest.model.file} not found`); delete manifest.model.file; }
         const eq = join(dir, 'eq-presets.json');
-        packs.push({ id: manifest.id, dir, origin, manifest, protocol, script, eqFile: existsSync(eq) ? eq : undefined, problems });
+        packs.push({ id: manifest.id, dir, origin, manifest, protocol, script, scriptBlocked, eqFile: existsSync(eq) ? eq : undefined, problems });
       } catch (e) {
         rejected.push({ dir, origin, reason: (e as Error).message });
       }

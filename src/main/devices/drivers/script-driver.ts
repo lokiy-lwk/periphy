@@ -6,9 +6,9 @@ import { expandFeatures } from '../../../shared/features';
 import { Emitter, Watcher, gateMessage, offlineStatus, vendorAllowed, type DetectedHardware, type DeviceDriver, type DriverContext, type DriverEvent, type DriverFactory } from '../driver';
 import { hidModule } from '../hid';
 import { sanitizeValue } from '../values';
-import { pluginUtil, type PluginDevice } from '../plugins/api';
+
 import { BlockedWrite, HidBroker, pickPluginInterface, type HidOpener, type RawHid } from '../plugins/hid-broker';
-import { instantiate, type PluginInstance, type PluginShape } from '../plugins/sandbox';
+import { instantiate, type HostBridge, type PluginInstance, type PluginShape } from '../plugins/sandbox';
 import type { PackManifest } from '../packs/load';
 
 export interface ScriptPack { manifest: PackManifest; code: string; file: string; shape: PluginShape }
@@ -56,7 +56,6 @@ export class ScriptDriver implements DeviceDriver {
   private store = new Map<string, unknown>();
   private descriptors: SettingDescriptor[];
   private watcher: Watcher | null = null;
-  private dev: PluginDevice;
 
   constructor(private pack: ScriptPack, private hw: DetectedHardware, private ctx: DriverContext, opener: HidOpener = defaultOpener) {
     const m = pack.manifest;
@@ -73,44 +72,44 @@ export class ScriptDriver implements DeviceDriver {
     this.descriptors = scriptDescriptors(m, pack.shape);
     for (const d of this.descriptors) if (d.kind !== 'action') this.settings[d.key] = d.default;
     this.broker = new HidBroker({ vendorId: hw.vendorId, verified: m.support === 'verified', experimental: ctx.experimental, vendorWritesAllowed: ctx.vendorWritesAllowed }, opener);
-    this.broker.onReport = (r) => { void this.hook('query', 'onReport', r).catch((e: Error) => this.error(`onReport: ${e.message}`)); };
+    this.broker.onReport = (r) => { void this.serial(() => this.hook('query', 'onReport', r)).catch((e: Error) => this.error(`onReport: ${e.message}`)); };
     this.broker.onError = (msg) => this.error(msg);
-    this.dev = this.makeDevice();
   }
 
   private error(message: string): void { this.events.emit({ type: 'error', message }); }
 
-  private makeDevice(): PluginDevice {
+  /** Host side of the sandbox bridge (plugins/sandbox.ts): the script only ever sees copies built in its own realm. */
+  private makeBridge(): HostBridge {
     const self = this;
     const b = this.broker;
     const known = (k: string) => k in self.settings;
-    return Object.freeze({
-      vendorId: this.vendorId, productId: this.productId, name: this.name,
-      get experimental() { return self.ctx.experimental(); },
-      hid: Object.freeze({
-        write: (bytes: number[] | Uint8Array) => b.write(bytes),
-        sendFeature: (bytes: number[] | Uint8Array) => b.sendFeature(bytes),
-        getFeature: (id: number, len: number) => b.getFeature(id, len),
-        request: (bytes: number[] | Uint8Array, opts?: Parameters<HidBroker['request']>[1]) => b.request(bytes, opts)
-      }),
-      emit: Object.freeze({
-        setting(key: string, value: SettingValue) {
-          if (!known(key)) { self.events.emit({ type: 'log', message: `script: ignored unknown setting "${key}"` }); return; }
-          const d = self.descriptors.find((x) => x.key === key)!;
-          const v = sanitizeValue(d, value);
-          if ('error' in v) { self.events.emit({ type: 'log', message: `script: ${v.error}` }); return; }
-          if (JSON.stringify(self.settings[key]) === JSON.stringify(v.value)) return;
-          self.settings[key] = v.value;
-          self.events.emit({ type: 'setting', key, value: v.value, source: 'device' });
-        },
-        status(patch: Partial<DeviceStatus>) { self.patchStatus(patch); },
-        button(name: string, value?: unknown) { self.events.emit({ type: 'button', name: String(name), value }); }
-      }),
-      log: (...parts: unknown[]) => self.events.emit({ type: 'log', message: `script: ${parts.map((p) => (typeof p === 'string' ? p : JSON.stringify(p))).join(' ')}` }),
-      sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0, Math.min(5000, Number(ms) || 0)))),
-      store: Object.freeze({ get: (k: string) => self.store.get(String(k)), set: (k: string, v: unknown) => { if (self.store.size < 256) self.store.set(String(k), v); } }),
-      util: pluginUtil
-    });
+    return {
+      info: { vendorId: this.vendorId, productId: this.productId, name: this.name },
+      experimental: () => self.ctx.experimental(),
+      write: (bytes) => b.write(bytes),
+      sendFeature: (bytes) => b.sendFeature(bytes),
+      getFeature: async (id, len) => Array.from(await b.getFeature(id, len)),
+      request: async (bytes, o, match) => {
+        const pred = match ? (r: Uint8Array) => match(JSON.stringify(Array.from(r))) : o.match ?? undefined;
+        const r = await b.request(bytes, { match: pred, timeoutMs: o.timeoutMs, feature: o.feature });
+        return r ? Array.from(r) : null;
+      },
+      emitSetting(key, value) {
+        if (!known(key)) { self.events.emit({ type: 'log', message: `script: ignored unknown setting "${key}"` }); return; }
+        const d = self.descriptors.find((x) => x.key === key)!;
+        const v = sanitizeValue(d, value as SettingValue);
+        if ('error' in v) { self.events.emit({ type: 'log', message: `script: ${v.error}` }); return; }
+        if (JSON.stringify(self.settings[key]) === JSON.stringify(v.value)) return;
+        self.settings[key] = v.value;
+        self.events.emit({ type: 'setting', key, value: v.value, source: 'device' });
+      },
+      emitStatus: (patch) => self.patchStatus((patch ?? {}) as Partial<DeviceStatus>),
+      emitButton: (name, value) => self.events.emit({ type: 'button', name: String(name), value }),
+      log: (msg) => self.events.emit({ type: 'log', message: `script: ${msg.slice(0, 2000)}` }),
+      sleep: (ms) => new Promise<void>((r) => setTimeout(r, Math.max(0, Math.min(5000, Number(ms) || 0)))),
+      storeGet: (k) => self.store.get(String(k)),
+      storeSet: (k, v) => { if (self.store.size < 256 || self.store.has(String(k))) self.store.set(String(k), v); }
+    };
   }
 
   private patchStatus(p: Partial<DeviceStatus>): void {
@@ -135,7 +134,7 @@ export class ScriptDriver implements DeviceDriver {
   private async hook(phase: 'query' | 'write', name: Parameters<PluginInstance['call']>[0], ...args: unknown[]): Promise<unknown> {
     if (!this.plugin) return undefined;
     this.broker.phase = phase;
-    try { return await this.plugin.call(name, this.dev, ...args); } finally { this.broker.phase = 'query'; }
+    try { return await this.plugin.call(name, ...args); } finally { this.broker.phase = 'query'; }
   }
 
   private gated(): string | null {
@@ -145,7 +144,7 @@ export class ScriptDriver implements DeviceDriver {
   async connect(): Promise<void> {
     const g = this.gated();
     if (g) throw new Error(g);
-    this.plugin = instantiate(this.pack.code, this.pack.file, (msg) => this.events.emit({ type: 'log', message: `script: ${msg}` }));
+    this.plugin = instantiate(this.pack.code, this.pack.file, this.makeBridge());
     const iface = await this.broker.open(this.plugin.shape.transport, this.hw.interfaces);
     this.ctx.log(`script pack ${this.pack.manifest.id}: opened ${iface.path}`);
     this.patchStatus({ connected: true, connection: 'usb' });
