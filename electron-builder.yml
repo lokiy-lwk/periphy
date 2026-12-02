@@ -1,5 +1,6 @@
-# electron-builder configuration for Periphy (Windows: NSIS installer + portable exe).
-# Build with: npm run dist   (runs `electron-vite build` first, then electron-builder)
+# electron-builder configuration for Periphy.
+# Windows: NSIS installer (auto-updates) + portable exe. Linux: AppImage (auto-updates) + .deb.
+# Local build: npm run dist (Windows) / npm run dist:linux. Releases: push a tag vX.Y.Z (.github/workflows/release.yml).
 appId: app.periphy.desktop          # matches app.setAppUserModelId() in src/main/index.ts
 productName: Periphy
 copyright: Copyright (c) Periphy contributors
@@ -45,6 +46,8 @@ extraResources:
       - "**/*"
   - from: resources/audio-endpoints.ps1
     to: resources/audio-endpoints.ps1
+  - from: resources/linux
+    to: resources/linux
 
 win:
   icon: build/icon.ico
@@ -73,4 +76,28 @@ nsis:
 portable:
   artifactName: ${productName}-Portable-${version}-${arch}.${ext}
 
-publish: null
+linux:
+  icon: build/icon.png
+  executableName: periphy
+  category: Utility
+  synopsis: One app for all your gaming peripherals
+  description: Open-source app for gaming headsets, mice, keyboards and microphones from every brand.
+  maintainer: Periphy contributors
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+deb:
+  afterInstall: build/linux/after-install.sh
+  afterRemove: build/linux/after-remove.sh
+  depends: [libudev1, libusb-1.0-0]
+
+# Auto-update feed: GitHub Releases of the public repo (electron-updater reads latest.yml / latest-linux.yml).
+publish:
+  provider: github
+  owner: lokiy-lwk
+  repo: periphy
+  releaseType: release

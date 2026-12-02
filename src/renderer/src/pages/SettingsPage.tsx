@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import type { AppInfo, AppSettings, AudioFeatureStatus } from '../../../shared/types';
-import type { OsdConfig, UpdateCheckResult } from '../../../shared/app-features';
+import type { OsdConfig, UpdateState } from '../../../shared/app-features';
 import { api } from '../api';
 import { useFeatures } from '../features/useFeatures';
 import { getLangPref, setLangPref, t, useLang, type LangPref } from '../i18n';
@@ -36,7 +36,8 @@ export function SettingsPage({ settings, onNavigate }: {
   const dialogs = useDialogs();
   useLang();
   const { config: fx, set: setFx } = useFeatures();
-  const [upd, setUpd] = useState<UpdateCheckResult | null>(null);
+  const [upd, setUpd] = useState<UpdateState | null>(null);
+  useEffect(() => { void api.invoke('update:state').then(setUpd); return api.on('update:changed', setUpd); }, []);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [audio, setAudio] = useState<AudioFeatureStatus[]>([]);
   useEffect(() => {
@@ -140,15 +141,16 @@ export function SettingsPage({ settings, onNavigate }: {
           )}
 
           {fx && (
-            <Section icon="download" title={t('set.updates')} lead={t('set.updatesLead')}>
-              <Row icon="link" label={t('set.repoUrl')} desc={t('set.repoUrlDesc')} stack>
-                <input className="af-input mono" placeholder="https://github.com/owner/repo" defaultValue={fx.updateRepoUrl} aria-label={t('set.repoUrl')}
-                  onBlur={(e) => void setFx({ updateRepoUrl: e.target.value.trim() })} />
+            <Section icon="download" title={t('set.updates')} lead={t('set.updatesLead', { v: upd?.current ?? '' })}>
+              <ToggleRow icon="refresh" label={t('set.autoUpdate')} desc={t('set.autoUpdateDesc')}
+                checked={fx.autoUpdate} onChange={(v) => void setFx({ autoUpdate: v })} />
+              <Row icon="download" label={t('set.checkNow')} desc={upd ? updateText(upd) : undefined}>
+                {upd?.phase === 'ready'
+                  ? <button type="button" className="btn primary" onClick={() => void api.invoke('update:install')}>{t('upd.restart')}</button>
+                  : upd?.phase === 'available' && upd.url
+                    ? <button type="button" className="btn primary" onClick={() => void api.invoke('app:openExternal', upd.url!)}>{t('upd.download')}</button>
+                    : <button type="button" className="btn" disabled={upd?.phase === 'checking' || upd?.phase === 'downloading'} onClick={() => void api.invoke('update:check').then(setUpd)}>{t('set.checkNow')}</button>}
               </Row>
-              <Row icon="refresh" label={t('set.checkNow')} desc={upd?.message}>
-                <button type="button" className="btn" onClick={() => void api.invoke('update:check').then(setUpd)}>{t('set.checkNow')}</button>
-              </Row>
-              {upd?.latest && <p className="row-desc num">{t('set.latest', { v: upd.latest })}</p>}
             </Section>
           )}
 
@@ -219,4 +221,16 @@ export function SettingsPage({ settings, onNavigate }: {
       </div>
     </div>
   );
+}
+
+function updateText(u: UpdateState): string {
+  switch (u.phase) {
+    case 'checking': return t('upd.checking');
+    case 'none': return t('upd.none');
+    case 'downloading': return t('upd.downloading', { v: u.latest ?? '', p: u.percent ?? 0 });
+    case 'ready': return t('upd.ready', { v: u.latest ?? '' });
+    case 'available': return t('upd.available', { v: u.latest ?? '' });
+    case 'error': return t('upd.error', { m: u.message ?? '' });
+    default: return u.selfUpdate ? '' : t('upd.manual');
+  }
 }

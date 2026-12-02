@@ -413,8 +413,10 @@ async function captureGallery(w: BrowserWindow, out: string): Promise<void> {
 /** --smoke-test: load the UI, check the renderer and the device layer, write a report, quit. */
 async function runSmoke(manager: DeviceManager): Promise<void> {
   const report: Record<string, unknown> = { startedAt: new Date().toISOString() };
+  // Packaged builds run from a read-only app.asar: write next to the (temporary) userData instead.
+  const outDir = app.isPackaged ? app.getPath('userData') : join(app.getAppPath(), 'out');
   const done = (code: number) => {
-    const out = join(app.getAppPath(), 'out', 'smoke-report.json');
+    const out = join(outDir, 'smoke-report.json');
     try { writeFileSync(out, JSON.stringify(report, null, 2)); } catch { /* ignore */ }
     console.log(`SMOKE ${code === 0 ? 'PASS' : 'FAIL'} ${JSON.stringify(report)}`);
     quitting = true;
@@ -451,7 +453,7 @@ async function runSmoke(manager: DeviceManager): Promise<void> {
     const usb = await listUsbDevices(manager.list());
     const target = usb.find((u) => u.supported) ?? usb[0];
     if (target) {
-      const r = await exportDeviceReport(target.vendorId, target.productId, manager.list(), join(app.getAppPath(), 'out', 'smoke-device-report'));
+      const r = await exportDeviceReport(target.vendorId, target.productId, manager.list(), join(outDir, 'smoke-device-report'));
       report.deviceReport = { dir: r.dir, bytes: r.markdown.length, usbProducts: usb.length };
     }
     report.log = logLines.slice(-30);

@@ -30,6 +30,8 @@ jobs:
         run: npm run validate:devices -- --index && git diff --exit-code -- devices/README.md
       - name: Pack catalog is up to date
         run: npm run catalog:packs -- --check
+      - name: udev rules are up to date
+        run: node scripts/udev-rules.mjs --check
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

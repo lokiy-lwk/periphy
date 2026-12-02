@@ -405,6 +405,19 @@ export type IntegrationEvent =
 
 // ---- Updates ---------------------------------------------------------------------------------
 export interface UpdateCheckResult { configured: boolean; checked: boolean; current: string; latest?: string; url?: string; message: string }
+/** idle → checking → none | downloading → ready (installer/AppImage) | available (portable/dev: download by hand) | error */
+export interface UpdateState {
+  phase: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error';
+  current: string;
+  latest?: string;
+  /** Download progress, 0-100. */
+  percent?: number;
+  /** Release page, when the update must be downloaded by hand. */
+  url?: string;
+  message?: string;
+  /** This copy can install updates itself (Windows installer, Linux AppImage). */
+  selfUpdate: boolean;
+}
 
 // ---- Aggregate config ------------------------------------------------------------------------
 export interface AppFeaturesConfig {
@@ -420,7 +433,7 @@ export interface AppFeaturesConfig {
   batteryHealth: { devices: Record<string, BatteryDeviceConfig> };
   /** Legacy deviceId -> low battery threshold (%). Seeded when no `batteryHealth` entry exists. */
   batteryThresholds: Record<string, number>;
-  /** GitHub repo URL (https://github.com/owner/repo). '' = update check does nothing. */
-  updateRepoUrl: string;
+  /** Check GitHub Releases for updates (at start and every 6 hours) and download them in the background. */
+  autoUpdate: boolean;
 }
 export type { AppRule };

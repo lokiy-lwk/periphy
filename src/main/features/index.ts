@@ -32,7 +32,7 @@ import { HttpEventApi, newToken } from './integrations/http-api';
 import { BridgeRuntime } from './integrations/bridge';
 import { NullPresence, type PresenceProvider } from './integrations/presence';
 import { IntegrationRuntime } from './integrations/runtime';
-import { checkForUpdates } from './updates/check';
+import { createUpdater } from './updates/updater';
 import { readForeground } from '../system/foreground';
 import {
   clearHidCapture, exportHidCapture, hidCapture, importHidCapture, startHidCapture, stopHidCapture
@@ -209,7 +209,7 @@ export function registerAppFeatures(d: AppFeaturesDeps): AppFeatures {
   };
 
   // Outbound `feature` events carry section names only; integration secrets never leave the process.
-  const BRIDGE_FEATURE_SECTIONS = ['hotkeys', 'osd', 'scene', 'openrgb', 'ambient', 'batteryHealth', 'updateRepoUrl'] as const;
+  const BRIDGE_FEATURE_SECTIONS = ['hotkeys', 'osd', 'scene', 'openrgb', 'ambient', 'batteryHealth', 'autoUpdate'] as const;
   let bridgeSectionSnapshot: Record<string, string> = {};
   const notifyBridgeFeatures = (c: AppFeaturesConfig) => {
     const next: Record<string, string> = {};
@@ -299,8 +299,10 @@ export function registerAppFeatures(d: AppFeaturesDeps): AppFeatures {
   });
   macros.changes.on((list) => d.send('macros:changed', list));
   profiles.changes.on(() => pushIntegrationState(manager.list()));
+  let updater: ReturnType<typeof createUpdater> | undefined;
   config.changes.on((c) => {
     d.send('features:changed', c);
+    updater?.setAuto(c.autoUpdate);
     seedBatteryHealth(c);
     applyHotkeys();
     applyActionHotkeys();
@@ -463,7 +465,10 @@ export function registerAppFeatures(d: AppFeaturesDeps): AppFeatures {
   handle('integrations:testWebhook', (endpointId) => bridge.testEndpoint(String(endpointId)));
   handle('integrations:testHomeAssistant', () => bridge.testHomeAssistant());
   handle('osd:test', () => osd.show('custom', 'Periphy', 'OSD', true));
-  handle('update:check', () => checkForUpdates(config.get().updateRepoUrl, d.appVersion));
+  updater = createUpdater({ auto: config.get().autoUpdate, log: d.log, onState: (s) => d.send('update:changed', s) });
+  handle('update:check', () => updater!.check());
+  handle('update:state', () => updater!.state());
+  handle('update:install', () => updater!.install());
 
   applyHotkeys();
   applyActionHotkeys();
@@ -474,6 +479,7 @@ export function registerAppFeatures(d: AppFeaturesDeps): AppFeatures {
 
   return {
     dispose() {
+      updater?.stop();
       clearInterval(foregroundTimer ?? undefined);
       foregroundTimer = null;
       ambient.dispose();

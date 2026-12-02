@@ -39,7 +39,7 @@ export function defaultConfig(): AppFeaturesConfig {
     },
     batteryHealth: { devices: {} },
     batteryThresholds: {},
-    updateRepoUrl: ''
+    autoUpdate: true
   };
 }
 
@@ -258,7 +258,7 @@ export function sanitizeConfig(raw: unknown, base: AppFeaturesConfig = defaultCo
       if (key && typeof v === 'number') out.batteryThresholds[key] = Math.round(clampN(v, 0, 50, 0));
     }
   }
-  if (typeof r.updateRepoUrl === 'string') out.updateRepoUrl = r.updateRepoUrl.trim().slice(0, 200);
+  if (typeof r.autoUpdate === 'boolean') out.autoUpdate = r.autoUpdate;
   return out;
 }
 

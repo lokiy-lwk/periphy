@@ -7,7 +7,7 @@ import type {
 import type {
   AmbientStatus, AppFeaturesConfig, BatteryOverview, BatterySnoozeResult, ExportResult, GameScanResult, HidCaptureAnalysis,
   BridgeTestResult, HidCaptureImportResult, HidCaptureResult, HotkeyStatus, ImportResult, IntegrationsStatus, LightingPlanItem,
-  LightingScene, LightingSyncResult, Macro, MacroPlayResult, MacroTimeline, OpenRgbListResult, OsdMessage, UpdateCheckResult
+  LightingScene, LightingSyncResult, Macro, MacroPlayResult, MacroTimeline, OpenRgbListResult, OsdMessage, UpdateState
 } from './app-features';
 import type { ActionHotkeyStatus } from './hotkeys';
 import type { Rgb } from './audio-reactive';
@@ -108,7 +108,9 @@ export interface InvokeMap {
   /** Verifies the Home Assistant base URL and token with GET /api/. */
   'integrations:testHomeAssistant': { args: []; result: BridgeTestResult };
   'osd:test': { args: []; result: void };
-  'update:check': { args: []; result: UpdateCheckResult };
+  'update:check': { args: []; result: UpdateState };
+  'update:state': { args: []; result: UpdateState };
+  'update:install': { args: []; result: void };
 
   // ---- device pack library (src/main/devices/catalog.ts) ----
   'catalog:list': { args: []; result: CatalogView };
@@ -145,6 +147,7 @@ export interface EventMap {
   'features:changed': AppFeaturesConfig;
   /** Main-process navigation request (tray "Settings"). */
   'app:navigate': { page: 'settings' };
+  'update:changed': UpdateState;
 }
 
 export type InvokeChannel = keyof InvokeMap;
@@ -163,14 +166,14 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'ambient:audioStart', 'ambient:audioStop', 'ambient:audio-frame',
   'capture:start', 'capture:stop', 'capture:clear', 'capture:snapshot', 'capture:analyze', 'capture:export', 'capture:import',
   'integrations:status', 'integrations:regenerateToken', 'integrations:testWebhook', 'integrations:testHomeAssistant',
-  'osd:test', 'update:check',
+  'osd:test', 'update:check', 'update:state', 'update:install',
   'catalog:list', 'catalog:refresh', 'catalog:install', 'catalog:update', 'catalog:uninstall', 'catalog:publish', 'catalog:export',
   'protocol:validate', 'protocol:preview', 'protocol:example'
 ];
 
 export const EVENT_CHANNELS: readonly EventChannel[] = [
   'devices:changed', 'device:event', 'profiles:changed', 'foreground:changed', 'settings:changed',
-  'osd:show', 'macros:changed', 'features:changed', 'app:navigate'
+  'osd:show', 'macros:changed', 'features:changed', 'app:navigate', 'update:changed'
 ];
 
 export interface BridgeApi {

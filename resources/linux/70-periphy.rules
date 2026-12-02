@@ -1,0 +1,20 @@
+# Periphy: let the logged-in user open gaming peripherals (hidraw) without root.
+# Generated from devices/*/device.json by scripts/udev-rules.mjs. Install: copy to /etc/udev/rules.d/ then
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+KERNEL=="hidraw*", ATTRS{idVendor}=="03f0", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="046d", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="047f", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="0951", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="0b0e", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="1038", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="1395", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="17ef", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="1b1c", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="258a", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="291d", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="3142", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="3329", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="3837", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="9886", TAG+="uaccess"
