@@ -56,6 +56,7 @@ export const LABELS_FR: Record<string, string> = {
   'Name reported by the device. Renaming is not supported yet.': 'Nom renvoyé par l’appareil. Le renommage n’est pas encore pris en charge.',
   'Needs a virtual audio driver; saved in the profile only.': 'Nécessite un pilote audio virtuel ; enregistré dans le profil uniquement.',
   'Read-only. Periphy never updates firmware.': 'Lecture seule. Periphy ne met jamais le firmware à jour.',
+  'Replays the microphone into the ear cups: you hear your own voice and what is happening around you. There is no separate transparency mode.': 'Renvoie le micro dans les écouteurs : vous vous entendez et vous entendez ce qui se passe autour de vous. Il n’y a pas de mode transparence séparé.',
   'The DPI button cycles through these stages in order.': 'Le bouton DPI parcourt ces paliers dans l’ordre.',
   'The device switches itself off after this long without activity.': 'L’appareil s’éteint seul après cette durée sans activité.',
   'The headset switches itself off after this long without audio.': 'Le casque s’éteint seul après cette durée sans audio.',

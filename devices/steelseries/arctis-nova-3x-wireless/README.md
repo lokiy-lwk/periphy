@@ -5,6 +5,7 @@ Support level: **experimental**. Data-only pack (`protocol.json`, run by the gen
 ## What works
 
 - Sidetone, mic volume, inactivity timer, volume limiter, extended range and the 10-band parametric EQ.
+- **Sidetone** is the “hear what is around you” mode: the microphone is replayed into the ear cups, so you hear your own voice and the room (0 = off, 10 = loudest, default 3). The Nova 3X has no separate ANC/transparency command; sidetone is the only awareness mode the hardware exposes.
 - Battery, charging and connection status (polled).
 - Writes go to the 2.4 GHz dongle (`1038:226d`, vendor usage page `0xffc0`, interface 3) and to the headset's own USB port (`1038:226b`), each followed by the save command.
 - Volume limiter, extended range, audio mode and the Bluetooth EQ have no confirmed command bytes and are stored only.

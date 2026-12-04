@@ -57,7 +57,12 @@
       "id": "headset.sidetone",
       "params": {
         "max": 10,
-        "default": 3
+        "default": 3,
+        "overrides": {
+          "sidetone": {
+            "description": "Replays the microphone into the ear cups: you hear your own voice and what is happening around you. There is no separate transparency mode."
+          }
+        }
       }
     },
     {
