@@ -86,6 +86,19 @@ sudo cp resources/linux/70-periphy.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
+**Fedora:** one command installs everything — AppImage (sha512-checked), FUSE 2 if missing, udev rules, a
+`periphy` launcher and a desktop entry:
+
+```
+curl -fsSL https://raw.githubusercontent.com/lokiy-lwk/periphy/main/scripts/install-fedora.sh | bash
+```
+
+Add `--dry-run` to preview it, `--uninstall` to remove it:
+
+```
+curl -fsSL https://raw.githubusercontent.com/lokiy-lwk/periphy/main/scripts/install-fedora.sh | bash -s -- --dry-run
+```
+
 The Windows builds are not code-signed yet, so SmartScreen may warn on first launch (*More info > Run anyway*).
 Turn on **Settings > Simulated devices** to try the UI without hardware.
 
